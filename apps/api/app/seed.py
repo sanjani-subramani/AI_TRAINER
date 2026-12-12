@@ -15,6 +15,7 @@ Lead code plan (tasks depend on this - change with care):
 from __future__ import annotations
 
 import random
+import threading
 from datetime import date, datetime, timedelta
 
 from faker import Faker
@@ -92,7 +93,17 @@ def wipe_sandbox(db: Session, sandbox_id: int) -> None:
         db.execute(delete(table).where(table.sandbox_id == sandbox_id))
 
 
+_LOCK = threading.Lock()
+
+
 def ensure_sandbox(db: Session, user: m.User) -> m.Sandbox:
+    """Create + seed the user's sandbox once. The lock stops two first requests seeding twice."""
+    with _LOCK:
+        db.expire_all()
+        return _ensure_sandbox(db, user)
+
+
+def _ensure_sandbox(db: Session, user: m.User) -> m.Sandbox:
     sb = db.scalar(select(m.Sandbox).where(m.Sandbox.user_id == user.id))
     if sb is None:
         sb = m.Sandbox(user_id=user.id)
@@ -106,9 +117,14 @@ def ensure_sandbox(db: Session, user: m.User) -> m.Sandbox:
 
 
 def reset_sandbox(db: Session, user: m.User) -> m.Sandbox:
+    with _LOCK:
+        return _reset_sandbox(db, user)
+
+
+def _reset_sandbox(db: Session, user: m.User) -> m.Sandbox:
     sb = db.scalar(select(m.Sandbox).where(m.Sandbox.user_id == user.id))
     if sb is None:
-        return ensure_sandbox(db, user)
+        return _ensure_sandbox(db, user)
     wipe_sandbox(db, sb.id)
     seed_sandbox(db, sb.id, user)
     sb.seeded_at = datetime.now()
@@ -301,7 +317,7 @@ def seed_sandbox(db: Session, sid: int, user: m.User) -> None:  # noqa: PLR0915 
         s = scheme_by_id[g.scheme_id]
         fill = 0.9 if g.status == "running" else 0.5
         for t in range(1, s.members_count + 1):
-            e = m.Enrollment(sandbox_id=sid, group_id=g.id, ticket_no=t, agent_id=rng.choice(agents).id)
+            e = m.Enrollment(sandbox_id=sid, group_id=g.id, ticket_no=t, agent_id=rng.choice(agents).id, status="Vacant")
             if rng.random() < fill:
                 e.member_id = members[member_cycle % len(members)].id
                 member_cycle += 1
@@ -369,7 +385,7 @@ def seed_sandbox(db: Session, sid: int, user: m.User) -> None:  # noqa: PLR0915 
                 div = dividend_by_month.get(month - 1, 0) if month > 1 else 0
                 amount = round(s.installment - div, 2)
                 d = m.Due(sandbox_id=sid, enrollment_id=e.id, month_no=month, due_date=ddate, amount=amount,
-                          dividend=div)
+                          dividend=div, status="pending", paid_amount=0)
                 late_payer = (e.id % 9 == 0)
                 if month < g.current_month and not (late_payer and month >= g.current_month - 2):
                     d.paid_amount, d.status = amount, "paid"
