@@ -1,0 +1,207 @@
+# Practice tasks for the telecalling CRM. The trainee is graded on the RESULT IN THE SANDBOX DATA, not on clicks.
+# Check types (see apps/api/app/services/task_engine.py):
+#   record - find ONE row with `where`; every field in `expect` must match (field-by-field feedback)
+#   exists - at least `min_count` rows match where+expect (optionally only rows created after the task started)
+# Special values: "@me" = the trainee's own employee id. Operators: {between_days: [a, b]}, {contains: text},
+# {not_null: true}, {gte: n}, {in: [..]}. "campaign__name" style keys follow a link to another table.
+tasks:
+  - id: crm-01-not-connected
+    title: Record a call that was not answered
+    roles: [telecaller, dsr]
+    topic: dispose-flow
+    route: /crm/lead/@lead:L-103
+    goal: Call lead L-103. Nobody picks up. Dispose the call as Not connected with the reason "Did not answer".
+    hints:
+      - Open CRM → Lists → Active, switch on "My leads only" and click L-103.
+      - Press the green Call button in the dialer bar, then press it again to end the call.
+      - In Dispose lead choose "Not connected" and the reason "Did not answer", then Submit.
+    checks:
+      - type: exists
+        entity: lead_activity
+        where: {lead__code: L-103, kind: disposition}
+        expect: {text: {contains: "Did not answer"}}
+        since_start: true
+        message: A "Not connected - Did not answer" disposition on L-103
+      - type: record
+        entity: lead
+        where: {code: L-103}
+        expect: {failed_attempts: {gte: 1}, status: active}
+        message: L-103 shows one failed attempt and is still Active
+
+  - id: crm-02-hot
+    title: Mark an interested customer as Hot
+    roles: [telecaller, dsr]
+    topic: dispose-flow
+    route: /crm/lead/@lead:L-102
+    goal: Lead L-102 spoke to you and is very interested in joining soon. Dispose as In progress, tag Hot, with a follow-up date in the next 3 days.
+    hints:
+      - Open L-102 and use Dispose lead.
+      - Choose "Yes connect", stage "In progress", tag "Hot".
+      - Pick a Next follow up date between today and 3 days from now.
+    checks:
+      - type: record
+        entity: lead
+        where: {code: L-102}
+        expect:
+          stage: in_progress
+          tag: Hot
+          next_followup_date: {between_days: [0, 3]}
+        message: L-102 is In progress, Hot, with a follow-up within 3 days
+
+  - id: crm-03-convert
+    title: Convert a lead to scheme 3x30
+    roles: [telecaller, dsr]
+    topic: dispose-flow
+    route: /crm/lead/@lead:L-104
+    goal: Lead L-104 agreed to join the 3x30 scheme. Dispose it as Converted with the right product.
+    hints:
+      - Yes connect → Converted → Select product 3x30.
+    checks:
+      - type: record
+        entity: lead
+        where: {code: L-104}
+        expect: {status: converted, converted_scheme: 3x30}
+        message: L-104 is Converted with product 3x30
+
+  - id: crm-04-lost-move
+    title: Lost to competition - move to another campaign
+    roles: [telecaller, dsr]
+    topic: dispose-flow
+    route: /crm/lead/@lead:L-105
+    goal: Lead L-105 already joined a chit with another company. Dispose as Lost (Lost to competition) and move the lead to the campaign "WhatsApp referral drive".
+    hints:
+      - Yes connect → Lost → tag "Lost to competition".
+      - Move lead to other campaigns? → Yes → choose "WhatsApp referral drive".
+    checks:
+      - type: record
+        entity: lead
+        where: {code: L-105}
+        expect: {campaign__name: WhatsApp referral drive, status: unallocated}
+        message: L-105 now sits Un-allocated in "WhatsApp referral drive"
+      - type: exists
+        entity: lead_activity
+        where: {lead__code: L-105, kind: disposition}
+        expect: {text: {contains: "Lost to competition"}}
+        message: The disposition says "Lost to competition"
+
+  - id: crm-05-void
+    title: Three failed attempts - Void
+    roles: [telecaller, dsr]
+    topic: lead-lifecycle
+    route: /crm/lead/@lead:L-106
+    goal: Lead L-106 never connects. Record three Not connected attempts (any reasons) so that it moves to Void.
+    hints:
+      - Each Not connected disposition reduces "calls remaining" by one.
+      - After the third one the lead moves to Void automatically.
+    checks:
+      - type: record
+        entity: lead
+        where: {code: L-106}
+        expect: {status: void, failed_attempts: {gte: 3}}
+        message: L-106 is in Void after 3 failed attempts
+
+  - id: crm-06-comment
+    title: Leave a clear comment
+    roles: [telecaller, dsr]
+    topic: call-etiquette
+    route: /crm/lead/@lead:L-107
+    goal: Add a comment on lead L-107 saying the customer asked for a callback on the weekend. Use the word "callback".
+    hints:
+      - On the lead page click "Add comment".
+    checks:
+      - type: exists
+        entity: lead_activity
+        where: {lead__code: L-107, kind: comment}
+        expect: {text: {contains: callback}}
+        message: A comment on L-107 that mentions "callback"
+
+  - id: crm-07-voice
+    title: Add a voice note
+    roles: [telecaller, dsr]
+    topic: crm-basics
+    route: /crm/lead/@lead:L-108
+    goal: Record (or upload) a short voice note on lead L-108 summarising the call.
+    hints:
+      - On the lead page click "Add Voice", press Record, speak, Stop, then Upload.
+      - No microphone? Upload any small audio file instead.
+    checks:
+      - type: exists
+        entity: lead_activity
+        where: {lead__code: L-108, kind: voice}
+        message: A voice note on L-108
+
+  - id: crm-08-followup
+    title: Handle a follow-up
+    roles: [telecaller, dsr]
+    topic: dispose-flow
+    route: /crm/lead/@lead:L-121
+    goal: L-121 is one of your follow-ups. You called; the customer is interested but needs a day. Dispose as In progress, tag Warm, follow-up tomorrow.
+    hints:
+      - Turn on "Follow-ups due" in the Active list to see your follow-ups.
+    checks:
+      - type: record
+        entity: lead
+        where: {code: L-121}
+        expect: {stage: in_progress, tag: Warm, next_followup_date: {between_days: [1, 1]}}
+        message: L-121 is Warm with a follow-up tomorrow
+
+  - id: crm-09-whatsapp
+    title: Send scheme details on WhatsApp
+    roles: [telecaller, dsr]
+    topic: call-etiquette
+    route: /crm/lead/@lead:L-109
+    goal: After the call, send lead L-109 the scheme details on WhatsApp (simulated - nothing is really sent).
+    hints:
+      - Open Dispose lead or the lead page and use the WhatsApp icon.
+    checks:
+      - type: exists
+        entity: lead_activity
+        where: {lead__code: L-109, kind: whatsapp}
+        message: A WhatsApp message logged on L-109
+
+  - id: crm-10-not-interested
+    title: Close a lead that is not interested
+    roles: [telecaller, dsr]
+    topic: dispose-flow
+    route: /crm/lead/@lead:L-110
+    goal: L-110 clearly says they are not interested. Dispose as Lost - Not interested, and do NOT move it to another campaign.
+    hints:
+      - Yes connect → Lost → Not interested → Move lead to other campaigns? → No.
+    checks:
+      - type: record
+        entity: lead
+        where: {code: L-110}
+        expect: {stage: lost, tag: Not interested, status: void}
+        message: L-110 is Lost (Not interested) and in Void
+
+  - id: crm-11-campaign
+    title: Create a campaign
+    roles: [supervisor, dsr]
+    topic: crm-supervisor
+    route: /crm/campaigns
+    goal: Create a campaign called "Practice Ugadi campaign" in category Facebook with High priority.
+    hints:
+      - CRM → Campaigns → Add new campaign.
+    checks:
+      - type: exists
+        entity: campaign
+        where: {name: Practice Ugadi campaign}
+        expect: {category: Facebook, priority: High}
+        message: Campaign "Practice Ugadi campaign" (Facebook, High)
+
+  - id: crm-12-allocate
+    title: Allocate leads
+    roles: [supervisor, dsr]
+    topic: crm-supervisor
+    route: /crm/dashboard
+    goal: Allocate at least 5 un-allocated leads from the campaign "Instagram reels leads" to yourself.
+    hints:
+      - On the CRM dashboard click Assign next to the campaign, set 5, tick your own name.
+    checks:
+      - type: exists
+        entity: lead_activity
+        where: {kind: allocation, lead__campaign__name: Instagram reels leads}
+        expect: {text: {contains: "(You)"}}
+        since_start: true
+        min_count: 5
+        message: 5 leads from "Instagram reels leads" allocated to you

@@ -10,6 +10,7 @@ import { Toaster } from '../components/common';
 import TrainerDrawer from '../trainer/TrainerDrawer';
 import TourOverlay from '../trainer/TourOverlay';
 import DialerBar from '../pages/crm/DialerBar';
+import ErrorBoundary from '../components/ErrorBoundary';
 
 export function TrainingBanner() {
   const { t } = useTranslation();
@@ -17,6 +18,7 @@ export function TrainingBanner() {
     <Box
       role="status"
       data-testid="training-banner"
+      data-tour="training-banner"
       sx={{
         bgcolor: '#110054',
         color: '#fff',
@@ -58,12 +60,16 @@ export default function AppShell() {
               </Box>
             }
           >
-            <Outlet />
+            <ErrorBoundary resetKey={loc.pathname}>
+              <Outlet />
+            </ErrorBoundary>
           </Suspense>
         </Box>
       </Box>
       {loc.pathname.startsWith('/crm') && <DialerBar />}
-      <TrainerDrawer />
+      <ErrorBoundary resetKey={loc.pathname}>
+        <TrainerDrawer />
+      </ErrorBoundary>
       <TourOverlay />
       <Toaster />
     </Box>

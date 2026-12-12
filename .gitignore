@@ -16,3 +16,6 @@ playwright-report/
 test-results/
 coverage/
 .vite/
+*.db-shm
+*.db-wal
+*.tsbuildinfo

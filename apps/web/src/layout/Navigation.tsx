@@ -142,6 +142,7 @@ function Item({ item, depth }: { item: MI; depth: number }) {
 export function SideMenu() {
   const loc = useLocation();
   const { sideOpen } = useUi();
+  const user = useAuth((s) => s.user);
   const current = moduleForPath(loc.pathname, loc.search);
   const mod = current === 'trainer' ? { label: 'AI Trainer', items: TRAINER_MENU } : MODULES.find((m) => m.key === current);
   if (!sideOpen || !mod) return null;
@@ -153,7 +154,7 @@ export function SideMenu() {
     >
       <Typography sx={{ px: 2, pt: 2, pb: 1, fontWeight: 700, color: tokens.primary, fontSize: 15 }}>{mod.label}</Typography>
       <List disablePadding dense>
-        {mod.items.map((it) => (
+        {mod.items.filter((it) => !it.perm || can(user, it.perm)).map((it) => (
           <Item key={it.label + it.path} item={it} depth={0} />
         ))}
       </List>

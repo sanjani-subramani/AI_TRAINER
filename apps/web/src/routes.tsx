@@ -12,6 +12,13 @@ const Allocation = L(() => import('./pages/crm/Allocation'), 'Allocation');
 const DailySales = L(() => import('./pages/crm/Allocation'), 'DailySales');
 const LeadList = L(() => import('./pages/crm/LeadList'));
 const LeadPage = L(() => import('./pages/crm/LeadPage'));
+const TrainerHome = L(() => import('./trainer/pages/TrainerHome'));
+const LessonPage = L(() => import('./trainer/pages/Learning'), 'LessonPage');
+const QuizPage = L(() => import('./trainer/pages/Learning'), 'QuizPage');
+const RemedialPage = L(() => import('./trainer/pages/Learning'), 'RemedialPage');
+const SupervisorView = L(() => import('./trainer/pages/Supervisor'), 'SupervisorView');
+const TraineeDetail = L(() => import('./trainer/pages/Supervisor'), 'TraineeDetail');
+const ContentAdmin = L(() => import('./trainer/pages/ContentAdmin'));
 
 /** Screens that are built. Every other menu route falls back to the "Coming in Phase N" placeholder. */
 export const SCREENS: { path: string; element: ReactNode }[] = [
@@ -23,6 +30,13 @@ export const SCREENS: { path: string; element: ReactNode }[] = [
   { path: '/crm/list/:status', element: <LeadList /> },
   { path: '/crm/lead/:id', element: <LeadPage /> },
   { path: '/crm/daily-sales-report', element: <DailySales /> },
+  { path: '/trainer', element: <TrainerHome /> },
+  { path: '/trainer/lesson/:id', element: <LessonPage /> },
+  { path: '/trainer/quiz/:id', element: <QuizPage /> },
+  { path: '/trainer/remedial/:topic', element: <RemedialPage /> },
+  { path: '/trainer/supervisor', element: <SupervisorView /> },
+  { path: '/trainer/supervisor/:uid', element: <TraineeDetail /> },
+  { path: '/trainer/content', element: <ContentAdmin /> },
 ];
 
 export function placeholderRoutes() {
