@@ -1,0 +1,14 @@
+{
+  "name": "kcpl-training-clone",
+  "private": true,
+  "version": "1.0.0",
+  "description": "KCPL CRM training clone with AI Trainer (practice data only)",
+  "scripts": {
+    "dev": "pnpm --filter web dev",
+    "build": "pnpm --filter web build",
+    "test": "pnpm --filter web test",
+    "lint": "pnpm --filter web lint",
+    "e2e": "pnpm --filter web e2e"
+  },
+  "packageManager": "pnpm@9.15.9"
+}
