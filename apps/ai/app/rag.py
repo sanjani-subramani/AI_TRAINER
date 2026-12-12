@@ -25,13 +25,18 @@ FRONT = re.compile(r"^---\s*\n(.*?)\n---\s*\n", re.S)
 TOKEN = re.compile(r"[\w஀-௿ऀ-ॿ]+", re.U)
 STOP = set("""a an the is are was were be been to of in on for and or with at by from as it this that these those
 what which who whom how why when where do does did can could should would will shall may might i you we they he she
-me my your our their its about into than then there here so if not no yes please tell explain".""".split())
+me my your our their its about into than then there here so if not no yes please tell explain don doesn didn isn says
+aren won't wont can't cant".""".split())
+# words that say nothing about the topic (ignored by the "is this question covered?" check)
+GENERIC = set("""customer customers say says said get got give make know want need use like good best right new one also just
+really much many first time day today now mean means become becomes does do""".split())
 SYNONYMS = {  # light query expansion for common telecaller wording
     "emi": ["installment"], "instalment": ["installment"], "monthly": ["installment"], "pay": ["installment", "payment"],
     "commission": ["foreman", "commission"], "win": ["auction", "prized"], "winner": ["prized", "auction"],
     "fail": ["failed", "not", "connected"], "void": ["void", "failed"], "callback": ["follow", "up"],
     "followup": ["follow", "up"], "safe": ["registered", "registrar", "safe"], "documents": ["aadhaar", "pan"],
     "kyc": ["aadhaar", "pan"], "hot": ["hot", "tag"], "dispose": ["dispose", "disposition"],
+    "reason": ["why"], "busy": ["busy", "callback", "later"], "open": ["opening", "greet"],
 }
 
 
@@ -49,6 +54,8 @@ def tokenize(text: str) -> list[str]:
     for w in TOKEN.findall(text.lower()):
         if w in STOP or len(w) < 2:
             continue
+        if w.endswith("ing") and len(w) > 6:
+            w = w[:-3]
         out.append(w[:-1] if w.endswith("s") and len(w) > 4 else w)
     return out
 
@@ -168,13 +175,15 @@ class Index:
     def search(self, question: str, k: int = 4, allowed: set[str] | None = None, lang: str = "en") -> list[tuple[float, Chunk]]:
         self.refresh()
         q = tokenize(question)
-        q += [s for w in q for s in SYNONYMS.get(w, [])]
+        q += [t for w in q for s in SYNONYMS.get(w, []) for t in tokenize(s)]
         scored = []
         numeric = bool(re.search(r"how much|how many|amount|percent|%|rate|installment|price|cost|value", question.lower()))
         qv = self.embedder.encode([question], normalize_embeddings=True)[0] if self.embedder is not None else None
         for i, c in enumerate(self.chunks):
             if allowed is not None and c.path not in allowed:
                 continue
+            if c.path[:3] in ("ta/", "hi/", "kn/") and not c.path.startswith(f"{lang}/"):
+                continue  # translated lessons only answer questions in that language
             s = self.bm25(q, c)
             if qv is not None:
                 s = s + 6 * float((self.vectors[i] * qv).sum())
@@ -199,11 +208,54 @@ DONT_KNOW = {
 LANG_NAME = {"en": "English", "ta": "Tamil", "hi": "Hindi", "kn": "Kannada"}
 
 
-def _sentences(text: str) -> list[str]:
-    lines = [ln for ln in text.splitlines() if ln.count("|") < 2 and not ln.strip().startswith("#")]
-    text = re.sub(r"[*`>]", "", "\n".join(lines))
-    parts = re.split(r"(?<=[.!?।])\s+|\n+", text)
-    return [re.sub(r"\s+", " ", p).strip(" -") for p in parts if len(p.split()) >= 4]
+def _units(text: str) -> list[tuple[str, str]]:
+    """Split a chunk into answer units (heading, sentence). A line ending with ':' keeps its child bullets,
+    so "Choose a tag:" stays together with "Hot / Warm / Cold / Other"."""
+    heading = ""
+    lines: list[tuple[int, str]] = []
+    for raw in text.splitlines():
+        if not raw.strip() or raw.count("|") >= 2:
+            continue
+        bare = raw.strip()
+        if raw.lstrip().startswith("#") or (bare.startswith('**"') and bare.endswith('"**')):
+            heading = raw.lstrip("# ").strip().strip('*"')
+            lines.append((-1, heading))
+            continue
+        indent = len(raw) - len(raw.lstrip())
+        lines.append((indent, re.sub(r"[*`>]", "", raw).strip().lstrip("-0123456789. ").strip()))
+    units: list[tuple[str, str]] = []
+    head = ""
+    i = 0
+    while i < len(lines):
+        ind, ln = lines[i]
+        if ind == -1:
+            head = ln
+            i += 1
+            continue
+        if ln.endswith(":"):
+            kids = []
+            j = i + 1
+            while j < len(lines) and lines[j][0] > ind and lines[j][0] != -1:
+                kids.append(lines[j][1].rstrip("."))
+                j += 1
+            if not kids:  # a lead-in line followed by a list at the same indent
+                while j < len(lines) and lines[j][0] == ind and lines[j][0] != -1 and len(kids) < 12 and not lines[j][1].endswith(":"):
+                    kids.append(lines[j][1].rstrip("."))
+                    j += 1
+            units.append((head, ln + " " + "; ".join(kids) + "." if kids else ln))
+            units += [(head, k + ".") for k in kids if len(k.split()) >= 3]  # each item can also answer alone
+            i = j if kids else i + 1
+            continue
+        for part in re.split(r"(?<=[.!?।])\s+", ln):
+            if len(part.split()) >= 3:
+                units.append((head, part.strip()))
+        i += 1
+    return units
+
+
+def _idf(t: str) -> float:
+    n = max(1, len(INDEX.chunks))
+    return math.log(1 + (n - INDEX.df.get(t, 0) + 0.5) / (INDEX.df.get(t, 0) + 0.5))
 
 
 def _extractive(question: str, hits: list[tuple[float, Chunk]]) -> tuple[str, set[int]]:
@@ -211,27 +263,44 @@ def _extractive(question: str, hits: list[tuple[float, Chunk]]) -> tuple[str, se
     q |= {s for w in list(q) for s in SYNONYMS.get(w, [])}
     top = hits[0][0] if hits else 0
     cands = []
-    for rank, (score, c) in enumerate(hits[:3]):
+    for rank, (score, c) in enumerate(hits[:4]):
         if score < 0.5 * top:
             continue
-        for s in _sentences(c.text):
-            overlap = len(q & set(tokenize(s)))
-            if overlap:
-                cands.append((overlap, overlap + score / 10 - rank * 0.3, s, rank))
+        for head, s in _units(c.text):
+            st = set(tokenize(s))
+            ht = set(tokenize(head + " " + c.title))
+            w = sum(_idf(t) for t in q & st) + 0.8 * sum(_idf(t) for t in (q & ht) - st)
+            # lessons define terms as "**Term** - explanation": prefer the unit that defines a word from the question
+            m = re.match(r"([^–:]{1,40})\s*[–:-]\s", s)
+            if m and set(tokenize(m.group(1))) & q:
+                w += max(_idf(t) for t in set(tokenize(m.group(1))) & q)
+            if q & st or q & ht:
+                cands.append((w - rank * 0.8, s, rank))
     if not cands:
         return "", set()
-    best = max(c[0] for c in cands)
-    cands = [c for c in cands if c[0] >= max(1, best - 1)]
-    cands.sort(key=lambda x: -x[1])
+    cands.sort(key=lambda x: -x[0])
+    best = cands[0][0]
     seen, out, used = set(), [], set()
-    for _, _, s, rank in cands:
+    for w, s, rank in cands:
+        if w < 0.6 * best:
+            break
         if s not in seen:
             seen.add(s)
             out.append(s)
             used.add(rank)
-        if len(out) == 3:
+        if len(out) == 2:
             break
     return " ".join(out), used
+
+
+def _covered(question: str, hits: list[tuple[float, Chunk]]) -> bool:
+    """Refuse when most of the question's key words are not in the retrieved content (off-topic questions)."""
+    q = [t for t in set(tokenize(question)) if t not in GENERIC]
+    if not q:
+        return True
+    vocab = set(hits[0][1].tokens)
+    known = [t for t in q if t in vocab or any(s in vocab for s in SYNONYMS.get(t, []))]
+    return len(known) / len(q) >= 0.6
 
 
 def _numbers_grounded(answer: str, context: str) -> bool:
@@ -244,7 +313,7 @@ def answer(question: str, language: str = "en", approved: list[str] | None = Non
     hits = INDEX.search(question, k=4, allowed=allowed, lang=language)
     hits = [h for h in hits if h[0] >= settings.ask_min_score]
     sources = [{"path": c.path, "title": c.title, "topic": c.topic, "score": round(s, 2), "excerpt": c.text[:240]} for s, c in hits]
-    if not hits:
+    if not hits or not _covered(question, hits):
         return {"answer": DONT_KNOW.get(language, DONT_KNOW["en"]), "answered": False, "sources": [], "engine": "rules", "topic": ""}
     topic = hits[0][1].topic
     context = "\n\n".join(f"[{i + 1}] {c.title}\n{c.text}" for i, (_, c) in enumerate(hits))

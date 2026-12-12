@@ -1,0 +1,4 @@
+file,lang,type,persona_or_label,speaker,transcript,notes
+en_question_customer_s01_01.wav,en,question,customer,s01,What is the monthly installment for 3x30?,
+ta_mockcall_angry-past_s01_01.wav,ta,mockcall,angry-past,s01,ஆமா? இப்போ யாரு? | கோடச்சாத்ரியா? போன மாசம் பத்து நாள் என் ரசீது அனுப்பல! யாரும் போன் எடுக்கல! | இப்போ இன்னும் விக்கக் கூப்பிடுறீங்களா? நிஜமாவா? | அதுக்கு நீங்க என்ன செய்யப் போறீங்க? | ம்ம். சரி. குறைந்தபட்சம் கேட்டீங்க. | சரி. உங்க அழைப்புக்காக காத்திருக்கேன். மறந்துடாதீங்க.,Read the customer lines; a second speaker plays the agent
+hi_answer_poor_s01_01.wav,hi,answer,poor,s01,"Sir this scheme gives guaranteed returns, your money will double.",planted risky statement - speak in hi

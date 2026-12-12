@@ -6,9 +6,9 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .bootstrap import init_db
 from .config import settings
-from .routers import auth, crm, meta, sandbox, trainer
+from .routers import auth, crm, meta, roleplay, sandbox, trainer
 
-ROUTERS = [auth, sandbox, meta, crm, trainer]
+ROUTERS = [auth, sandbox, meta, crm, trainer, roleplay]
 
 
 @asynccontextmanager

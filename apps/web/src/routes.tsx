@@ -19,6 +19,7 @@ const RemedialPage = L(() => import('./trainer/pages/Learning'), 'RemedialPage')
 const SupervisorView = L(() => import('./trainer/pages/Supervisor'), 'SupervisorView');
 const TraineeDetail = L(() => import('./trainer/pages/Supervisor'), 'TraineeDetail');
 const ContentAdmin = L(() => import('./trainer/pages/ContentAdmin'));
+const RoleplayReview = L(() => import('./trainer/pages/RoleplayReview'));
 
 /** Screens that are built. Every other menu route falls back to the "Coming in Phase N" placeholder. */
 export const SCREENS: { path: string; element: ReactNode }[] = [
@@ -37,6 +38,7 @@ export const SCREENS: { path: string; element: ReactNode }[] = [
   { path: '/trainer/supervisor', element: <SupervisorView /> },
   { path: '/trainer/supervisor/:uid', element: <TraineeDetail /> },
   { path: '/trainer/content', element: <ContentAdmin /> },
+  { path: '/trainer/roleplay/:id', element: <RoleplayReview /> },
 ];
 
 export function placeholderRoutes() {
