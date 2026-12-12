@@ -397,13 +397,15 @@ def receipts(date_from: date | None = None, date_to: date | None = None, mode: s
 
 
 @router.get("/enrollment-search")
-def enrollment_search(q: str = "", _u=VIEW, sid: int = Depends(sandbox_id), db: Session = Depends(get_db)):
+def enrollment_search(q: str = "", eid: int | None = None, _u=VIEW, sid: int = Depends(sandbox_id), db: Session = Depends(get_db)):
     """For the receipt screen: find a member's tickets with the amount due today."""
     mem, ens, groups_ = _maps(db, sid)
     ql = q.lower().strip()
     out = []
     for e in ens.values():
         if not e.member_id or e.status in ("Vacant", "Cancelled", "Terminated", "Transferred"):
+            continue
+        if eid and e.id != eid:
             continue
         x = mem[e.member_id]
         g = groups_[e.group_id]
@@ -681,7 +683,7 @@ def enrollment_report(date_from: date | None = None, date_to: date | None = None
         if date_from and e.enrolled_date < date_from or date_to and e.enrolled_date > date_to:
             continue
         g = groups_[e.group_id]
-        rows.append({"enrollment_id": e.id, "enrolled_date": e.enrolled_date, "member": mem[e.member_id].name,
+        rows.append({"enrollment_id": e.id, "member_id": e.member_id, "enrolled_date": e.enrolled_date, "member": mem[e.member_id].name,
                      "member_code": mem[e.member_id].code, "group": g.code, "scheme": schemes_[g.scheme_id].code,
                      "ticket_no": e.ticket_no, "branch": g.branch_code, "status": e.status,
                      "chit_value": schemes_[g.scheme_id].chit_value})

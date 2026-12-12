@@ -1,0 +1,282 @@
+# Practice tasks for operations staff, collection agents and accounts staff (Phases 4-6).
+# Graded on the RESULT IN THE SANDBOX DATA (see apps/api/app/services/task_engine.py and content/tasks/crm.yaml).
+tasks:
+  # ------------------------------------------------------------------ operations: creation
+  - id: ops-01-scheme
+    title: Create a new scheme 2x20
+    roles: [operations, supervisor]
+    topic: scheme-group
+    route: /create/scheme
+    goal: Create scheme 2x20 - chit value ₹2,00,000 for 20 months with 20 members. Keep 5% commission, 18% GST and bids between 5% and 40%.
+    hints:
+      - Operation → Creation → Scheme → Create scheme.
+      - Scheme code is "lakhs x months". Members must equal months.
+      - The installment is calculated for you (chit value ÷ months = ₹10,000).
+    checks:
+      - type: record
+        entity: scheme
+        where: {code: 2x20}
+        expect: {chit_value: 200000, duration_months: 20, members_count: 20, installment: 10000}
+        message: Scheme 2x20 exists with value ₹2,00,000, 20 months, 20 members, installment ₹10,000
+
+  - id: ops-02-group
+    title: Open a new group at your branch
+    roles: [operations, supervisor]
+    topic: scheme-group
+    route: /create/group
+    goal: Create a new group on scheme 2x20 for branch RNR, starting next month, auction on the 10th. (Do ops-01 first.)
+    hints:
+      - Operation → Creation → Group → Create group.
+      - Pick scheme 2x20, branch RNR, a start date in the future and auction day 10.
+      - A new group starts as "forming" with every ticket Vacant.
+    checks:
+      - type: exists
+        entity: group
+        where: {scheme__code: 2x20, branch_code: RNR}
+        expect: {status: forming, auction_day: 10}
+        message: A forming 2x20 group at RNR with auction day 10
+
+  - id: ops-03-member
+    title: Enrol a new individual member with full KYC
+    roles: [operations, dsr, supervisor]
+    topic: member-kyc
+    route: /member-entry
+    goal: Add a new individual member (invent a name and a 10-digit mobile starting 6-9) with Aadhaar, PAN and a nominee, so KYC shows Verified.
+    hints:
+      - Operation → Report → Member list → Add member.
+      - Training only - type any 12 digits for Aadhaar and a PAN like ABCDE1234F. It is stored masked.
+      - The nominee step is required for individuals.
+    checks:
+      - type: exists
+        entity: member
+        where: {member_type: individual}
+        expect: {kyc_status: verified, nominee_name: {not_null: true}}
+        since_start: true
+        message: A new individual member with KYC verified and a nominee
+
+  - id: ops-04-enrol
+    title: Put a member into the forming group
+    roles: [operations, dsr, supervisor]
+    topic: member-kyc
+    route: /create/group
+    goal: Enrol any KYC-verified member into a vacant ticket of group KC3X30-09 (the group that is still forming).
+    hints:
+      - Open the member (Member list → click a row) and press "Enrol in group".
+      - Only groups with vacant tickets are listed. Choose KC3X30-09.
+      - Enrolment creates the member's monthly dues automatically.
+    checks:
+      - type: exists
+        entity: enrollment
+        where: {group__code: KC3X30-09}
+        expect: {status: NPS, enrolled_date: "@today"}
+        message: A new NPS ticket in KC3X30-09 enrolled today
+
+  # ------------------------------------------------------------------ receipts and collection
+  - id: ops-05-receipt-upi
+    title: Generate a UPI receipt
+    roles: [operations, collection_agent, supervisor]
+    topic: receipts
+    route: /dashboard/directReciept
+    goal: A member paid this month's installment by UPI. Generate the receipt with the UPI transaction reference.
+    hints:
+      - Operation → Receipt. Search the member by name, phone or group.
+      - Use "Use due amount", choose mode UPI and type the UTR / transaction reference.
+      - UPI, NEFT/RTGS, NACH and wallet need a reference number; cheques need cheque no and bank.
+    checks:
+      - type: exists
+        entity: receipt
+        where: {mode: upi}
+        expect: {reference: {not_null: true}, status: active}
+        since_start: true
+        message: A new UPI receipt with a reference number
+
+  - id: ops-06-multiple
+    title: Receipt with two payment modes
+    roles: [operations, collection_agent, supervisor]
+    topic: receipts
+    route: /dashboard/directReciept
+    goal: A member pays part in cash and part by UPI. Generate ONE receipt with mode "Multiple payment" where the two parts add up to the total.
+    hints:
+      - Choose mode "Multiple payment" and fill both rows of the split.
+      - The split amounts must add up exactly to the receipt amount.
+    checks:
+      - type: exists
+        entity: receipt
+        where: {mode: multiple}
+        expect: {status: active}
+        since_start: true
+        message: A new multiple-payment receipt
+
+  - id: ops-07-settle
+    title: Settle the day's collection
+    roles: [operations, collection_agent, supervisor]
+    topic: collection
+    route: /collection/dailyunsettle
+    goal: At day end, settle all of today's unsettled receipts (at least 5).
+    hints:
+      - Operation → Collection → Unsettle report.
+      - Tick the receipts (the header checkbox selects the whole page) and press Settle.
+      - Settled receipts move to the Settle report.
+    checks:
+      - type: exists
+        entity: receipt
+        where: {settled: true}
+        expect: {settled_at: {between_days: [0, 0]}}
+        min_count: 5
+        message: At least 5 receipts settled today
+
+  - id: ops-08-agent-transfer
+    title: Move an agent's tickets to another agent
+    roles: [operations, collection_agent, supervisor]
+    topic: collection
+    route: /agent-transfer
+    goal: A collection agent has left. Transfer all of their tickets to another agent.
+    hints:
+      - Operation → Collection → Agent transfer → Transfer tickets.
+      - Choose the From agent and the To agent (they must be different) and give a reason.
+    checks:
+      - type: exists
+        entity: record
+        where: {entity: agent_transfer}
+        since_start: true
+        message: A completed agent transfer
+
+  # ------------------------------------------------------------------ auction to payment
+  - id: ops-09-live-auction
+    title: Run a live auction
+    roles: [operations, supervisor]
+    topic: auction
+    route: /auction/auctioninformation/2
+    goal: Open any scheduled auction, start it, take at least two bids from non-prized members (each higher than the last) and close it.
+    hints:
+      - Operation → Auction → Live auction → click an auction.
+      - Start auction, then place bids. A bid must be above the minimum and above the current highest bid, and at most 40% of the chit value.
+      - Close auction - the highest bidder becomes the prized subscriber (SB).
+    checks:
+      - type: exists
+        entity: bid
+        since_start: true
+        min_count: 2
+        message: At least two bids placed
+      - type: exists
+        entity: voucher
+        expect: {source: {contains: "auction:"}}
+        since_start: true
+        message: The auction was closed (commission and prize payable were posted)
+
+  - id: ops-10-guarantor
+    title: Get a guarantor fully approved
+    roles: [operations, supervisor]
+    topic: guarantor
+    route: /document-dept-gaurantor?pageFrom=navPage
+    goal: For any prized (SB) ticket, add a guarantor, approve it, then give secondary approval.
+    hints:
+      - Guarantor details → Add guarantor. The guarantor's mobile cannot be the member's own number.
+      - Then Approve guarantor → Approve, and Secondary approval → Approve.
+    checks:
+      - type: exists
+        entity: guarantor
+        expect: {status: secondary_approved}
+        since_start: true
+        message: A new guarantor with secondary approval
+
+  - id: ops-11-pay-prize
+    title: Release and pay a prize amount
+    roles: [operations, supervisor]
+    topic: guarantor
+    route: /generatepayable
+    goal: Generate the payable for a prized ticket whose guarantor has secondary approval, then approve and pay the payment voucher.
+    hints:
+      - Operation → Creation → Generate payable → Generate (only enabled after secondary approval).
+      - Payment voucher → SB & ASB → Approve, then Pay with a UTR reference.
+      - The paid voucher then shows in Paid voucher list → SB & ASB.
+    checks:
+      - type: exists
+        entity: payment_voucher
+        where: {kind: SB}
+        expect: {status: paid, reference: {not_null: true}}
+        since_start: true
+        message: A new SB payment voucher that is paid
+
+  # ------------------------------------------------------------------ accounts
+  - id: acc-01-expense-gst
+    title: Book an expense with GST and TDS
+    roles: [accounts, supervisor]
+    topic: accounts-vouchers
+    route: /expense-asset-list
+    goal: Book office rent of ₹25,000 paid from the SBI current account with GST ₹4,500 and TDS ₹2,500.
+    hints:
+      - Accounts → Transaction → Add expense/Asset → Add.
+      - Dr Office rent, Cr SBI current account, amount 25000, GST 4500, TDS 2500.
+      - The bank is credited 25,000 + 4,500 − 2,500 = ₹27,000 and TDS payable ₹2,500.
+    checks:
+      - type: exists
+        entity: voucher
+        where: {kind: expense}
+        expect: {gst_amount: 4500, tds_amount: 2500, posted: true}
+        since_start: true
+        message: An expense voucher with GST 4,500 and TDS 2,500
+
+  - id: acc-02-deposit
+    title: Deposit cash into the bank
+    roles: [accounts, supervisor]
+    topic: accounts-vouchers
+    route: /deposite-list
+    goal: Deposit ₹50,000 of cash in hand into the Canara Bank current account.
+    hints:
+      - Accounts → Transaction → Bank deposit → Add.
+      - Dr the bank, Cr Cash in hand.
+    checks:
+      - type: exists
+        entity: voucher
+        where: {kind: deposit}
+        since_start: true
+        message: A bank deposit voucher
+
+  - id: acc-03-journal
+    title: Pass a journal entry
+    roles: [accounts, supervisor]
+    topic: accounts-vouchers
+    route: /journal-voucher-list
+    goal: Pass a journal with at least two lines where total debit equals total credit (for example, Salaries Dr / Sundry creditors Cr).
+    hints:
+      - Accounts → Transaction → Journal voucher → Add journal.
+      - Each line has a debit OR a credit. Save is enabled only when both totals match.
+    checks:
+      - type: exists
+        entity: voucher
+        where: {kind: journal, source: manual}
+        since_start: true
+        message: A manual journal voucher
+
+  - id: acc-04-vendor
+    title: Add a vendor
+    roles: [accounts, supervisor]
+    topic: accounts-masters
+    route: /vendor-list
+    goal: Add a new vendor with category and phone.
+    hints:
+      - Accounts → Creation → Add vendor → Add vendor.
+    checks:
+      - type: exists
+        entity: record
+        where: {entity: vendor}
+        since_start: true
+        message: A new vendor
+
+  - id: acc-05-posting
+    title: Save a payment without posting, then post it
+    roles: [accounts, supervisor]
+    topic: accounts-vouchers
+    route: /general-payment-list
+    goal: Save a general payment by bank with "Post now" switched OFF, check that it waits in Posting, then post it there.
+    hints:
+      - General payment → Add → untick "Post now".
+      - Accounts → Transaction → Posting → tick it → Post selected.
+    checks:
+      - type: exists
+        entity: voucher
+        where: {kind: general_payment}
+        expect: {posted: true}
+        since_start: true
+        message: A new general payment that is now posted

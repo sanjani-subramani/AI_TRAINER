@@ -45,7 +45,8 @@ def auction_out(a: m.Auction, mem, ens, groups, schemes) -> dict:
     w = ens.get(a.winner_enrollment_id) if a.winner_enrollment_id else None
     return {"id": a.id, "group_id": g.id, "group": g.code, "scheme": s.code, "branch": g.branch_code, "month_no": a.month_no,
             "auction_date": a.auction_date, "kind": a.kind, "status": a.status, "min_bid": a.min_bid,
-            "max_bid": s.chit_value * s.max_bid_pct / 100, "chit_value": s.chit_value, "winning_bid": a.winning_bid,
+            "max_bid": s.chit_value * s.max_bid_pct / 100, "chit_value": s.chit_value, "members_count": s.members_count,
+            "commission_pct": s.foreman_commission_pct, "min_bid_floor": s.chit_value * s.min_bid_pct / 100, "winning_bid": a.winning_bid,
             "winner_enrollment_id": a.winner_enrollment_id, "winner": mem[w.member_id].name if w and w.member_id else "",
             "winner_ticket": w.ticket_no if w else None, "foreman_commission": a.foreman_commission,
             "gst_on_commission": a.gst_on_commission, "dividend_per_member": a.dividend_per_member,
