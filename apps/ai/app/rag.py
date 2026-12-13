@@ -124,7 +124,7 @@ def _fact_chunks(root: Path) -> list[Chunk]:
     sc = f.get("scheme_codes") or {}
     if sc:
         t = (f"Scheme codes {', '.join(sc.get('codes', []))}: {sc.get('rule', '')} "
-             f"Their meaning and amounts are not confirmed for training.")
+             f"They are chit fund schemes; their amounts and durations are not confirmed for training.")
         out.append(Chunk(FACTS_FILE, "Approved facts › scheme codes", "scheme-codes", t,
                          tokenize(t + " scheme code product interest worth mean amount")))
     return out

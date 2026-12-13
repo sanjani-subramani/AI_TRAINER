@@ -55,6 +55,11 @@ app.add_middleware(
 @app.on_event("startup")
 def _create_tables() -> None:
     Base.metadata.create_all(bind=engine)
+    if settings.lead_aging_job:
+        from .db import SessionLocal
+        from .services.lead_aging import start_daily_job
+
+        start_daily_job(SessionLocal)
 
 
 # ----------------------------------------------------------------------------- error mapping

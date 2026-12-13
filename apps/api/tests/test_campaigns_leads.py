@@ -421,3 +421,41 @@ def test_dashboard_list_employee_grouping_order(client, trainee):
     assert content[0]["All"] == 20
     counts = [r["All"] for r in content[1:]]
     assert counts == sorted(counts, reverse=True)
+
+
+def test_daily_job_moves_leads_void_for_3_months_to_inactive(client):
+    from datetime import datetime, timezone
+
+    from sqlalchemy import select
+
+    from app.models import CampaignLead, LeadAssignmentHistory
+    from app.services.lead_aging import AUTO_REASON, age_void_leads, months_before
+
+    sbx = "sbx-trainee5"
+    now = datetime(2026, 12, 14, 2, 0, tzinfo=timezone.utc)
+    assert months_before(datetime(2026, 5, 31, tzinfo=timezone.utc), 3) == datetime(2026, 2, 28, tzinfo=timezone.utc)
+    with SessionLocal() as db:
+        old, recent = db.scalars(select(CampaignLead).where(CampaignLead.sandbox_id == sbx)
+                                 .order_by(CampaignLead.lead_id).limit(2)).all()
+        for m, when in ((old, datetime(2026, 9, 13, tzinfo=timezone.utc)), (recent, datetime(2026, 9, 20, tzinfo=timezone.utc))):
+            m.status = "VOID"
+            db.add(LeadAssignmentHistory(sandbox_id=sbx, id=900000 + m.lead_id, lead_id=m.lead_id,
+                                         campaign_id=m.campaign_id, assigned_by_user_id="supervisor", assigned_at=when,
+                                         reason="Status changed from ACTIVE to VOID", old_status="ACTIVE",
+                                         new_status="VOID"))
+        db.commit()
+        keys = [(m.campaign_id, m.lead_id) for m in (old, recent)]
+        try:
+            assert age_void_leads(db, now=now, sandbox=sbx) >= 1
+            db.commit()
+            a = db.get(CampaignLead, (sbx, *keys[0]))
+            b = db.get(CampaignLead, (sbx, *keys[1]))
+            assert a.status == "INACTIVE" and a.updated_by == "SYSTEM"  # 3 months and 1 day in Void
+            assert b.status == "VOID"  # under 3 months: stays
+            h = db.scalars(select(LeadAssignmentHistory).where(
+                LeadAssignmentHistory.sandbox_id == sbx, LeadAssignmentHistory.lead_id == keys[0][1],
+                LeadAssignmentHistory.new_status == "INACTIVE")).one()
+            assert (h.old_status, h.reason, h.assigned_by_user_id) == ("VOID", AUTO_REASON, "SYSTEM")
+            assert age_void_leads(db, now=now, sandbox=sbx) == 0  # running it again the same day changes nothing
+        finally:
+            reset_sandbox(db, sbx)

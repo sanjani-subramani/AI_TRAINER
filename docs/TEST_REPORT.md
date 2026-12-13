@@ -9,7 +9,7 @@ Re-run everything with `powershell -ExecutionPolicy Bypass -File scripts\test-al
 
 | Suite | Command | Result |
 | --- | --- | --- |
-| Clone backend (pytest: unit, contract and rule tests) | `cd apps\api; ..\..\.venv\Scripts\python -m pytest tests -q` | **88 passed** |
+| Clone backend (pytest: unit, contract and rule tests) | `cd apps\api; ..\..\.venv\Scripts\python -m pytest tests -q` | **89 passed** |
 | AI service (pytest) | `cd apps\ai; ..\..\.venv\Scripts\python -m pytest tests -q` | **30 passed** |
 | Web app (the real frontend's own Jest tests + the trainer's) | `cd apps\web; npx jest` | **125 suites, 388 tests passed** |
 | Production build of the web app | `cd apps\web; npx vite build` | builds (one warning: a large JS chunk, same as the real app) |

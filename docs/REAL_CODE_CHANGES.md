@@ -74,6 +74,7 @@ Only attributes and one mount point were added to the real screens; behaviour is
 |---|---|---|
 | `src/pages/Execution/Execution.jsx` | After a disposition or an activity message (comment, simulated WhatsApp/SMS/Email) is saved, a yellow Snackbar (`compliance-warning`) shows the Compliance Guard flags the backend returned. Saving is never blocked | §7 Compliance Guard on what the trainee writes |
 | `src/pages/Execution/Execution.test.jsx` | New test: the warning appears when the saved remark is risky | Covers the change above |
+| `src/pages/Execution/Execution.test.jsx` | `jest.setTimeout(20000)` for this file | Its tests passed 5 s three times on a busy laptop (flaky timeouts, not failures) |
 
 ## New trainer-only files (not part of the real code)
 

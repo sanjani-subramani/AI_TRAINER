@@ -27,7 +27,8 @@ A new lead in a campaign always starts as **Un-allocated**. The **first assignme
 The sub-status says how the last conversation went.
 
 ## Rules to remember
-- Status changes are **manual only**: nothing moves a lead to Void or Inactive automatically.
+- A person moves a lead to **Void** by hand (Move). A lead that **stays in Void for 3 months** moves to **Inactive**
+  automatically (a daily check), and the move is written in the lead's history. No other status changes by itself.
 - Moving a lead to **Un-allocated** clears its **assigned employee** and its **sub-status**.
 - Moving a lead to **Converted** clears its **sub-status**.
 - Every status change is written to the lead's **assignment history** with the text

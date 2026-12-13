@@ -19,6 +19,7 @@ os.environ["AI_SERVICE_URL"] = "http://127.0.0.1:9"  # never a running AI servic
 # generate or approve content never write into the repo. Call-to-Lesson output from earlier runs is left out.
 shutil.copytree(Path(__file__).resolve().parents[3] / "content", TMP / "content",
                 ignore=shutil.ignore_patterns("drafts", "c2l-*"))
+os.environ["LEAD_AGING_JOB"] = "false"  # the daily thread is off; tests call the job directly
 os.environ["CONTENT_DIR"] = str(TMP / "content")
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 

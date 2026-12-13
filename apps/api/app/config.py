@@ -32,6 +32,8 @@ class Settings(BaseSettings):
     max_upload_bytes: int = 10 * 1024 * 1024
     # Timezone used for dashboard date ranges (the real service uses the server's zone).
     app_timezone: str = "Asia/Kolkata"
+    # Daily job: VOID for 3 months -> INACTIVE (sir, 14-12-2026). Tests switch it off and call it directly.
+    lead_aging_job: bool = True
 
 
 settings = Settings()

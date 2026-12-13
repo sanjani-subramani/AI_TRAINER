@@ -20,4 +20,5 @@ On the **Dashboard**, pick a card and use **Move** on a campaign or employee row
 - **Move to Un-allocated** – the leads become Un-allocated; **assignee and sub-status are cleared**.
 
 A move on a row is a **bulk move**: every lead with that status (for that employee, if it is an employee row)
-moves together, from one status to the other. Nothing moves automatically.
+moves together, from one status to the other. The only automatic move: a lead that has been in Void for 3 months
+becomes Inactive (checked once a day).

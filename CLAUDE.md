@@ -111,7 +111,7 @@ Read each Java controller to confirm the exact method, path and body. If the fro
 ### 6.1 Leads and campaigns
 - **Lead:** name, phone (unique across all leads, normalised the way `PhoneNumbers` does), email, address, product. One lead can be in several campaigns, through campaign-lead links holding status, sub-status, assigned employee and assigned-at.
 - **Statuses:** `UNALLOCATED` → `ACTIVE` (on assignment) → `CONVERTED` / `INACTIVE` / `VOID`. **Sub-statuses:** `HOT`, `WARM`, `COLD`, `RNR`, `NOT_INTERESTED`, `NOT_NOW`.
-- Status changes are **manual only**: no automatic Void or Inactive. Moving to `UNALLOCATED` clears the assignee and the sub-status. Moving to `CONVERTED` clears the sub-status. Bulk moves use `fromStatus` → `toStatus`, optionally limited to one employee, processed in batches.
+- Status changes are **manual**, with one exception (sir, 14-12-2026): a lead that stays in `VOID` for 3 months moves to `INACTIVE` automatically (daily job, written to lead history). Moving to `VOID` stays manual. Moving to `UNALLOCATED` clears the assignee and the sub-status. Moving to `CONVERTED` clears the sub-status. Bulk moves use `fromStatus` → `toStatus`, optionally limited to one employee, processed in batches.
 - **Campaign:** name, category (required), priority `HIGH`/`MEDIUM`/`LOW`, campaign date, logo.
 - **Lead import:** Excel/CSV with the header `Lead Name, Phone Number, Email Address` (see `reference/real-crm/backend/sample/`). Returns imported / duplicates / skipped counts plus a per-row outcome. An existing phone number counts as a duplicate.
 - Audit fields (`created_by`, `updated_by`) always come from the logged-in user, never from the request.
@@ -227,6 +227,6 @@ Stop at the end of each phase and wait for "done".
 ## 10. Open questions for sir (repeat at the end of every phase until answered)
 
 1. Is the real Execution dispose dialog final, and is the disposition → sub-status mapping in Section 6.5 right?
-2. What do scheme codes like 3x30, 4x40 and 5x50 mean, and what are they worth? (The real dialer labels them ₹10L, ₹25L and ₹50L, next to mock data.)
-3. Should leads ever move to Void or Inactive automatically, or only by hand?
-4. Is it OK to reuse the real frontend code inside the training app?
+2. What are scheme codes like 3x30, 4x40 and 5x50 worth? **Partly answered (14-12-2026):** they are chit fund schemes; amounts and durations still unconfirmed, never state them.
+3. ~~Should leads ever move to Void or Inactive automatically?~~ **Answered (14-12-2026):** Void by hand; Void → Inactive automatically after 3 months.
+4. ~~Is it OK to reuse the real frontend code?~~ **Answered (14-12-2026): approved.**

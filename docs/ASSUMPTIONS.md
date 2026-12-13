@@ -9,9 +9,9 @@ The v1 (Figma-era) list is kept in `docs/archive/ASSUMPTIONS_v1.md` for history 
 | # | Assumption (what the clone does today) | Where | Status |
 | --- | --- | --- | --- |
 | A-100 | Disposition → sub-status: Interested → HOT or WARM (trainee picks), Not Interested → NOT_INTERESTED, RNR and Line Busy → RNR, Call Back / Follow Up → NOT_NOW + follow-up date, Wrong Number → remark only. The dispose dialog never changes the status. | Phase D: `services/execution.py` | open |
-| A-113 | Scheme codes 3x30 / 4x40 / 5x50: the clone shows them exactly as the real dispose dialog does and **never** explains what they mean or are worth. Lesson text about them is marked "needs confirmation". | Execution dialog, `content/` | open |
-| A-114 | Leads never move to Void or Inactive automatically; only a person using Move does it (same as the real code). | campaigns service | open |
-| A-115 | Reusing the real frontend code inside the training app is allowed. | `apps/web` | open |
+| A-113 | Scheme codes 3x30 / 4x40 / 5x50: the clone shows them exactly as the real dispose dialog does and **never** explains what they mean or are worth. Lesson text about them is marked "needs confirmation". | Execution dialog, `content/` | **changed** (sir, 14-12-2026): they are chit fund schemes and lessons say so; amounts and durations are still never stated |
+| A-114 | Moving to Void stays manual (Move). A lead that stays in VOID for 3 months moves to INACTIVE automatically: a daily job, writing a history row by `SYSTEM`. "Void since" = the last history row that set VOID, or the lead's last update when there is none (seed data). | `services/lead_aging.py` | **changed** (sir, 14-12-2026) |
+| A-115 | Reusing the real frontend code inside the training app is allowed. | `apps/web` | **confirmed** (sir, 14-12-2026) |
 
 ## Gaps in the real code (clone picks a safe version)
 
@@ -51,6 +51,7 @@ The v1 (Figma-era) list is kept in `docs/archive/ASSUMPTIONS_v1.md` for history 
 | A-138 | Compliance Guard on the Execution page **warns and records, never blocks**: a risky WhatsApp/SMS/Email, comment or disposition remark is still saved, a yellow message shows, and the flag is kept for the supervisor. If the AI service is down the text is not checked and the response says so. | `routers/execution.py`, `services/trainer/compliance_guard.py` | open |
 | A-139 | Call-to-Lesson: staff (supervisor or admin) create drafts; only an admin approves. Drafts go to `content/drafts/call-to-lesson/` (git-ignored, because they come from real calls); approval copies them to `content/en/uploads/` and `content/personas/` (also git-ignored). Masking is pattern-based (Aadhaar, PAN, phones, emails, account numbers, self-introduced names), so the approver must still read the draft. Recordings are transcribed only by the local model; with it switched off, recordings are refused. Speakers are not separated automatically: staff label the lines `Agent:` / `Customer:`. | `routers/call_to_lesson.py`, `apps/ai/app/call_to_lesson.py` | open |
 | A-140 | Database changes use `create_all` (new tables appear on start) instead of Alembic migrations. A change to an existing table needs a fresh practice database (`delete kcpl_training.db` + `app.manage init`). No existing table was changed in Phases E–G. | `apps/api/app/main.py` | open |
+| A-141 | The automatic VOID → INACTIVE move uses the history reason "Status changed from VOID to INACTIVE (automatic: 3 months in Void)" (the real code has no text for it). "3 months" = calendar months; the job runs at API start-up and then every 24 hours, in every practice copy. | `services/lead_aging.py` | open |
 
 ## Practice data
 
