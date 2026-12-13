@@ -35,6 +35,9 @@ def transcribe(data: bytes, language: str = "en") -> dict:
         except ImportError:
             raise HTTPException(501, "IndicConformer is not installed (see apps/ai/README.md).") from None
         raise HTTPException(501, "IndicConformer adapter: run apps/ai/eval/compare_stt.py to evaluate it first.")
+    if settings.stt_engine == "browser":
+        # Default: no server-side model is loaded (set STT_ENGINE=faster-whisper to use the local model).
+        raise HTTPException(501, "Server speech-to-text is switched off (STT_ENGINE=browser). The browser or typing is used.")
     model = _load_whisper()
     if model is None:
         raise HTTPException(501, "No local speech-to-text model installed. The browser's speech recognition is used instead.")

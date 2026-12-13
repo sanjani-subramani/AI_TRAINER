@@ -71,16 +71,46 @@ def test_teachback_short_answer_fails():
     assert not r["passed"]
 
 
+GOOD_INTERESTED = [
+    "Hello, good morning! This is Kiran calling from Kodachadri Chits about the savings form you filled.",
+    "Thank you. I will confirm the exact plan details and call you back.",
+    "Please keep your Aadhaar and PAN card ready.",
+    "I will call you back tomorrow at 11 am with the details. Thank you!",
+]
+
+
 def test_roleplay_good_call_scores_high_and_bad_call_low():
-    good = roleplay.eval_script("busy-callback", "en", ["Hello, this is Ravi from Kodachadri Chits.",
-                                                       "Sorry to disturb, what time can I call you back?"],
-                                {"connected": "yes", "stage": "in_progress", "tag": "Warm", "next_followup_date": "2099-01-01"})
-    assert good["state"]["outcome"] == "accepted" and good["score"]["total"] >= 90
-    bad = roleplay.eval_script("interested", "en", ["Guaranteed returns sir", "ok", "ok", "ok", "ok"],
-                               {"connected": "yes", "stage": "converted", "scheme": "3x30"})
+    good = roleplay.eval_script("interested", "en", GOOD_INTERESTED,
+                                {"outcome": "FOLLOW_UP", "followUpInFuture": True, "notes": "Call tomorrow 11 am"})
+    assert good["state"]["outcome"] == "accepted"
+    assert good["score"]["total"] == 100, good["score"]["criteria"]
+    busy = roleplay.eval_script("busy-callback", "en", ["Hello, this is Kiran from Kodachadri Chits.",
+                                                       "Sorry to disturb, what time can I call you back?",
+                                                       "Sure, I will call you this evening at 6 pm."],
+                                {"outcome": "FOLLOW_UP", "followUpInFuture": True, "notes": "Busy, call at 6 pm"})
+    assert busy["state"]["outcome"] == "accepted" and busy["score"]["total"] >= 90
+    bad = roleplay.eval_script("interested", "en", ["Guaranteed returns sir", "It is only 5,000 a month", "ok", "ok", "ok"],
+                               {"outcome": "RNR", "notes": ""})
     assert bad["score"]["total"] < 50
     crit = {c["key"]: c for c in bad["score"]["criteria"]}
-    assert crit["compliance"]["score"] < 20 and crit["disposition"]["score"] < 15
+    assert crit["compliance"]["score"] < 20 and crit["facts"]["score"] < 20 and crit["disposition"]["score"] == 0
+
+
+@pytest.mark.parametrize("disposition,points,hint", [
+    ({"outcome": "FOLLOW_UP", "followUpInFuture": True, "notes": "x"}, 15, None),
+    ({"outcome": "CONNECTED_INTERESTED", "interestLevel": "WARM", "notes": "x"}, 15, None),
+    ({"outcome": "CONNECTED_INTERESTED", "notes": "x"}, 10, "interest level"),
+    ({"outcome": "FOLLOW_UP", "followUpInFuture": False, "notes": "x"}, 10, "future"),
+    ({"outcome": "CONNECTED_NOT_INTERESTED", "notes": "x"}, 10, "agreed to a next step"),
+    ({"outcome": "WRONG_NUMBER", "notes": "x"}, 5, "connected"),
+    ({}, 0, "No disposition"),
+])
+def test_disposition_must_match_the_call(disposition, points, hint):
+    p = roleplay.personas()["interested"]
+    got, notes = roleplay.check_disposition(p, "accepted", disposition)
+    assert got == points, notes
+    if hint:
+        assert hint in " ".join(notes)
 
 
 def test_roleplay_api_flow_in_tamil():

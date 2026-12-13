@@ -45,6 +45,8 @@ def post_file(path: str, data: dict, file_bytes: bytes, file_name: str, timeout:
             detail = r.json().get("detail", r.text)
         except ValueError:
             detail = r.text
+        if r.status_code >= 500:  # e.g. 501: no local speech model installed -> the browser is used instead
+            raise BusinessException(ErrorCodes.AI_SERVICE_UNAVAILABLE, f"AI service: {detail}")
         raise BadRequest(f"AI service: {detail}")
     return r.json()
 
@@ -55,3 +57,18 @@ def get(path: str, timeout: float = 5.0) -> dict | None:
         return r.json() if r.status_code < 400 else None
     except httpx.HTTPError:
         return None
+
+
+def post_bytes(path: str, payload: dict, timeout: float = 120.0) -> bytes:
+    """POST JSON, get raw bytes back (text-to-speech audio). 501 = model not installed on this machine."""
+    try:
+        r = httpx.post(f"{settings.ai_service_url}{path}", json=payload, timeout=timeout)
+    except httpx.HTTPError as exc:
+        raise BusinessException(ErrorCodes.AI_SERVICE_UNAVAILABLE, OFFLINE) from exc
+    if r.status_code >= 400:
+        try:
+            detail = r.json().get("detail", r.text)
+        except ValueError:
+            detail = r.text
+        raise BusinessException(ErrorCodes.AI_SERVICE_UNAVAILABLE, f"AI service: {detail}")
+    return r.content

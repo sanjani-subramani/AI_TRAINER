@@ -250,8 +250,54 @@ def end(state: CallState) -> CallState:
 
 
 # ------------------------------------------------------------------ scoring
+NUMERIC_RULES = ("unapproved-number", "unknown-scheme", "scheme-explained")
+CONNECTED = ("CONNECTED_INTERESTED", "CONNECTED_NOT_INTERESTED", "FOLLOW_UP")
+OUTCOME_LABEL = {"CONNECTED_INTERESTED": "Connected - Interested", "CONNECTED_NOT_INTERESTED": "Connected - Not Interested",
+                 "RNR": "RNR (Ring No Response)", "FOLLOW_UP": "Call Back / Follow Up Required",
+                 "WRONG_NUMBER": "Wrong Number", "LINE_BUSY": "Line Busy"}
+
+
+def check_disposition(p: dict, outcome: str, d: dict) -> tuple[int, list[str]]:
+    """Does the disposition saved in the real dispose dialog match what happened on the call? (15 points)
+
+    d: {outcome, interestLevel, followUpInFuture, notes} as saved by the Execution page."""
+    exp = p.get("expected_disposition", {})
+    chosen = str(d.get("outcome") or "").upper()
+    accepted = outcome == "accepted"
+    expected = exp.get("accepted" if accepted else "not_accepted", [])
+    ds, notes = 0, []
+    if not chosen:
+        return 0, ["No disposition was saved for this practice call. Use Dispose lead after every call."]
+    if chosen in CONNECTED:
+        ds += 5
+    else:
+        notes.append(f"You spoke to the customer, so '{OUTCOME_LABEL.get(chosen, chosen)}' is wrong: the call was connected.")
+    if chosen in expected:
+        ds += 5
+    elif chosen in CONNECTED:
+        want = " or ".join(f"'{OUTCOME_LABEL[o]}'" for o in expected)
+        notes.append(("The customer agreed to a next step" if accepted else "The customer did not agree to a next step")
+                     + f", so the outcome should be {want}.")
+    detail = bool((d.get("notes") or "").strip())
+    if not detail:
+        notes.append("Write a short Disposition Remark: what the customer said.")
+    if chosen == "FOLLOW_UP" and not d.get("followUpInFuture"):
+        detail = False
+        notes.append("A call-back needs a follow-up date and time in the future.")
+    if chosen == "CONNECTED_INTERESTED":
+        levels = exp.get("interest_level", ["HOT", "WARM"])
+        if str(d.get("interestLevel") or "").upper() not in levels:
+            detail = False
+            notes.append(f"Pick the interest level that fits this customer ({' or '.join(levels)}).")
+    if detail:
+        ds += 5
+    return ds, notes
+
+
 def score(state: CallState, disposition: dict) -> dict:
-    """Rubric (100): greeting 15, scheme facts 20, objection handling 20, compliance 20, next step 10, disposition 15."""
+    """Rubric (100): greeting 15, correct facts 20, objection handling 20, compliance 20, next step 10,
+    disposition 15. 'Correct facts' = no unapproved amounts or scheme explanations; product questions are
+    handled by confirming and calling back (no figures are approved yet, ASSUMPTION A-129)."""
     p = personas()[state["persona_id"]]
     agent = [t["text"] for t in state.get("turns", []) if t["role"] == "agent"]
     all_text = " ".join(agent)
@@ -265,20 +311,19 @@ def score(state: CallState, disposition: dict) -> dict:
     crit.append({"key": "greeting", "label": "Greeting & introduction", "max": 15, "score": g,
                  "feedback": "Good opening - greeting, name and company." if g == 15 else tip})
 
-    # 2. scheme facts
+    # 2. correct facts: nothing unapproved
     flags = [f for t in agent for f in compliance.check(t)]
-    wrong = [f for f in flags if f["rule"] in ("unapproved-number", "wrong-number", "unknown-scheme")]
-    correct = sorted(set(compliance.correct_facts_mentioned(all_text)))
+    wrong = [f for f in flags if f["rule"] in NUMERIC_RULES]
+    safe = sorted(set(compliance.safe_phrases(all_text)))
     if wrong:
         fs = max(0, 20 - 10 * len(wrong))
-        fb = "Wrong or unapproved figures: " + "; ".join(f"“{w['quote']}” - {w['why']}" for w in wrong[:3])
-    elif correct:
-        fs, fb = 20, "Correct approved facts used: " + ", ".join(correct[:5]) + "."
-    elif p.get("facts_needed") is False:
-        fs, fb = 20, "Correct - this call needed no scheme pitch."
+        fb = "Unapproved facts: " + "; ".join(f"“{w['quote']}” - {w['why']}" for w in wrong[:3])
+    elif safe or p.get("facts_needed") is False:
+        fs, fb = 20, "No unapproved figures, and you offered to confirm details or set a time."
     else:
-        fs, fb = 10, "You did not give any scheme facts. Use approved numbers, e.g. '3x30: ₹10,000 a month for 30 months'."
-    crit.append({"key": "facts", "label": "Correct scheme facts", "max": 20, "score": fs, "feedback": fb, "correct": correct})
+        fs, fb = 10, "When asked about amounts or plans, don't guess: say 'I will confirm that and call you back'."
+    crit.append({"key": "facts", "label": "Correct facts (nothing unapproved)", "max": 20, "score": fs, "feedback": fb,
+                 "correct": safe})
 
     # 3. objection handling
     raised = [e["id"] for e in state.get("events", []) if e["type"] == "objection_raised"]
@@ -286,14 +331,14 @@ def score(state: CallState, disposition: dict) -> dict:
     total_obj = len(p["objections"])
     os_ = round(20 * len(set(solved)) / total_obj) if total_obj else 20
     missing = [o for o in p["objections"] if o["id"] not in solved]
-    fb = ("All objections handled." if not missing else
-          "Not handled: " + "; ".join(f"“{o['say']['en']}” - try mentioning: {', '.join(o['resolved_by'][:4])}" for o in missing))
+    fb = ("All concerns handled." if not missing else
+          "Not handled: " + "; ".join(f"“{o['say']['en']}” - try: {', '.join(o['resolved_by'][:4])}" for o in missing))
     if not raised:
         fb = "The call ended before the customer's concerns came up."
     crit.append({"key": "objections", "label": "Objection handling", "max": 20, "score": os_, "feedback": fb})
 
     # 4. compliance
-    risky = [f for f in flags if f["rule"] not in ("unapproved-number", "wrong-number", "unknown-scheme")]
+    risky = [f for f in flags if f["rule"] not in NUMERIC_RULES]
     cs = max(0, 20 - sum(10 if f["severity"] == "high" else 5 for f in risky))
     crit.append({"key": "compliance", "label": "Compliance (no risky promises)", "max": 20, "score": cs,
                  "feedback": "No risky statements." if not risky else
@@ -306,37 +351,12 @@ def score(state: CallState, disposition: dict) -> dict:
     crit.append({"key": "next_step", "label": "Clear next step", "max": 10, "score": ns,
                  "feedback": "Customer agreed to a clear next step." if ns == 10 else
                  ("You suggested a next step but did not confirm it." if ns else
-                  "End every call with a clear next step: a callback time, branch visit or documents.")})
+                  "End every call with a clear next step: a call-back time, a branch visit or documents to keep ready.")})
 
-    # 6. disposition
-    exp = p.get("expected_disposition", {})
-    d = disposition or {}
-    ds, notes = 0, []
-    if d.get("connected") == "yes":
-        ds += 5
-    else:
-        notes.append("You spoke to the customer, so the call was connected - choose 'Yes connect'.")
-    stage_ok = d.get("stage") in exp.get("stages", [])
-    if d.get("stage") == "converted" and outcome != "accepted":
-        stage_ok = False
-        notes.append("The customer did not agree to join on this call - it cannot be 'Converted'.")
-    if stage_ok:
-        ds += 5
-    elif d.get("stage"):
-        notes.append(f"Stage '{d.get('stage')}' does not match this call. Expected: {', '.join(exp.get('stages', []))}.")
-    detail_ok = False
-    if d.get("stage") == "in_progress":
-        detail_ok = bool(d.get("tag")) and bool(d.get("next_followup_date"))
-        if not d.get("next_followup_date"):
-            notes.append("In progress needs a next follow-up date.")
-    elif d.get("stage") == "converted":
-        detail_ok = bool(d.get("scheme"))
-    elif d.get("stage") == "lost":
-        detail_ok = bool(d.get("tag"))
-    if detail_ok:
-        ds += 5
+    # 6. disposition in the real dispose dialog
+    ds, notes = check_disposition(p, outcome, disposition or {})
     crit.append({"key": "disposition", "label": "Disposition matches the call", "max": 15, "score": ds,
-                 "feedback": "Disposition is correct." if ds == 15 else " ".join(notes) or "Complete the disposition fully."})
+                 "feedback": "Disposition matches the call." if ds == 15 else " ".join(notes)})
 
     total = sum(c["score"] for c in crit)
     strengths = [c["label"] for c in crit if c["score"] == c["max"]]
