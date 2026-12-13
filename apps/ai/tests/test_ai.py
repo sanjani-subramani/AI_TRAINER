@@ -154,3 +154,16 @@ def test_call_to_lesson_rejects_unlabelled_text():
 
     with pytest.raises(ValueError):
         c2l.generate("hello there\nhow are you", "x")
+
+
+@pytest.mark.parametrize("lang,lines", [
+    ("ta", ["வணக்கம், நான் கோடச்சாத்ரி சிட்ஸிலிருந்து கிரண் பேசுறேன்.", "மன்னிக்கவும், எந்த நேரத்தில் திரும்ப அழைக்கலாம்?",
+            "சரி, இன்று மாலை அழைக்கிறேன். நன்றி."]),
+    ("hi", ["नमस्ते, मैं कोडाचाद्री चिट्स से किरण बोल रहा हूँ।", "माफ़ कीजिए, किस समय वापस कॉल करूँ?",
+            "ठीक है, मैं आज शाम कॉल करूँगा। धन्यवाद।"]),
+])
+def test_busy_callback_in_tamil_and_hindi_scores_full(lang, lines):
+    out = roleplay.eval_script("busy-callback", lang, lines,
+                               {"outcome": "FOLLOW_UP", "followUpInFuture": True, "notes": "call this evening"})
+    assert out["state"]["outcome"] == "accepted"
+    assert out["score"]["total"] == 100, out["score"]["criteria"]

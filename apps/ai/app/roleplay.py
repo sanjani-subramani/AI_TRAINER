@@ -29,7 +29,8 @@ QUESTION = re.compile(r"\?|\b(how much|what|which|when|would you|can you|do you|
 NEXT_STEP = re.compile(r"\b(call (you )?(back|again|tomorrow|later)|callback|visit|meet|come to|branch|office|send|whatsapp|documents?|"
                        r"tomorrow|tonight|evening|morning|monday|tuesday|wednesday|thursday|friday|saturday|sunday|"
                        r"\d{1,2}\s*(am|pm|o'?clock)|at \d{1,2}|follow[- ]?up|appointment|schedule|join (today|now)|form)\b|"
-                       r"நாளை|மணிக்கு|கிளை|அனுப்பு|சனிக்கிழமை|கூப்பிடுறேன்|कल|बजे|ब्रांच|भेज|शनिवार|कॉल करूँगा|कॉल करूंगा", re.I)
+                       r"நாளை|மணிக்கு|கிளை|அனுப்பு|சனிக்கிழமை|கூப்பிடுறேன்|மாலை|சாயங்காலம்|அழைக்கிறேன்|திரும்ப அழை|"
+                       r"कल|बजे|ब्रांच|भेज|शनिवार|शाम|कॉल करूँगा|कॉल करूंगा|वापस कॉल", re.I)
 CLOSING = re.compile(r"\b(thank|thanks|bye|have a (good|nice) day)\b|நன்றி|பை|धन्यवाद|शुक्रिया|बाय", re.I)
 RUDE = re.compile(r"\b(shut up|stupid|idiot|whatever|i don't care)\b|பைத்தியம்|बकवास|चुप", re.I)
 
