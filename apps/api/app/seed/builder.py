@@ -380,8 +380,8 @@ class TemplateBuilder:
                                                  new_status="ACTIVE"))
                     if status != "ACTIVE":
                         db.add(LeadAssignmentHistory(sandbox_id=SB, id=self.next("history"), lead_id=lid,
-                                                     campaign_id=cid, from_employee_id=assignee.id,
-                                                     to_employee_id=assignee.id, assigned_by_user_id=sup.employee_id,
+                                                     campaign_id=cid, from_employee_id=None,
+                                                     to_employee_id=None, assigned_by_user_id=sup.employee_id,
                                                      assigned_at=assigned_at + timedelta(days=1),
                                                      reason=f"Status changed from ACTIVE to {status}",
                                                      old_status="ACTIVE", new_status=status))

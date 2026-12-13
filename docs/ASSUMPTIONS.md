@@ -31,6 +31,11 @@ The v1 (Figma-era) list is kept in `docs/archive/ASSUMPTIONS_v1.md` for history 
 | A-118 | New employees in the real CRM get a fixed initial password. In the clone, practice employees are data only and cannot log in; only the training logins can (passwords set by `python -m app.manage`). | `services/employees.py` | open |
 | A-119 | Aadhaar extraction (Vertex AI) is **simulated**: it returns empty fields with a "simulated" note, so the trainee types the details. | `routers/files.py` | open |
 | A-120 | GCS signed URLs become short-lived local links (`/trainer/files/signed`, 15 minutes). Download and delete only work inside the caller's own sandbox (owner check). | `routers/files.py` | open |
+| A-121 | The real dialer webhook (`/api/v1/webhook/dialer/call-record`) is public. In the clone it needs a training login, so each call record lands in that trainee's sandbox; recording upload is refused (calls are simulated). Practice calls create records through `/trainer/crm/calls/*`. | `routers/execution.py` | open |
+| A-122 | On the Execution page a trainee may only call, dispose or comment on leads assigned to them (`LEAD_NOT_ASSIGNED` otherwise); supervisors and admins may work any lead in their own sandbox. | `services/execution.py` | open |
+| A-123 | Bad enum values (priority, lead status) and bad dates return 400 `VALIDATION_ERROR` with a plain message; the real Spring messages for unreadable JSON are not copied word for word. | `services/campaigns.py`, `routers/campaigns.py` | open |
+| A-124 | Day boundaries for the dashboard (date filters, chart points) use Asia/Kolkata. The real backend uses the server's default time zone. | `services/stats.py` | open |
+| A-125 | Execution queue: "Wings" shows the assigned employee's sub-department, "Initiator" shows who created the lead, queue is sorted by follow-up date then assigned date. The real page has only mock values for these. | `services/execution.py` | open |
 
 ## Practice data
 

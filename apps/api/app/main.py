@@ -22,7 +22,7 @@ from .core.errors import (
     error_response,
 )
 from .db import Base, engine
-from .routers import auth, company, employees, files, members, platform, trainer_dev
+from .routers import auth, campaigns, company, employees, execution, files, members, platform, trainer_dev
 from .services.validation import ValidationFailed
 
 log = logging.getLogger("kcpl.api")
@@ -132,4 +132,7 @@ app.include_router(members.router)
 app.include_router(files.router)
 app.include_router(files.public_router)
 app.include_router(files.ai_router)
+app.include_router(campaigns.router)
+app.include_router(execution.router)
+app.include_router(execution.webhook_router)
 app.include_router(trainer_dev.router)
