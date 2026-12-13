@@ -53,6 +53,17 @@ const CALL_OUTCOMES = [
   { value: "BUSY", label: "Line Busy" },
 ];
 
+// TRAINING CLONE: a neutral follow-up default (tomorrow 10:00) instead of a fixed 2025 date.
+const defaultFollowUp = () => {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T10:00`;
+};
+
+// TRAINING CLONE: shown in the message composers; nothing is ever sent from the training app.
+const SIMULATED_NOTE = "Training mode: this is saved to the activity log only. Nothing is sent to the customer.";
+
 const BREAK_REASONS = [
   "Tea / Coffee break",
   "Lunch break",
@@ -68,6 +79,8 @@ export const CallAreaSection = ({
   onSubmitOutcome,
   onActionClick,
   onAddLog,
+  agentName = "Mohan",
+  callStartedAt,
 }) => {
   // Timer States
   const [seconds, setSeconds] = useState(301); // 00.05.01 default
@@ -87,7 +100,8 @@ export const CallAreaSection = ({
 
   const [disposeModalOpen, setDisposeModalOpen] = useState(false);
   const [outcome, setOutcome] = useState("CONNECTED_INTERESTED");
-  const [followUpDate, setFollowUpDate] = useState("2025-02-05T14:30");
+  const [followUpDate, setFollowUpDate] = useState(defaultFollowUp);
+  const [interestLevel, setInterestLevel] = useState("WARM"); // TRAINING CLONE: HOT or WARM for "Interested"
   const [productInterest, setProductInterest] = useState("3x30");
   const [notes, setNotes] = useState("");
 
@@ -112,7 +126,7 @@ export const CallAreaSection = ({
     `Kodachadri Chit Fund - Scheme Details for ${activeLead?.product || "3x30"}`
   );
   const [emailBody, setEmailBody] = useState(
-    `Dear ${activeLead?.customerName || "Valued Customer"},\n\nThank you for speaking with us today regarding Kodachadri Chits schemes. Attached is the brochure and installment schedule.\n\nBest regards,\nMohan\nKodachadri Chits Pvt Ltd`
+    `Dear ${activeLead?.customerName || "Valued Customer"},\n\nThank you for speaking with us today regarding Kodachadri Chits schemes. Attached is the brochure and installment schedule.\n\nBest regards,\n${agentName}\nKodachadri Chits Pvt Ltd`
   );
 
   // In-Call Controls Dialog
@@ -130,6 +144,13 @@ export const CallAreaSection = ({
     }, 1000);
     return () => clearInterval(interval);
   }, [isCalling, isOnBreak]);
+
+  // TRAINING CLONE: a new (simulated) call restarts the call timer.
+  useEffect(() => {
+    if (callStartedAt) {
+      setSeconds(0);
+    }
+  }, [callStartedAt]);
 
   // Break Timer
   useEffect(() => {
@@ -169,17 +190,22 @@ export const CallAreaSection = ({
     setToastMessage(`Break started: ${breakReason}`);
   };
 
-  const handleSaveDisposition = (proceedToNext = false) => {
+  const handleSaveDisposition = async (proceedToNext = false) => {
     if (onSubmitOutcome) {
-      onSubmitOutcome({
+      // TRAINING CLONE: the save goes to the backend; keep the dialog open if it fails.
+      const saved = await onSubmitOutcome({
         outcome,
         notes,
         productInterest,
+        interestLevel: outcome === "CONNECTED_INTERESTED" ? interestLevel : undefined,
         followUpDate: outcome === "FOLLOW_UP" ? followUpDate : undefined,
         duration: formatTimer(seconds),
         leadId: activeLead?.id,
         proceedToNext,
       });
+      if (saved === false) {
+        return;
+      }
     }
     if (onAddLog) {
       onAddLog({
@@ -196,7 +222,7 @@ export const CallAreaSection = ({
   const handleSendComment = () => {
     if (!commentText.trim()) return;
     if (onAddLog) {
-      onAddLog({ type: "comment", text: commentText, author: "Mohan" });
+      onAddLog({ type: "comment", text: commentText, author: agentName });
     }
     setCommentText("");
     setCommentModalOpen(false);
@@ -205,7 +231,7 @@ export const CallAreaSection = ({
 
   const handleUploadAttachment = () => {
     if (onAddLog && selectedFile) {
-      onAddLog({ type: "attachment", fileName: selectedFile.name, size: selectedFile.size });
+      onAddLog({ type: "attachment", fileName: selectedFile.name, size: selectedFile.size, file: selectedFile });
     }
     setSelectedFile(null);
     setAttachmentModalOpen(false);
@@ -213,16 +239,13 @@ export const CallAreaSection = ({
   };
 
   const handleSendWhatsApp = () => {
-    const cleanPhone = (activeLead?.contactNumber || "9876500001").replace(/[^0-9]/g, "");
-    const url = `https://wa.me/${cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone}?text=${encodeURIComponent(
-      whatsappText
-    )}`;
-    window.open(url, "_blank", "noopener,noreferrer");
+    const cleanPhone = (activeLead?.contactNumber || "").replace(/[^0-9]/g, "");
+    // TRAINING CLONE: WhatsApp is simulated. Nothing is opened or sent; the message is only logged.
     if (onAddLog) {
       onAddLog({ type: "whatsapp", text: whatsappText, phone: cleanPhone });
     }
     setWhatsappModalOpen(false);
-    setToastMessage("WhatsApp template sent and logged!");
+    setToastMessage("WhatsApp message saved to the activity log (simulated, not sent).");
   };
 
   const handleSendSMS = () => {
@@ -230,7 +253,7 @@ export const CallAreaSection = ({
       onAddLog({ type: "sms", text: smsText, phone: activeLead?.contactNumber });
     }
     setSmsModalOpen(false);
-    setToastMessage("SMS dispatched to customer!");
+    setToastMessage("SMS saved to the activity log (simulated, not sent).");
   };
 
   const handleSendEmail = () => {
@@ -243,7 +266,7 @@ export const CallAreaSection = ({
       });
     }
     setEmailModalOpen(false);
-    setToastMessage("Email sent and recorded in activity log!");
+    setToastMessage("Email saved to the activity log (simulated, not sent).");
   };
 
   const handleActionClickInternal = (key) => {
@@ -475,7 +498,7 @@ export const CallAreaSection = ({
                   lineHeight: 1.2,
                 }}
               >
-                {activeLead?.customerName || "Arjun M"}
+                {activeLead?.customerName || "No lead selected"}
               </Typography>
               <Typography
                 sx={{
@@ -485,7 +508,7 @@ export const CallAreaSection = ({
                   letterSpacing: "0.2px",
                 }}
               >
-                {activeLead?.contactNumber || "9876500001"}
+                {activeLead?.contactNumber || "-"}
               </Typography>
             </Box>
 
@@ -654,7 +677,7 @@ export const CallAreaSection = ({
         fullWidth
       >
         <DialogTitle sx={{ fontWeight: 700, fontSize: "16px", pb: 1 }}>
-          Live Call Controls - {activeLead?.customerName || "Arjun M"}
+          Live Call Controls - {activeLead?.customerName || "No lead selected"}
         </DialogTitle>
         <DialogContent dividers>
           <Stack spacing={2.5} alignItems="center" sx={{ py: 1 }}>
@@ -662,7 +685,7 @@ export const CallAreaSection = ({
               {formatTimer(seconds)}
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              {activeLead?.contactNumber || "9876500001"} • {activeLead?.product || "Facebook (3x30)"}
+              {activeLead?.contactNumber || "-"} • {activeLead?.product || "Facebook (3x30)"}
             </Typography>
 
             {/* In-Call Actions */}
@@ -780,7 +803,7 @@ export const CallAreaSection = ({
         fullWidth
       >
         <DialogTitle component="div" sx={{ fontWeight: 700, fontSize: "16px" }}>
-          Dispose Lead — {activeLead?.customerName || "Arjun M"} ({activeLead?.contactNumber || "9876500001"})
+          Dispose Lead — {activeLead?.customerName || "No lead selected"} ({activeLead?.contactNumber || "-"})
         </DialogTitle>
         <DialogContent dividers>
           <Stack spacing={2} sx={{ pt: 1 }}>
@@ -799,6 +822,22 @@ export const CallAreaSection = ({
                 ))}
               </Select>
             </FormControl>
+
+            {/* TRAINING CLONE: the trainee picks the sub-status for an interested customer (ASSUMPTION A-100). */}
+            {outcome === "CONNECTED_INTERESTED" && (
+              <FormControl fullWidth size="small">
+                <InputLabel id="modal-interest-label">Interest level</InputLabel>
+                <Select
+                  labelId="modal-interest-label"
+                  value={interestLevel}
+                  label="Interest level"
+                  onChange={(e) => setInterestLevel(e.target.value)}
+                >
+                  <MenuItem value="HOT">Hot</MenuItem>
+                  <MenuItem value="WARM">Warm</MenuItem>
+                </Select>
+              </FormControl>
+            )}
 
             {outcome === "FOLLOW_UP" && (
               <TextField
@@ -966,8 +1005,9 @@ export const CallAreaSection = ({
         <DialogContent dividers>
           <Stack spacing={2} sx={{ pt: 1 }}>
             <Typography variant="caption" color="text.secondary">
-              Recipient: {activeLead?.contactNumber || "9876500001"}
+              Recipient: {activeLead?.contactNumber || "-"}
             </Typography>
+            <Alert severity="info">{SIMULATED_NOTE}</Alert>
             <TextField
               fullWidth
               multiline
@@ -1001,8 +1041,9 @@ export const CallAreaSection = ({
         <DialogContent dividers>
           <Stack spacing={2} sx={{ pt: 1 }}>
             <Typography variant="caption" color="text.secondary">
-              To: {activeLead?.contactNumber || "9876500001"}
+              To: {activeLead?.contactNumber || "-"}
             </Typography>
+            <Alert severity="info">{SIMULATED_NOTE}</Alert>
             <TextField
               fullWidth
               multiline
@@ -1033,6 +1074,7 @@ export const CallAreaSection = ({
         <DialogTitle sx={{ fontWeight: 700, fontSize: "16px" }}>Send Email</DialogTitle>
         <DialogContent dividers>
           <Stack spacing={2} sx={{ pt: 1 }}>
+            <Alert severity="info">{SIMULATED_NOTE}</Alert>
             <TextField
               fullWidth
               size="small"
@@ -1092,6 +1134,8 @@ CallAreaSection.propTypes = {
   isCalling: PropTypes.bool,
   onEndCall: PropTypes.func,
   onSubmitOutcome: PropTypes.func,
+  agentName: PropTypes.string,
+  callStartedAt: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
   onActionClick: PropTypes.func,
   onAddLog: PropTypes.func,
 };

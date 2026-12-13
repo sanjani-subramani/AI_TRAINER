@@ -50,6 +50,10 @@ export const CampaignQueueSection = ({
   selectedLeadId,
   onSelectLead,
   onAddLeads,
+  ownerName = "Mohan",
+  campaigns,
+  selectedCampaignId = "",
+  onCampaignChange,
 }) => {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedZone, setSelectedZone] = useState("All");
@@ -76,6 +80,10 @@ export const CampaignQueueSection = ({
       return matchSearch && matchZone && matchSubzone && matchBranch && matchRoute;
     });
   }, [leads, searchTerm, selectedZone, selectedSubzone, selectedBranch, selectedRoute]);
+
+  // TRAINING CLONE: filter options come from the leads in the queue instead of fixed mock values.
+  const optionsFor = (key) => [...new Set(leads.map((lead) => lead[key]).filter(Boolean))].sort();
+  const selectedCampaign = campaigns?.find((c) => String(c.id) === String(selectedCampaignId));
 
   const paginatedLeads = useMemo(() => {
     const start = page * rowsPerPage;
@@ -116,10 +124,10 @@ export const CampaignQueueSection = ({
           >
             <Box>
               <Typography variant="h6" sx={{ fontSize: "16px", fontWeight: 600, color: "#111827" }}>
-                Mohan&apos;s All campaign queue
+                {ownerName}&apos;s {selectedCampaign ? selectedCampaign.name : "All campaign"} queue
               </Typography>
               <Typography variant="caption" sx={{ fontSize: "12px", color: "#6B7280" }}>
-                00-00-0000, Campaign category
+                {campaigns ? `${leads.length} active lead${leads.length === 1 ? "" : "s"} in your queue` : "00-00-0000, Campaign category"}
               </Typography>
             </Box>
 
@@ -146,6 +154,26 @@ export const CampaignQueueSection = ({
               sx={{ minWidth: 200, ...FILTER_CONTROL_SX }}
             />
 
+            {campaigns && (
+              <FormControl size="small" sx={{ minWidth: 170, ...FILTER_CONTROL_SX }}>
+                <InputLabel id="campaign-filter-label">Campaign</InputLabel>
+                <Select
+                  labelId="campaign-filter-label"
+                  value={selectedCampaignId}
+                  label="Campaign"
+                  displayEmpty
+                  onChange={(e) => onCampaignChange && onCampaignChange(e.target.value)}
+                >
+                  <MenuItem value="">All campaigns</MenuItem>
+                  {campaigns.map((c) => (
+                    <MenuItem key={c.id} value={c.id}>
+                      {c.name} ({c.activeLeads})
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            )}
+
             <FormControl size="small" sx={{ minWidth: 110, ...FILTER_CONTROL_SX }}>
               <InputLabel id="zone-filter-label">Zone</InputLabel>
               <Select
@@ -155,11 +183,11 @@ export const CampaignQueueSection = ({
                 onChange={(e) => setSelectedZone(e.target.value)}
               >
                 <MenuItem value="All">All Zones</MenuItem>
-                <MenuItem value="South">South</MenuItem>
-                <MenuItem value="North">North</MenuItem>
-                <MenuItem value="East">East</MenuItem>
-                <MenuItem value="West">West</MenuItem>
-                <MenuItem value="Central">Central</MenuItem>
+                {optionsFor("zone").map((value) => (
+                  <MenuItem key={value} value={value}>
+                    {value}
+                  </MenuItem>
+                ))}
               </Select>
             </FormControl>
 
@@ -172,11 +200,11 @@ export const CampaignQueueSection = ({
                 onChange={(e) => setSelectedSubzone(e.target.value)}
               >
                 <MenuItem value="All">All Subzones</MenuItem>
-                <MenuItem value="SMG-1">SMG-1</MenuItem>
-                <MenuItem value="YPR-2">YPR-2</MenuItem>
-                <MenuItem value="RMN-1">RMN-1</MenuItem>
-                <MenuItem value="DSH-1">DSH-1</MenuItem>
-                <MenuItem value="SGR-1">SGR-1</MenuItem>
+                {optionsFor("subzone").map((value) => (
+                  <MenuItem key={value} value={value}>
+                    {value}
+                  </MenuItem>
+                ))}
               </Select>
             </FormControl>
 
@@ -189,11 +217,11 @@ export const CampaignQueueSection = ({
                 onChange={(e) => setSelectedBranch(e.target.value)}
               >
                 <MenuItem value="All">All Branches</MenuItem>
-                <MenuItem value="SMG">SMG</MenuItem>
-                <MenuItem value="YPR">YPR</MenuItem>
-                <MenuItem value="RMN">RMN</MenuItem>
-                <MenuItem value="DSH">DSH</MenuItem>
-                <MenuItem value="SGR">SGR</MenuItem>
+                {optionsFor("branch").map((value) => (
+                  <MenuItem key={value} value={value}>
+                    {value}
+                  </MenuItem>
+                ))}
               </Select>
             </FormControl>
 
@@ -206,11 +234,11 @@ export const CampaignQueueSection = ({
                 onChange={(e) => setSelectedRoute(e.target.value)}
               >
                 <MenuItem value="All">All Routes</MenuItem>
-                <MenuItem value="Route-A">Route-A</MenuItem>
-                <MenuItem value="Route-B">Route-B</MenuItem>
-                <MenuItem value="Route-C">Route-C</MenuItem>
-                <MenuItem value="Route-D">Route-D</MenuItem>
-                <MenuItem value="Route-E">Route-E</MenuItem>
+                {optionsFor("route").map((value) => (
+                  <MenuItem key={value} value={value}>
+                    {value}
+                  </MenuItem>
+                ))}
               </Select>
             </FormControl>
 
@@ -393,6 +421,10 @@ CampaignQueueSection.propTypes = {
   leads: PropTypes.array,
   selectedLeadId: PropTypes.string,
   onSelectLead: PropTypes.func,
+  ownerName: PropTypes.string,
+  campaigns: PropTypes.array,
+  selectedCampaignId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+  onCampaignChange: PropTypes.func,
   onAddLeads: PropTypes.func,
 };
 

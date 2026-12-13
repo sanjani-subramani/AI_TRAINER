@@ -28,7 +28,20 @@ Tip: to see the exact diff of a copied file, compare it with `reference/real-crm
 
 ## Phase D: Execution wired to the clone backend
 
-*(Filled in by Phase D, see below.)*
+The real Execution page runs on `mockQueueData.js`. CLAUDE.md §6.5 asks for it to use real data, with simulated calls.
+Every change is marked `TRAINING CLONE` in the code.
+
+| File | Change | Why |
+|---|---|---|
+| `src/pages/Execution/Execution.jsx` | Queue, calls, dispositions and the activity log come from `executionService` (`/trainer/crm/*`) instead of `MOCK_QUEUE_LEADS`. Picking a lead starts a **simulated** call (a call record, nothing is dialled); End Call closes it; Save / Save & Next saves the disposition and reloads the queue. The header shows the logged-in employee instead of "Mohan". Member details gets every field (so the section's sample values never show). Errors appear in a snackbar | §6.5 |
+| `src/pages/Execution/Execution.test.jsx` | Mocks `executionService` and checks: the 4 sections render, picking a lead starts a call, Save sends the disposition | The page no longer renders mock data, so the old assertions on mock names could not hold |
+| `src/pages/Execution/sections/CallAreaSection/CallAreaSection.jsx` | (1) new props `agentName` (default "Mohan", as before) and `callStartedAt` (resets the call timer when a call starts); (2) an **Interest level** select (Hot / Warm) appears only for "Connected - Interested"; (3) the follow-up default is tomorrow 10:00 instead of a fixed 2025 date; (4) Save waits for the backend and keeps the dialog open if it fails; (5) WhatsApp no longer opens `wa.me`; WhatsApp / SMS / Email show "Training mode: saved to the activity log only" and their toasts say "simulated, not sent"; (6) the attachment log entry carries the file; (7) fallbacks for "no lead" no longer show a sample name and number. Labels of the dialog, outcomes, products and buttons are unchanged | §6.5 (keep the real dialog; simulated messages; HOT/WARM picked by the trainee, ASSUMPTION A-100) |
+| `src/pages/Execution/sections/CampaignQueueSection/CampaignQueueSection.jsx` | New optional props `ownerName`, `campaigns`, `selectedCampaignId`, `onCampaignChange`: a Campaign select appears when `campaigns` is given. Zone / Subzone / Branch / Route options come from the leads in the queue instead of fixed sample values. Without the new props it renders as before | §6.5 "the trainee's ACTIVE leads in the selected campaign" |
+
+New clone-only files used by the page: `src/services/execution/executionService.js` (calls `/trainer/crm/*`),
+`src/services/execution/activityMapper.js` (+ test) which turns activity and assignment history into the
+`activityGroups` shape the real `ActivityLogsSection` already renders. `ActivityLogsSection` and
+`MemberDetailsSection` themselves are unchanged.
 
 ## New trainer-only files (not part of the real code)
 

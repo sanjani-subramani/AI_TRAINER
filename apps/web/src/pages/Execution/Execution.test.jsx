@@ -1,18 +1,67 @@
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import React from "react";
 import { BrowserRouter } from "react-router-dom";
 import { ExecutionView } from "./Execution";
+import { executionService } from "../../services/execution/executionService";
+
+// TRAINING CLONE: the page now loads its queue from the clone backend, so the service is mocked here
+// (the real test rendered mockQueueData.js). Practice names only.
+jest.mock("../../services/execution/executionService", () => ({
+  executionService: {
+    getQueue: jest.fn(),
+    getActivity: jest.fn(),
+    startCall: jest.fn(),
+    endCall: jest.fn(),
+    saveDisposition: jest.fn(),
+    addMessage: jest.fn(),
+    addAttachment: jest.fn(),
+  },
+}));
+
+const LEADS = [
+  {
+    id: "1-11", campaignId: 1, leadId: 11, generatedDate: "01-01-2026  10:00:00", contactNumber: "8000000011",
+    customerName: "Practice Lead A", campaignName: "Practice Drive", product: "General Inquiry", branch: "MYSURU",
+    zone: "Zone 1", subzone: "A1", route: "MYSURU-R1", leadsGeneratedBy: "Sup-KC1", address: "Mysuru",
+    emailId: "a@example.com", initiator: "Sup-KC1", wings: "Tele Calling", allocatedPerson: "Trainee One-KC3",
+    assignedDate: "02-01-2026", status: "", leadStatus: "ACTIVE", followUpDate: "", remarks: "", lastOutcome: "",
+  },
+  {
+    id: "1-12", campaignId: 1, leadId: 12, generatedDate: "01-01-2026  11:00:00", contactNumber: "8000000012",
+    customerName: "Practice Lead B", campaignName: "Practice Drive", product: "General Inquiry", branch: "MYSURU",
+    zone: "Zone 1", subzone: "A1", route: "MYSURU-R1", leadsGeneratedBy: "Sup-KC1", address: "Mandya",
+    emailId: "b@example.com", initiator: "Sup-KC1", wings: "Tele Calling", allocatedPerson: "Trainee One-KC3",
+    assignedDate: "02-01-2026", status: "WARM", leadStatus: "ACTIVE", followUpDate: "", remarks: "", lastOutcome: "",
+  },
+];
+
+const renderPage = () =>
+  render(
+    <BrowserRouter>
+      <ExecutionView />
+    </BrowserRouter>
+  );
 
 describe("ExecutionView Page", () => {
-  it("renders all 4 sections (Call Area, Campaign Queue, Member Details, Activity Logs)", () => {
-    render(
-      <BrowserRouter>
-        <ExecutionView />
-      </BrowserRouter>
-    );
+  beforeEach(() => {
+    jest.clearAllMocks();
+    executionService.getQueue.mockResolvedValue({
+      campaigns: [{ id: 1, name: "Practice Drive", activeLeads: 2 }],
+      leads: LEADS,
+      employeeName: "Trainee One",
+      employeeCode: "KC3",
+    });
+    executionService.getActivity.mockResolvedValue({ activities: [], history: [] });
+    executionService.startCall.mockResolvedValue({ id: 5, leadId: 12, startTime: "2026-01-02T10:00:00Z" });
+    executionService.endCall.mockResolvedValue({ id: 5, leadId: 12, endTime: "2026-01-02T10:01:00Z" });
+    executionService.saveDisposition.mockResolvedValue({ substatus: "WARM" });
+  });
 
-    // Breadcrumb
-    expect(screen.getByText("Mohan")).toBeInTheDocument();
+  it("renders all 4 sections (Call Area, Campaign Queue, Member Details, Activity Logs)", async () => {
+    renderPage();
+
+    // Breadcrumb shows the logged-in employee from the queue
+    expect(await screen.findByText("Trainee One")).toBeInTheDocument();
 
     // Section 1: Call Area
     expect(screen.getByText("Break")).toBeInTheDocument();
@@ -30,21 +79,30 @@ describe("ExecutionView Page", () => {
     expect(screen.getByText("Activity Logs")).toBeInTheDocument();
   });
 
-  it("updates Member Details when selecting a different lead from the Campaign Queue", () => {
-    render(
-      <BrowserRouter>
-        <ExecutionView />
-      </BrowserRouter>
+  it("selecting a lead from the queue starts a simulated call and updates the details", async () => {
+    renderPage();
+
+    await waitFor(() => expect(screen.getAllByText("Practice Lead A").length).toBeGreaterThan(0));
+
+    fireEvent.click(screen.getAllByText("Practice Lead B")[0]);
+
+    await waitFor(() =>
+      expect(executionService.startCall).toHaveBeenCalledWith({ campaignId: 1, leadId: 12 })
     );
+    expect(screen.getAllByText("Practice Lead B").length).toBeGreaterThan(0);
+  });
 
-    // Initially Arjun is selected
-    expect(screen.getAllByText("Arjun M").length).toBeGreaterThan(0);
+  it("saves a disposition through the backend", async () => {
+    renderPage();
+    await waitFor(() => expect(screen.getAllByText("Practice Lead A").length).toBeGreaterThan(0));
 
-    // Click on Meera T in the queue
-    const radhaRows = screen.getAllByText("Meera T");
-    fireEvent.click(radhaRows[0]);
+    fireEvent.click(screen.getByText("Dispose lead"));
+    fireEvent.click(screen.getByText("Save Only"));
 
-    // Member Details and Call Area now show Meera T
-    expect(screen.getAllByText("Meera T").length).toBeGreaterThan(0);
+    await waitFor(() =>
+      expect(executionService.saveDisposition).toHaveBeenCalledWith(
+        expect.objectContaining({ campaignId: 1, leadId: 11, outcome: "CONNECTED_INTERESTED", interestLevel: "WARM" })
+      )
+    );
   });
 });
