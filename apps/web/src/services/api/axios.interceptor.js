@@ -4,10 +4,14 @@ import { API_BASE_URL } from "./config";
 
 export const BACKEND_IAP_SESSION_REQUIRED_EVENT = "backend-iap-session-required";
 
-const SESSION_EXPIRED_MESSAGE =
-  "Your secure backend session has expired. Sign in to the backend, then retry.";
+// TRAINING CLONE: Google IAP is not used, so a 401 only means the training login expired.
+const SESSION_EXPIRED_MESSAGE = "Your session has expired. Please log in again.";
+const IAP_SESSION_HANDLING_ENABLED = false;
 
 const notifyBackendIapSessionRequired = () => {
+  if (!IAP_SESSION_HANDLING_ENABLED) {
+    return;
+  }
   const token = authService.getToken();
   if (token?.startsWith("mock-") || typeof window === "undefined") {
     return;

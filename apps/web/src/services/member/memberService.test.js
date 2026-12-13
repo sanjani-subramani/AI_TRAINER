@@ -18,14 +18,14 @@ describe("memberService", () => {
   it("searches members by phone number and unique-ifies duplicate member ids", async () => {
     apiClient.mockResolvedValue({
       data: [
-        { memberId: "M1", name: "First", phoneNumber: "8989895889" },
-        { memberId: "M1", name: "First", phoneNumber: "8989895889" },
-        { memberId: "M2", name: "Second", phoneNumber: "8989895889" },
+        { memberId: "M1", name: "First", phoneNumber: "9876500002" },
+        { memberId: "M1", name: "First", phoneNumber: "9876500002" },
+        { memberId: "M2", name: "Second", phoneNumber: "9876500002" },
       ],
       totalNoOfData: 3,
     });
 
-    const members = await memberService.searchByPhoneNumber("8989895889");
+    const members = await memberService.searchByPhoneNumber("9876500002");
 
     expect(apiClient).toHaveBeenCalledWith("/api/v1/members/list", {
       method: "POST",
@@ -39,14 +39,14 @@ describe("memberService", () => {
           {
             filterKey: "phoneNumber",
             operation: "CONTAINS",
-            value: "8989895889",
+            value: "9876500002",
           },
         ],
       }),
     });
     expect(members).toEqual([
-      { memberId: "M1", name: "First", phoneNumber: "8989895889", memberPosition: "" },
-      { memberId: "M2", name: "Second", phoneNumber: "8989895889", memberPosition: "" },
+      { memberId: "M1", name: "First", phoneNumber: "9876500002", memberPosition: "" },
+      { memberId: "M2", name: "Second", phoneNumber: "9876500002", memberPosition: "" },
     ]);
   });
 
@@ -228,11 +228,11 @@ describe("memberService", () => {
   it("updates a member via POST /members/update keeping the member id in the payload", async () => {
     apiClient.mockResolvedValue({ id: "M1" });
 
-    const result = await memberService.updateMember("M1", { phoneNumber: "9880072291", type: "Individual" });
+    const result = await memberService.updateMember("M1", { phoneNumber: "9876500005", type: "Individual" });
 
     expect(apiClient).toHaveBeenCalledWith("/api/v1/members/update", {
       method: "POST",
-      body: JSON.stringify({ phoneNumber: "9880072291", type: "Individual", id: "M1" }),
+      body: JSON.stringify({ phoneNumber: "9876500005", type: "Individual", id: "M1" }),
     });
     expect(result).toEqual({ memberId: "M1" });
   });

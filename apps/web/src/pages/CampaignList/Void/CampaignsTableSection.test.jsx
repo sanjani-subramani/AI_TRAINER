@@ -28,7 +28,7 @@ describe('CampaignsTableSection Component', () => {
   });
 
   const sampleRows = [
-    { id: 1, generatedDate: '16-10-2026', contactNumber: '8214710734', customerName: 'Aarav Kumar', campaignName: 'Whatsapp7', campaignStatus: 'Un-allocated' },
+    { id: 1, generatedDate: '16-10-2026', contactNumber: '9876500007', customerName: 'Aarav Kumar', campaignName: 'Whatsapp7', campaignStatus: 'Un-allocated' },
   ];
 
   it('shows selection checkboxes by default', () => {

@@ -12,7 +12,7 @@ describe("ExecutionView Page", () => {
     );
 
     // Breadcrumb
-    expect(screen.getByText("Karthik")).toBeInTheDocument();
+    expect(screen.getByText("Mohan")).toBeInTheDocument();
 
     // Section 1: Call Area
     expect(screen.getByText("Break")).toBeInTheDocument();
@@ -37,14 +37,14 @@ describe("ExecutionView Page", () => {
       </BrowserRouter>
     );
 
-    // Initially Suresh is selected
-    expect(screen.getAllByText("Suresh").length).toBeGreaterThan(0);
+    // Initially Arjun is selected
+    expect(screen.getAllByText("Arjun M").length).toBeGreaterThan(0);
 
-    // Click on Radha K in the queue
-    const radhaRows = screen.getAllByText("Radha K");
+    // Click on Meera T in the queue
+    const radhaRows = screen.getAllByText("Meera T");
     fireEvent.click(radhaRows[0]);
 
-    // Member Details and Call Area now show Radha K
-    expect(screen.getAllByText("Radha K").length).toBeGreaterThan(0);
+    // Member Details and Call Area now show Meera T
+    expect(screen.getAllByText("Meera T").length).toBeGreaterThan(0);
   });
 });

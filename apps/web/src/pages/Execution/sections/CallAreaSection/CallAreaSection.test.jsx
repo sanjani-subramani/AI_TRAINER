@@ -5,8 +5,8 @@ import { CallAreaSection } from "./CallAreaSection";
 describe("CallAreaSection (Ticket 8)", () => {
   const mockLead = {
     id: "lead-1",
-    customerName: "Suresh",
-    contactNumber: "8618407477",
+    customerName: "Arjun M",
+    contactNumber: "9876500001",
     campaignName: "Facebook",
     product: "3x30",
   };
@@ -14,8 +14,8 @@ describe("CallAreaSection (Ticket 8)", () => {
   it("renders active caller details, timer, Break button, and action areas", () => {
     render(<CallAreaSection activeLead={mockLead} isCalling={true} />);
 
-    expect(screen.getByText("Suresh")).toBeInTheDocument();
-    expect(screen.getByText("8618407477")).toBeInTheDocument();
+    expect(screen.getByText("Arjun M")).toBeInTheDocument();
+    expect(screen.getByText("9876500001")).toBeInTheDocument();
     expect(screen.getByText("Break")).toBeInTheDocument();
     expect(screen.getByText("Total time spent today")).toBeInTheDocument();
     expect(screen.getByText("Dispose lead")).toBeInTheDocument();
@@ -44,7 +44,7 @@ describe("CallAreaSection (Ticket 8)", () => {
     // Click Dispose lead
     fireEvent.click(screen.getByText("Dispose lead"));
 
-    expect(screen.getByText(/Dispose Lead — Suresh/i)).toBeInTheDocument();
+    expect(screen.getByText(/Dispose Lead — Arjun/i)).toBeInTheDocument();
 
     const notesInput = screen.getByPlaceholderText(/Add call discussion notes/i);
     fireEvent.change(notesInput, { target: { value: "Customer agreed to sign up" } });

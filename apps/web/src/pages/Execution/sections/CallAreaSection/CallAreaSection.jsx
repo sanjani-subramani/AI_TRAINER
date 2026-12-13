@@ -112,7 +112,7 @@ export const CallAreaSection = ({
     `Kodachadri Chit Fund - Scheme Details for ${activeLead?.product || "3x30"}`
   );
   const [emailBody, setEmailBody] = useState(
-    `Dear ${activeLead?.customerName || "Valued Customer"},\n\nThank you for speaking with us today regarding Kodachadri Chits schemes. Attached is the brochure and installment schedule.\n\nBest regards,\nKarthik\nKodachadri Chits Pvt Ltd`
+    `Dear ${activeLead?.customerName || "Valued Customer"},\n\nThank you for speaking with us today regarding Kodachadri Chits schemes. Attached is the brochure and installment schedule.\n\nBest regards,\nMohan\nKodachadri Chits Pvt Ltd`
   );
 
   // In-Call Controls Dialog
@@ -196,7 +196,7 @@ export const CallAreaSection = ({
   const handleSendComment = () => {
     if (!commentText.trim()) return;
     if (onAddLog) {
-      onAddLog({ type: "comment", text: commentText, author: "Karthik" });
+      onAddLog({ type: "comment", text: commentText, author: "Mohan" });
     }
     setCommentText("");
     setCommentModalOpen(false);
@@ -213,7 +213,7 @@ export const CallAreaSection = ({
   };
 
   const handleSendWhatsApp = () => {
-    const cleanPhone = (activeLead?.contactNumber || "8618407477").replace(/[^0-9]/g, "");
+    const cleanPhone = (activeLead?.contactNumber || "9876500001").replace(/[^0-9]/g, "");
     const url = `https://wa.me/${cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone}?text=${encodeURIComponent(
       whatsappText
     )}`;
@@ -475,7 +475,7 @@ export const CallAreaSection = ({
                   lineHeight: 1.2,
                 }}
               >
-                {activeLead?.customerName || "Suresh"}
+                {activeLead?.customerName || "Arjun M"}
               </Typography>
               <Typography
                 sx={{
@@ -485,7 +485,7 @@ export const CallAreaSection = ({
                   letterSpacing: "0.2px",
                 }}
               >
-                {activeLead?.contactNumber || "8618407477"}
+                {activeLead?.contactNumber || "9876500001"}
               </Typography>
             </Box>
 
@@ -654,7 +654,7 @@ export const CallAreaSection = ({
         fullWidth
       >
         <DialogTitle sx={{ fontWeight: 700, fontSize: "16px", pb: 1 }}>
-          Live Call Controls - {activeLead?.customerName || "Suresh"}
+          Live Call Controls - {activeLead?.customerName || "Arjun M"}
         </DialogTitle>
         <DialogContent dividers>
           <Stack spacing={2.5} alignItems="center" sx={{ py: 1 }}>
@@ -662,7 +662,7 @@ export const CallAreaSection = ({
               {formatTimer(seconds)}
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              {activeLead?.contactNumber || "8618407477"} • {activeLead?.product || "Facebook (3x30)"}
+              {activeLead?.contactNumber || "9876500001"} • {activeLead?.product || "Facebook (3x30)"}
             </Typography>
 
             {/* In-Call Actions */}
@@ -780,7 +780,7 @@ export const CallAreaSection = ({
         fullWidth
       >
         <DialogTitle component="div" sx={{ fontWeight: 700, fontSize: "16px" }}>
-          Dispose Lead — {activeLead?.customerName || "Suresh"} ({activeLead?.contactNumber || "8618407477"})
+          Dispose Lead — {activeLead?.customerName || "Arjun M"} ({activeLead?.contactNumber || "9876500001"})
         </DialogTitle>
         <DialogContent dividers>
           <Stack spacing={2} sx={{ pt: 1 }}>
@@ -966,7 +966,7 @@ export const CallAreaSection = ({
         <DialogContent dividers>
           <Stack spacing={2} sx={{ pt: 1 }}>
             <Typography variant="caption" color="text.secondary">
-              Recipient: {activeLead?.contactNumber || "8618407477"}
+              Recipient: {activeLead?.contactNumber || "9876500001"}
             </Typography>
             <TextField
               fullWidth
@@ -1001,7 +1001,7 @@ export const CallAreaSection = ({
         <DialogContent dividers>
           <Stack spacing={2} sx={{ pt: 1 }}>
             <Typography variant="caption" color="text.secondary">
-              To: {activeLead?.contactNumber || "8618407477"}
+              To: {activeLead?.contactNumber || "9876500001"}
             </Typography>
             <TextField
               fullWidth

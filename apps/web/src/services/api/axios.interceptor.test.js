@@ -60,7 +60,7 @@ describe("axios interceptor auth behavior", () => {
     expect(config.headers["Content-Type"]).toBeUndefined();
   });
 
-  it("clears auth and notifies the app on 401 responses", async () => {
+  it("clears auth on 401 responses and does not raise the IAP sign-in event (training clone)", async () => {
     mockGetToken.mockReturnValue("stale-token");
     await loadInterceptor();
 
@@ -72,16 +72,10 @@ describe("axios interceptor auth behavior", () => {
         response: { status: 401 },
         config: {},
       }),
-    ).rejects.toThrow("Your secure backend session has expired");
+    ).rejects.toThrow("Your session has expired");
 
     expect(mockLogout).toHaveBeenCalledTimes(1);
-    expect(sessionRequired).toHaveBeenCalledWith(
-      expect.objectContaining({
-        detail: {
-          loginUrl: "https://backend.example",
-        },
-      }),
-    );
+    expect(sessionRequired).not.toHaveBeenCalled();
 
     window.removeEventListener(BACKEND_IAP_SESSION_REQUIRED_EVENT, sessionRequired);
   });
@@ -95,7 +89,7 @@ describe("axios interceptor auth behavior", () => {
         response: { status: 401 },
         config: {},
       }),
-    ).rejects.toThrow("Your secure backend session has expired");
+    ).rejects.toThrow("Your session has expired");
 
     expect(mockLogout).not.toHaveBeenCalled();
   });

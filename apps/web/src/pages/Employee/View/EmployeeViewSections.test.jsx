@@ -17,7 +17,7 @@ jest.mock("../../../services/employee/employeeService", () => ({
 
 const employee = {
   employeeName: "Ramesh Kumar",
-  employeeId: "KCEM2452",
+  employeeId: "KCEM9101",
   phoneNumber: "9876543210",
   department: "Sales",
   designation: "Manager",
@@ -48,7 +48,7 @@ describe("Employee view sections", () => {
     expect(screen.getByText("******234F")).toBeInTheDocument();
     expect(screen.getByText("Male")).toBeInTheDocument();
     expect(screen.getByText("22/01/1990")).toBeInTheDocument();
-    expect(screen.getByText("KCEM2452")).toBeInTheDocument();
+    expect(screen.getByText("KCEM9101")).toBeInTheDocument();
     expect(screen.getByText("Sales")).toBeInTheDocument();
     expect(screen.getByText("3")).toBeInTheDocument();
   });

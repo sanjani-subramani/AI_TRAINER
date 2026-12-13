@@ -24,19 +24,19 @@ import { useMemo, useState } from "react";
 
 const memberRows = [
   [
-    { label: "Contact number", value: "8618407477" },
-    { label: "Customer Name", value: "Suresh" },
+    { label: "Contact number", value: "9876500001" },
+    { label: "Customer Name", value: "Arjun M" },
     { label: "Address", value: "BANGALURU RAJAJINAGAR...." },
     { label: "Email ID", value: "e@e.com" },
   ],
   [
     { label: "Product", value: "3x30" },
-    { label: "Initiator", value: "KISHORE KUMAR D K-KCEM2452" },
+    { label: "Initiator", value: "ANIL RAO-KCEM9101" },
     { label: "Wings", value: "Document collection" },
     { label: "Branch", value: "SMG" },
   ],
   [
-    { label: "Allocated person", value: "KISHORE KUMAR D K-KCEM2452" },
+    { label: "Allocated person", value: "ANIL RAO-KCEM9101" },
     { label: "Assigned date", value: "29-01-2025" },
     { label: "Status", value: "HOT", editable: true },
     { label: "Next Follow-up date", value: "29-01-2025", editable: true },

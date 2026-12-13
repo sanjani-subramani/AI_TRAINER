@@ -7,7 +7,7 @@ describe("DashboardContentSection", () => {
     render(<DashboardContentSection />);
 
     // Header Name
-    expect(screen.getByText("Karthik")).toBeInTheDocument();
+    expect(screen.getByText("Mohan")).toBeInTheDocument();
 
     // Summary Cards (checks that some of the predefined text exists)
     expect(screen.getAllByText("All").length).toBeGreaterThan(0);
@@ -15,7 +15,7 @@ describe("DashboardContentSection", () => {
     expect(screen.getAllByText("Converted").length).toBeGreaterThan(0);
     
     // Section Headers
-    expect(screen.getByText(/Karthik's Active campaign list/i)).toBeInTheDocument();
+    expect(screen.getByText(/Mohan's Active campaign list/i)).toBeInTheDocument();
     expect(screen.getByText(/All campaign performance/i)).toBeInTheDocument();
   });
 });

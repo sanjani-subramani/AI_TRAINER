@@ -20,8 +20,8 @@ describe('CampaignListTableSection Component', () => {
     render(<CampaignListTableSection />);
     
     // Check for a few data points from the static rows to ensure they render
-    expect(screen.getAllByText('Suresh').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Arjun M').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Facebook').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('8618407477').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('9876500001').length).toBeGreaterThan(0);
   });
 });

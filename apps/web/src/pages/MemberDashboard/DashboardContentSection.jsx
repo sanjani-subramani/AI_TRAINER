@@ -344,7 +344,7 @@ export default function DashboardContentSection() {
               variant="body2"
               sx={{ fontWeight: 600, color: "text.primary" }}
             >
-              Karthik
+              Mohan
             </Typography>
           </Stack>
         </Box>
@@ -599,7 +599,7 @@ export default function DashboardContentSection() {
                       <Groups2OutlinedIcon sx={{ fontSize: 22 }} />
                     </Avatar>
                     <Typography variant="body1" sx={{ fontWeight: 400 }}>
-                      Karthik&apos;s Active campaign list
+                      Mohan&apos;s Active campaign list
                     </Typography>
                   </Stack>
                   <Button

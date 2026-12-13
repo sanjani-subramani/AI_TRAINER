@@ -188,7 +188,7 @@ export const Frame6Subsection = () => {
                 Action on number
                 <br />
                 <Box component="span" sx={{ color: "#ff4a00" }}>
-                  9900000619
+                  9876500006
                 </Box>
               </Typography>
               <EditOutlinedIcon

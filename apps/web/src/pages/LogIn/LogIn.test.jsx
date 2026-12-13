@@ -101,19 +101,19 @@ describe("LoginView", () => {
     });
   });
 
-  it("navigates to /execution when logging in as mahi or legacy user role", async () => {
+  it("navigates to /execution when logging in with the legacy USER role", async () => {
     const user = userEvent.setup();
-    authService.login.mockResolvedValue({ token: "user-token", role: "USER", userName: "mahi" });
+    authService.login.mockResolvedValue({ token: "user-token", role: "USER", userName: "trainee1" });
 
     render(<LoginView />);
 
-    await user.type(screen.getByLabelText(/user id/i), "mahi");
-    await user.type(screen.getByLabelText(/password/i), "kcpl");
+    await user.type(screen.getByLabelText(/user id/i), "trainee1");
+    await user.type(screen.getByLabelText(/password/i), "practice-pass");
 
     await user.click(screen.getByRole("button", { name: /^login$/i }));
 
     await waitFor(() => {
-      expect(authService.login).toHaveBeenCalledWith("mahi", "kcpl");
+      expect(authService.login).toHaveBeenCalledWith("trainee1", "practice-pass");
       expect(mockNavigate).toHaveBeenCalledWith("/execution", { replace: true });
     });
   });

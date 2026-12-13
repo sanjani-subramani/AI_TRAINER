@@ -67,8 +67,8 @@ describe("AddEmployeeModal", () => {
 
   it("always shows the name dropdown with add new employee and searched names", async () => {
     memberService.searchByPhoneNumber.mockResolvedValue([
-      { memberId: "M1", name: "KJHG", phoneNumber: "8989895889", memberPosition: "" },
-      { memberId: "M2", name: "Second", phoneNumber: "8989895889", memberPosition: "" },
+      { memberId: "M1", name: "KJHG", phoneNumber: "9876500002", memberPosition: "" },
+      { memberId: "M2", name: "Second", phoneNumber: "9876500002", memberPosition: "" },
     ]);
 
     renderModal();
@@ -77,11 +77,11 @@ describe("AddEmployeeModal", () => {
     expect(screen.getByRole("button", { name: /next/i })).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText(/mobile number/i), {
-      target: { value: "8989895889" },
+      target: { value: "9876500002" },
     });
 
     await waitFor(() => {
-      expect(memberService.searchByPhoneNumber).toHaveBeenCalledWith("8989895889");
+      expect(memberService.searchByPhoneNumber).toHaveBeenCalledWith("9876500002");
     });
 
     fireEvent.mouseDown(screen.getByLabelText(/^name$/i));
@@ -104,7 +104,7 @@ describe("AddEmployeeModal", () => {
     renderModal();
 
     fireEvent.change(screen.getByLabelText(/mobile number/i), {
-      target: { value: "8989895889" },
+      target: { value: "9876500002" },
     });
     fireEvent.mouseDown(screen.getByLabelText(/^name$/i));
     fireEvent.click(await screen.findByRole("option", { name: /add new employee/i }));
@@ -117,8 +117,8 @@ describe("AddEmployeeModal", () => {
       state: {
         from: "/employee-list",
         employmentType: "Full Time",
-        phoneNumber: "8989895889",
-        mobileNumber: "8989895889",
+        phoneNumber: "9876500002",
+        mobileNumber: "9876500002",
         isNewEmployee: true,
       },
     });
@@ -126,13 +126,13 @@ describe("AddEmployeeModal", () => {
 
   it("goes next to employment entry for an existing member who is not already an employee", async () => {
     memberService.searchByPhoneNumber.mockResolvedValue([
-      { memberId: "M1", name: "Only Member", phoneNumber: "8989895889", memberPosition: "" },
+      { memberId: "M1", name: "Only Member", phoneNumber: "9876500002", memberPosition: "" },
     ]);
 
     renderModal();
 
     fireEvent.change(screen.getByLabelText(/mobile number/i), {
-      target: { value: "8989895889" },
+      target: { value: "9876500002" },
     });
     await waitFor(() => expect(memberService.searchByPhoneNumber).toHaveBeenCalled());
 
@@ -147,12 +147,12 @@ describe("AddEmployeeModal", () => {
       state: {
         from: "/employee-list",
         employmentType: "Full Time",
-        phoneNumber: "8989895889",
-        mobileNumber: "8989895889",
+        phoneNumber: "9876500002",
+        mobileNumber: "9876500002",
         memberId: "M1",
         memberName: "Only Member",
         employeeName: "Only Member",
-        employeePhoneNumber: "8989895889",
+        employeePhoneNumber: "9876500002",
         isNewEmployee: false,
       },
     });
@@ -160,7 +160,7 @@ describe("AddEmployeeModal", () => {
 
   it("blocks submit when the member is already an active employee", async () => {
     memberService.searchByPhoneNumber.mockResolvedValue([
-      { memberId: "M1", name: "Existing", phoneNumber: "8989895889", memberPosition: "E" },
+      { memberId: "M1", name: "Existing", phoneNumber: "9876500002", memberPosition: "E" },
     ]);
     employeeService.getEmployeesByMemberId.mockResolvedValue([
       { employeeId: "EM0001", status: "ACTIVE" },
@@ -169,7 +169,7 @@ describe("AddEmployeeModal", () => {
     renderModal();
 
     fireEvent.change(screen.getByLabelText(/mobile number/i), {
-      target: { value: "8989895889" },
+      target: { value: "9876500002" },
     });
     await waitFor(() => expect(memberService.searchByPhoneNumber).toHaveBeenCalled());
 

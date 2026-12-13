@@ -14,7 +14,7 @@ describe("LeadDashboardSection", () => {
     expect(screen.getAllByText(/All campaign/i).length).toBeGreaterThan(0);
     expect(screen.getByText(/All campaign performance over the last 7 days/i)).toBeInTheDocument();
     expect(screen.getByText(/Campaign list/i)).toBeInTheDocument();
-    expect(screen.getByText(/Karthik's Converted campaign leads list/i)).toBeInTheDocument();
+    expect(screen.getByText(/Mohan's Converted campaign leads list/i)).toBeInTheDocument();
     
     // Table Headers
     expect(screen.getByText("Generated Date")).toBeInTheDocument();

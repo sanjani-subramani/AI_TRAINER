@@ -116,7 +116,7 @@ export const CampaignQueueSection = ({
           >
             <Box>
               <Typography variant="h6" sx={{ fontSize: "16px", fontWeight: 600, color: "#111827" }}>
-                Karthik&apos;s All campaign queue
+                Mohan&apos;s All campaign queue
               </Typography>
               <Typography variant="caption" sx={{ fontSize: "12px", color: "#6B7280" }}>
                 00-00-0000, Campaign category

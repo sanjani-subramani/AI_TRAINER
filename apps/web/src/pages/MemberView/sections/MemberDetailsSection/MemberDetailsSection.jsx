@@ -17,17 +17,17 @@ import { useState } from "react";
 import { EMPLOYEE_VIEW_CARD_SHADOW } from "../../../Employee/View/EmployeeViewSectionCard";
 
 const DEFAULT_MEMBER_DETAILS = {
-  contactNumber: "8618407477",
-  customerName: "Sachin",
+  contactNumber: "9876500001",
+  customerName: "Deepak R",
   address: "BANGALURU RAJAJINAGAR....",
   emailId: "e@e.com",
   product: "3x30",
-  initiator: "KISHORE KUMAR D K-KCEM2452",
+  initiator: "ANIL RAO-KCEM9101",
   wings: "Document collection",
   branch: "SMG",
   group: "SMG-R1",
-  secondaryAllocatedPerson: "KISHORE KUMAR D K-KCEM2452",
-  primaryAllocatedPerson: "KISHORE KUMAR D K-KCEM2452",
+  secondaryAllocatedPerson: "ANIL RAO-KCEM9101",
+  primaryAllocatedPerson: "ANIL RAO-KCEM9101",
   assignedDate: "29-01-2025",
   status: "HOT",
   followUpDate: "29-01-2025",

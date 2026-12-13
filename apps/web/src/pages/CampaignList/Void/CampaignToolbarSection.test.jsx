@@ -80,12 +80,12 @@ describe('CampaignToolbarSection Component', () => {
     fireEvent.keyDown(input, { key: 'Enter' });
     expect(onSearchChange).toHaveBeenLastCalledWith('90048');
 
-    fireEvent.change(input, { target: { value: '9004882049' } });
+    fireEvent.change(input, { target: { value: '9876500003' } });
     fireEvent.click(screen.getByRole('button', { name: 'Search' }));
-    expect(onSearchChange).toHaveBeenLastCalledWith('9004882049');
+    expect(onSearchChange).toHaveBeenLastCalledWith('9876500003');
 
-    rerender(<CampaignToolbarSection searchValue="9004882049" onSearchChange={onSearchChange} />);
-    const chip = screen.getByText('9004882049').closest('.MuiChip-root');
+    rerender(<CampaignToolbarSection searchValue="9876500003" onSearchChange={onSearchChange} />);
+    const chip = screen.getByText('9876500003').closest('.MuiChip-root');
     fireEvent.click(within(chip).getByTestId('CancelIcon'));
     expect(onSearchChange).toHaveBeenLastCalledWith('');
   });

@@ -22,7 +22,7 @@ describe('LeadCampaignTableSection Component', () => {
     render(<LeadCampaignTableSection />);
     
     // Check for a few static data points to ensure rows are populated
-    expect(screen.getAllByText('Suresh').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Arjun M').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Whats app').length).toBeGreaterThan(0);
     expect(screen.getAllByText('9000000000').length).toBeGreaterThan(0);
   });

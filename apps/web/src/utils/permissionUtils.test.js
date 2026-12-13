@@ -17,7 +17,7 @@ describe("hasPermission", () => {
   });
 
   it("returns true for the super user (role exactly ADMIN) regardless of permissions list", () => {
-    userStore.setProfile({ role: "ADMIN", userName: "kcpl" });
+    userStore.setProfile({ role: "ADMIN", userName: "superuser" });
     userStore.setPermissions([]);
     expect(hasPermission("employee-delete")).toBe(true);
   });

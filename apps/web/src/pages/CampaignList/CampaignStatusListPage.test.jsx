@@ -27,7 +27,7 @@ jest.mock('./Void/CampaignToolbarSection', () => ({
       <span data-testid="hidden-filters">{hiddenFilters.join('|')}</span>
       <span data-testid="lead-status-value">{leadStatusValue}</span>
       <button type="button" onClick={() => onLeadStatusChange('Active')}>pick active</button>
-      <button type="button" onClick={() => onSearchChange('9004882049')}>apply search</button>
+      <button type="button" onClick={() => onSearchChange('9876500003')}>apply search</button>
     </div>
   ),
 }));
@@ -126,7 +126,7 @@ describe('CampaignStatusListPage search', () => {
     await waitFor(() => {
       expect(campaignService.getCampaignLeads).toHaveBeenLastCalledWith(
         61,
-        expect.objectContaining({ search: '9004882049', page: 0 }),
+        expect.objectContaining({ search: '9876500003', page: 0 }),
       );
     });
   });

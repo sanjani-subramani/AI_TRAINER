@@ -35,14 +35,14 @@ import { Link as RouterLink } from "react-router-dom";
 
 const memberRows = [
   [
-    { label: "Contact number", value: "8618407477" },
-    { label: "Customer Name", value: "Sachin" },
+    { label: "Contact number", value: "9876500001" },
+    { label: "Customer Name", value: "Deepak R" },
     { label: "Address", value: "BANGALURU RAJAJINAGAR...." },
     { label: "Email ID", value: "e@e.com" },
   ],
   [
     { label: "Product", value: "3x30" },
-    { label: "Initiator", value: "KISHORE KUMAR D K-KCEM2452" },
+    { label: "Initiator", value: "ANIL RAO-KCEM9101" },
     { label: "Wings", value: "Document collection" },
     { label: "Branch", value: "SMG" },
   ],
@@ -50,11 +50,11 @@ const memberRows = [
     { label: "Group", value: "SMG-R1" },
     {
       label: "Secondary allocated person",
-      value: "KISHORE KUMAR D K-KCEM2452",
+      value: "ANIL RAO-KCEM9101",
     },
     {
       label: "Primary allocated person",
-      value: "KISHORE KUMAR D K-KCEM2452",
+      value: "ANIL RAO-KCEM9101",
     },
     { label: "Assigned date", value: "29-01-2025" },
   ],

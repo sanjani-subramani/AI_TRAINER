@@ -10,18 +10,18 @@ describe("CampaignQueueSection (Ticket 9)", () => {
     expect(screen.getByText(/All campaign queue/i)).toBeInTheDocument();
     expect(screen.getByText("Add leads")).toBeInTheDocument();
     expect(screen.getByPlaceholderText(/Search by name/i)).toBeInTheDocument();
-    expect(screen.getByText("Suresh")).toBeInTheDocument();
-    expect(screen.getByText("Radha K")).toBeInTheDocument();
+    expect(screen.getByText("Arjun M")).toBeInTheDocument();
+    expect(screen.getByText("Meera T")).toBeInTheDocument();
   });
 
   it("filters leads by search text", () => {
     render(<CampaignQueueSection leads={MOCK_QUEUE_LEADS} />);
 
     const searchInput = screen.getByPlaceholderText(/Search by name/i);
-    fireEvent.change(searchInput, { target: { value: "Radha" } });
+    fireEvent.change(searchInput, { target: { value: "Meera" } });
 
-    expect(screen.getByText("Radha K")).toBeInTheDocument();
-    expect(screen.queryByText("Suresh")).not.toBeInTheDocument();
+    expect(screen.getByText("Meera T")).toBeInTheDocument();
+    expect(screen.queryByText("Arjun M")).not.toBeInTheDocument();
   });
 
   it("calls onSelectLead when row or view button is clicked", () => {
@@ -32,7 +32,7 @@ describe("CampaignQueueSection (Ticket 9)", () => {
     fireEvent.click(viewButtons[0]);
 
     expect(handleSelectLead).toHaveBeenCalledWith(
-      expect.objectContaining({ customerName: "Suresh" })
+      expect.objectContaining({ customerName: "Arjun M" })
     );
   });
 });

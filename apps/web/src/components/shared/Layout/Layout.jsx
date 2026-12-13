@@ -7,6 +7,7 @@ import { PageBreadcrumb } from "../PageBreadcrumb";
 import { PageLoaderContainer } from "../PageLoader";
 import { usePageLoaderVisible } from "../../../hooks/usePageLoaderVisible";
 import { ROUTES } from "../../../utils/constants";
+import { TrainingModeStrip } from "../../../trainer/TrainingModeStrip";
 
 export const Layout = ({ children, showTopbar = true, showSidebar = true }) => {
   const location = useLocation();
@@ -31,6 +32,8 @@ export const Layout = ({ children, showTopbar = true, showSidebar = true }) => {
 
   return (
     <Box component="div" sx={{ width: "100%", minHeight: "100vh" }}>
+      {/* TRAINING CLONE: training-mode strip on every page */}
+      <TrainingModeStrip />
       {showTopbar ? <Topbar /> : null}
       <Box
         sx={{

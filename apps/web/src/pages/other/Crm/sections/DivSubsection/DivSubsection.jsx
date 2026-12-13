@@ -21,23 +21,23 @@ import {
 } from "@mui/material";
 
 const detailFields = [
-  { label: "Customer Name", value: "Sachin" },
-  { label: "Contact number", value: "8618407477" },
+  { label: "Customer Name", value: "Deepak R" },
+  { label: "Contact number", value: "9876500001" },
   { label: "Address", value: "BANGALURU RAJAJINAGAR...." },
   { label: "Email ID", value: "e@e.com", outlined: true },
   { label: "Product", value: "3x30", outlined: true },
-  { label: "Initiator", value: "KISHORE KUMAR D K-KCEM2452" },
+  { label: "Initiator", value: "ANIL RAO-KCEM9101" },
   { label: "Wings", value: "Document collection" },
   { label: "Branch", value: "SMG" },
   { label: "Group", value: "SMG-R1" },
   {
     label: "Primary allocated person",
-    value: "KISHORE KUMAR D K-KCEM2452",
+    value: "ANIL RAO-KCEM9101",
     outlined: true,
   },
   {
     label: "Secondary allocated person",
-    value: "KISHORE KUMAR D K-KCEM2452",
+    value: "ANIL RAO-KCEM9101",
     outlined: true,
   },
 ];

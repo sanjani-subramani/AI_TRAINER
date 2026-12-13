@@ -115,8 +115,8 @@ const doughnutLegend = [
 const tableRows = [
   {
     generatedDate: "31-01-2025  13:03:09",
-    contactNumber: "8618407477",
-    customerName: "Sachin",
+    contactNumber: "9876500001",
+    customerName: "Deepak R",
     campaignName: "Facebook",
     campaignStatus: "Active",
     subStatus: "Hot",
@@ -125,8 +125,8 @@ const tableRows = [
   },
   {
     generatedDate: "31-01-2025  13:03:09",
-    contactNumber: "9108556576",
-    customerName: "Suresh",
+    contactNumber: "9876500004",
+    customerName: "Arjun M",
     campaignName: "DSR",
     campaignStatus: "Active",
     subStatus: "Hot",
@@ -135,8 +135,8 @@ const tableRows = [
   },
   {
     generatedDate: "31-01-2025  13:03:09",
-    contactNumber: "9108556576",
-    customerName: "Sachin",
+    contactNumber: "9876500004",
+    customerName: "Deepak R",
     campaignName: "Instagram",
     campaignStatus: "Active",
     subStatus: "Warm",
@@ -145,8 +145,8 @@ const tableRows = [
   },
   {
     generatedDate: "31-01-2025  13:03:09",
-    contactNumber: "8618407477",
-    customerName: "Suresh",
+    contactNumber: "9876500001",
+    customerName: "Arjun M",
     campaignName: "DSR",
     campaignStatus: "Active",
     subStatus: "Warm",
@@ -156,7 +156,7 @@ const tableRows = [
   {
     generatedDate: "31-01-2025  13:03:09",
     contactNumber: "9000000000",
-    customerName: "Suresh",
+    customerName: "Arjun M",
     campaignName: "Instagram",
     campaignStatus: "Active",
     subStatus: "Cold",
@@ -166,7 +166,7 @@ const tableRows = [
   {
     generatedDate: "31-01-2025  13:03:09",
     contactNumber: "9000000000",
-    customerName: "Suresh",
+    customerName: "Arjun M",
     campaignName: "Instagram",
     campaignStatus: "Active",
     subStatus: "Hot",
@@ -176,7 +176,7 @@ const tableRows = [
   {
     generatedDate: "31-01-2025  13:03:09",
     contactNumber: "9000000000",
-    customerName: "Suresh",
+    customerName: "Arjun M",
     campaignName: "Instagram",
     campaignStatus: "Active",
     subStatus: "Cold",
@@ -523,7 +523,7 @@ MENU
                     lineHeight: "14px",
                   }}
                 >
-Karthik
+Mohan
                 </Typography>
 </Stack>
 </Box>
@@ -766,7 +766,7 @@ Sales breakdown by marketing channel
 <CheckCircleOutlineOutlinedIcon sx={{ fontSize: 20 }} />
 </Avatar>
 <Typography sx={{ fontSize: 14, color: "#111827" }}>
-Karthik&apos;s Converted campaign leads list
+Mohan&apos;s Converted campaign leads list
                         </Typography>
 </Stack>
 <Button

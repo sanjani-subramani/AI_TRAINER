@@ -3,7 +3,6 @@ import { apiClient } from "../api/client";
 import { endpoints } from "../api/endpoints";
 import { authStore } from "../../stores/authStore";
 import { userStore } from "../../stores/userStore";
-import { USER_ROLES } from "../../utils/constants";
 
 const AUTH_TOKEN_KEY = "auth.token";
 const AUTH_PROFILE_KEY = "auth.profile";
@@ -41,19 +40,7 @@ export const authService = {
     storage.remove(AUTH_PERMISSIONS_KEY);
   },
   async login(userName, password) {
-    if ((userName === "mahi" && password === "kcpl") || (userName === "dialer" && password === "dialer")) {
-      const profile = { userName, role: USER_ROLES.DIALER };
-      const token = `mock-user-token-${userName}`;
-      const permissions = ["execution-view", "execution-call", "execution-disposition", "execution-reschedule", "execution-nextlead", "callhistory-view"];
-      this.setToken(token);
-      this.setProfile(profile);
-      this.setPermissions(permissions);
-      authStore.setAuthenticated(token);
-      userStore.setProfile(profile);
-      userStore.setPermissions(permissions);
-      return { token, role: USER_ROLES.DIALER, userName, permissions };
-    }
-
+    // TRAINING CLONE: the offline mock logins of the real code were removed; every login goes to the clone backend.
     try {
       const response = await apiClient(endpoints.login, {
         method: "POST",
@@ -73,30 +60,6 @@ export const authService = {
 
       return response;
     } catch (err) {
-      if (userName === "admin" && password === "admin") {
-        const profile = { userName: "admin", role: USER_ROLES.SUPERVISOR };
-        const token = "mock-admin-token";
-        const permissions = ["*"];
-        this.setToken(token);
-        this.setProfile(profile);
-        this.setPermissions(permissions);
-        authStore.setAuthenticated(token);
-        userStore.setProfile(profile);
-        userStore.setPermissions(permissions);
-        return { token, role: USER_ROLES.SUPERVISOR, userName: "admin", permissions };
-      }
-      if ((userName === "mahi" && password === "kcpl") || (userName === "dialer" && password === "dialer")) {
-        const profile = { userName, role: USER_ROLES.DIALER };
-        const token = `mock-user-token-${userName}`;
-        const permissions = ["execution-view", "execution-call", "execution-disposition", "execution-reschedule", "execution-nextlead", "callhistory-view"];
-        this.setToken(token);
-        this.setProfile(profile);
-        this.setPermissions(permissions);
-        authStore.setAuthenticated(token);
-        userStore.setProfile(profile);
-        userStore.setPermissions(permissions);
-        return { token, role: USER_ROLES.DIALER, userName, permissions };
-      }
       throw err;
     }
   },

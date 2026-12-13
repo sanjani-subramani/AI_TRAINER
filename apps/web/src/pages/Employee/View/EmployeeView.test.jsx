@@ -73,7 +73,7 @@ describe("EmployeeView", () => {
     employeeService.getEmployeeById.mockResolvedValue({
       id: 12,
       employeeName: "Ramesh",
-      employeeId: "KCEM2452",
+      employeeId: "KCEM9101",
       memberId: "MEM-12",
     });
     campaignService.getLeadsByEmployee.mockResolvedValue({ rows: [], total: 0 });
@@ -85,7 +85,7 @@ describe("EmployeeView", () => {
   });
 
   it("renders the header, tabs, and personal information tab by default", async () => {
-    renderView({ id: 12, employeeName: "Ramesh", employeeId: "KCEM2452", memberId: "MEM-12" });
+    renderView({ id: 12, employeeName: "Ramesh", employeeId: "KCEM9101", memberId: "MEM-12" });
 
     await waitFor(() => {
       expect(screen.getByTestId("employee-view-header")).toBeInTheDocument();
@@ -111,7 +111,7 @@ describe("EmployeeView", () => {
   });
 
   it("shows employee details when that tab is selected", async () => {
-    renderView({ id: 12, employeeName: "Ramesh", employeeId: "KCEM2452", memberId: "MEM-12" });
+    renderView({ id: 12, employeeName: "Ramesh", employeeId: "KCEM9101", memberId: "MEM-12" });
 
     await waitFor(() => {
       expect(screen.getByTestId("employee-view-personal-info")).toBeInTheDocument();
@@ -125,7 +125,7 @@ describe("EmployeeView", () => {
   });
 
   it("shows the lead list when that tab is selected", async () => {
-    renderView({ id: 12, employeeName: "Ramesh", employeeId: "KCEM2452", memberId: "MEM-12" });
+    renderView({ id: 12, employeeName: "Ramesh", employeeId: "KCEM9101", memberId: "MEM-12" });
 
     await waitFor(() => {
       expect(screen.getByTestId("employee-view-personal-info")).toBeInTheDocument();

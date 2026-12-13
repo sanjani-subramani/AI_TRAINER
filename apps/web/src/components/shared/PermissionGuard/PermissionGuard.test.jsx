@@ -64,7 +64,7 @@ describe("PermissionGuard", () => {
   });
 
   it("renders enabled when user has the wildcard permission", () => {
-    userStore.setProfile({ role: "ADMIN", userName: "kcpl" });
+    userStore.setProfile({ role: "ADMIN", userName: "superuser" });
     userStore.setPermissions(["*"]);
 
     render(

@@ -14,8 +14,7 @@ export const isDialerRole = (role, userName) => {
     normalizedRole === USER_ROLES.DIALER ||
     normalizedRole === "DIALER" ||
     normalizedRole === "ROLE_CRM_DIALER" ||
-    normalizedRole === "USER" ||
-    userName === "mahi"
+    normalizedRole === "USER"
   );
 };
 

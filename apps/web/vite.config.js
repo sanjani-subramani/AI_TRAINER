@@ -30,6 +30,11 @@ export default defineConfig(({ mode }) => {
           target: proxyTarget,
           changeOrigin: true,
         },
+        // TRAINING CLONE: AI Trainer endpoints of the clone backend
+        "/trainer": {
+          target: proxyTarget,
+          changeOrigin: true,
+        },
       },
     },
   };
