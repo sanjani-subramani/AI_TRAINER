@@ -452,7 +452,7 @@ export const PracticeCallPanel = ({ lead, onStartCall, onEndCall }) => {
                 control={<Radio size="small" />}
                 label={
                   <Box>
-                    <Typography variant="body2" fontWeight={600}>
+                    <Typography variant="body2" component="span" fontWeight={600} sx={{ display: "block" }}>
                       {p.name} <Chip size="small" label={p.difficulty} sx={{ ml: 0.5, height: 18 }} />
                     </Typography>
                     <Typography variant="caption" color="text.secondary">{p.summary}</Typography>
