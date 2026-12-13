@@ -73,7 +73,16 @@ pnpm --filter web dev
 | `trainee4` | `train123` | Accounts staff | Vouchers, books, reports |
 | `trainee5` | `train123` | DSR sales staff | CRM |
 
-These are training-only passwords for fake data. Change them before a pilot if the laptop is shared.
+These are training-only passwords for fake data. To add a login for a real trainee or change a password (from `apps\api`):
+
+```powershell
+..\..\.venv\Scripts\python -m app.manage add pilot1 Pilot@123 "Trainee Name" telecaller SGR
+```
+```powershell
+..\..\.venv\Scripts\python -m app.manage password supervisor NewPass@123
+```
+
+Roles: `telecaller`, `dsr`, `collection_agent`, `operations`, `accounts`, `supervisor`, `admin`. `-m app.manage list` shows all logins.
 
 ## 4. What is inside
 

@@ -35,3 +35,17 @@ def test_each_trainee_has_own_sandbox_and_reset_restores_it(api, client, login):
     assert again["failed_attempts"] == lead["failed_attempts"]
     # trainee2's data was not touched
     assert t2.get("/api/sandbox")["counts"] == s2["counts"]
+
+
+def test_manage_tool_adds_and_disables_logins(client):
+    from app import manage
+
+    assert manage.main(["add", "pilot1", "pilot123", "Pilot One", "telecaller", "SGR"]) == 0
+    assert manage.main(["add", "pilot1", "pilot123", "Pilot One", "telecaller"]) == 1  # duplicate
+    assert manage.main(["add", "pilot2", "pilot123", "Pilot Two", "boss"]) == 1  # unknown role
+    r = client.post("/api/auth/login", json={"username": "pilot1", "password": "pilot123"})
+    assert r.status_code == 200 and r.json()["user"]["role"] == "telecaller"
+    assert manage.main(["password", "pilot1", "newpass1"]) == 0
+    assert client.post("/api/auth/login", json={"username": "pilot1", "password": "newpass1"}).status_code == 200
+    assert manage.main(["disable", "pilot1"]) == 0
+    assert client.post("/api/auth/login", json={"username": "pilot1", "password": "newpass1"}).status_code != 200
