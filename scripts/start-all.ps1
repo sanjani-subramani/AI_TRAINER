@@ -11,7 +11,7 @@ if (-not (Test-Path (Join-Path $root "apps\api\kcpl_training.db"))) {
 
 Start-Process powershell -ArgumentList "-NoExit", "-Command", "`$host.UI.RawUI.WindowTitle='KCPL API 8000'; Set-Location '$root\apps\api'; & '$py' -m uvicorn app.main:app --port 8000"
 Start-Process powershell -ArgumentList "-NoExit", "-Command", "`$host.UI.RawUI.WindowTitle='KCPL AI 8100'; Set-Location '$root\apps\ai'; & '$py' -m uvicorn app.main:app --port 8100"
-Start-Process powershell -ArgumentList "-NoExit", "-Command", "`$host.UI.RawUI.WindowTitle='KCPL web 5173'; Set-Location '$root\apps\web'; npm run dev -- --port 5173 --strictPort"
+Start-Process powershell -ArgumentList "-NoExit", "-Command", "`$host.UI.RawUI.WindowTitle='KCPL web 5173'; Set-Location '$root\apps\web'; npx vite --port 5173 --strictPort"
 
 Write-Host "Waiting for the web app..." -ForegroundColor Cyan
 for ($i = 0; $i -lt 60; $i++) {
