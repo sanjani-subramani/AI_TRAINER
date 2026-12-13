@@ -36,6 +36,7 @@ The v1 (Figma-era) list is kept in `docs/archive/ASSUMPTIONS_v1.md` for history 
 | A-123 | Bad enum values (priority, lead status) and bad dates return 400 `VALIDATION_ERROR` with a plain message; the real Spring messages for unreadable JSON are not copied word for word. | `services/campaigns.py`, `routers/campaigns.py` | open |
 | A-124 | Day boundaries for the dashboard (date filters, chart points) use Asia/Kolkata. The real backend uses the server's default time zone. | `services/stats.py` | open |
 | A-125 | Execution queue: "Wings" shows the assigned employee's sub-department, "Initiator" shows who created the lead, queue is sorted by follow-up date then assigned date. The real page has only mock values for these. | `services/execution.py` | open |
+| A-126 | CLAUDE.md 6.3 gives trainees only Execution, Dashboard and Campaign view, but starter tasks 1, 2, 9 and 10 need campaign, assign and role rights. The trainee role (CRM_DIALER) stays exactly as listed. Instead, in their **own sandbox only**, a trainee can switch "Practise as: Telecaller / Supervisor / Admin" from the Trainer drawer; the real screens then show what that role sees. Supervisors and admins check the results. | Phase E: `routers/trainer.py` | open |
 
 ## Practice data
 

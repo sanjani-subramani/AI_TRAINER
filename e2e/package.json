@@ -1,0 +1,12 @@
+{
+  "name": "kcpl-training-e2e",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Playwright end-to-end tests for the KCPL CRM training clone (practice data only)",
+  "scripts": {
+    "test": "playwright test -c playwright.config.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.1"
+  }
+}

@@ -29,3 +29,6 @@ apps/web/test-report*.html
 apps/web/coverage/
 apps/api/*.db
 apps/api/*.db-*
+
+# Playwright e2e run data
+apps/api/storage-e2e/
