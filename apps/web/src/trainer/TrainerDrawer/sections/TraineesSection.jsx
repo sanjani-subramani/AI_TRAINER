@@ -11,6 +11,7 @@ export const TraineesSection = ({ onError, onViewSandbox }) => {
   const [list, setList] = useState(null);
   const [detail, setDetail] = useState(null);
   const [note, setNote] = useState("");
+  const [flags, setFlags] = useState([]);
 
   const load = useCallback(async () => {
     try {
@@ -26,6 +27,7 @@ export const TraineesSection = ({ onError, onViewSandbox }) => {
     try {
       setDetail(await trainerService.trainee(userName));
       setNote("");
+      setFlags((await trainerService.complianceFlags(userName)) || []);
     } catch (err) {
       onError(err.message);
     }
@@ -53,6 +55,15 @@ export const TraineesSection = ({ onError, onViewSandbox }) => {
         ) : detail.confidentWrongAnswers.slice(0, 10).map((a) => (
           <Typography key={`${a.question}${a.at}`} variant="body2" color={a.risky ? "error.main" : undefined}>
             • {a.question} ({a.topic})
+          </Typography>
+        ))}
+        <Typography variant="subtitle2" sx={{ mt: 1.5 }}>Compliance Guard flags in Execution messages and remarks</Typography>
+        {flags.length === 0 ? (
+          <Typography variant="body2" color="text.secondary">None.</Typography>
+        ) : flags.slice(0, 10).map((f) => (
+          <Typography key={f.id} variant="body2" color={f.severity === "high" ? "error.main" : undefined}
+            data-testid="trainee-flag">
+            • {f.source}: “{f.quote}” - {f.why}
           </Typography>
         ))}
         <Typography variant="subtitle2" sx={{ mt: 1.5 }}>Practice tasks</Typography>

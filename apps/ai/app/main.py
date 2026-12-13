@@ -113,12 +113,13 @@ class C2LIn(BaseModel):
     transcript: str
     title: str = ""
     outcome: str = ""
+    call: dict = {}
 
 
 @app.post("/call-to-lesson")
 def call_to_lesson_route(body: C2LIn):
     try:
-        return call_to_lesson.generate(body.transcript, body.title, body.outcome)
+        return call_to_lesson.generate(body.transcript, body.title, body.outcome, body.call)
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
 

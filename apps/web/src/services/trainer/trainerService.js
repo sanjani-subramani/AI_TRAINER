@@ -91,6 +91,25 @@ export const trainerService = {
   async setContentStatus(path, status) {
     return data(await apiClient("/trainer/content/status", { method: "POST", body: json({ path, status }) }));
   },
+  async checkWording(text) {
+    return data(await apiClient("/trainer/compliance/check", { ...quiet, method: "POST", body: json({ text }) }));
+  },
+  async complianceFlags(user) {
+    const q = user ? `?user=${encodeURIComponent(user)}` : "";
+    return data(await apiClient(`/trainer/compliance/flags${q}`, quiet));
+  },
+  async callToLesson(payload) {
+    return data(await apiClient("/trainer/call-to-lesson", { method: "POST", body: json(payload) }));
+  },
+  async callToLessonDrafts() {
+    return data(await apiClient("/trainer/call-to-lesson", quiet));
+  },
+  async transcribeRecording(file, language = "en") {
+    const form = new FormData();
+    form.append("audio", file);
+    form.append("language", language);
+    return data(await apiClient("/trainer/call-to-lesson/transcribe", { method: "POST", body: form }));
+  },
   async downloadPracticeFile(name) {
     const blob = await apiClient(`/trainer/practice-files/${encodeURIComponent(name)}`, { responseType: "blob" });
     const url = URL.createObjectURL(blob);

@@ -2,6 +2,7 @@ import { Alert, Box, Button, Chip, Paper, Stack, TextField, Typography } from "@
 import PropTypes from "prop-types";
 import { useState } from "react";
 import { trainerService } from "../../../services/trainer/trainerService";
+import { WordingCheck } from "./WordingCheck";
 
 /** Ask the Trainer: answers only from APPROVED lessons and facts, with sources; says "I don't know" otherwise. */
 export const AskSection = ({ route, onError }) => {
@@ -71,6 +72,7 @@ export const AskSection = ({ route, onError }) => {
           ) : null}
         </Paper>
       ))}
+      <WordingCheck onError={onError} />
     </Box>
   );
 };

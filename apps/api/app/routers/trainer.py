@@ -535,5 +535,6 @@ def set_content_status(body: dict = Body(...), ctx: LoginContext = Depends(requi
     item.status = status
     item.reviewed_by = ctx.user_name
     item.reviewed_at = now_utc()
+    published = content.publish_draft(db, path, status == "approved", ctx.user_name, item.reviewed_at)
     db.commit()
-    return ok({"path": path, "status": status})
+    return ok({"path": path, "status": status, "publishedPath": published})

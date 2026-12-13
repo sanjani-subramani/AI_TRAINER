@@ -107,4 +107,15 @@ describe("ExecutionView Page", () => {
       )
     );
   });
+
+  it("shows the Compliance Guard warning when the saved remark is risky (TRAINING CLONE)", async () => {
+    executionService.saveDisposition.mockResolvedValueOnce({
+      substatus: "WARM", compliance: { checked: true, flags: [{ rule: "no-risk", quote: "100% safe", why: "Never say it." }] },
+    });
+    renderPage();
+    await waitFor(() => expect(screen.getAllByText("Practice Lead A").length).toBeGreaterThan(0));
+    fireEvent.click(screen.getByText("Dispose lead"));
+    fireEvent.click(screen.getByText("Save Only"));
+    expect(await screen.findByTestId("compliance-warning")).toHaveTextContent("“100% safe” - Never say it.");
+  });
 });

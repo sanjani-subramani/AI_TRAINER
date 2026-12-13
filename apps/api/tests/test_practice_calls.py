@@ -3,52 +3,16 @@ subprocess (offline: no LLM, scripted customer), scoring that reads the disposit
 dialog, consent for the microphone, and readiness counting the calls."""
 from __future__ import annotations
 
-import os
-import socket
-import subprocess
-import sys
-import time
 from pathlib import Path
 
-import httpx
 import pytest
 from conftest import SessionLocal, login
 
-from app.config import settings
 from app.models import RoleplaySession
 from app.services.sandbox import reset_sandbox
 
 USER = "trainee4"
 AI_DIR = Path(__file__).resolve().parents[2] / "ai"
-
-
-def _free_port() -> int:
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
-
-
-@pytest.fixture(scope="module")
-def ai_service():
-    port = _free_port()
-    env = {**os.environ, "LLM_MODEL": "", "STT_ENGINE": "browser", "PYTHONIOENCODING": "utf-8"}
-    proc = subprocess.Popen([sys.executable, "-m", "uvicorn", "app.main:app", "--app-dir", str(AI_DIR), "--port", str(port)],
-                            env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    url = f"http://127.0.0.1:{port}"
-    for _ in range(120):
-        try:
-            if httpx.get(f"{url}/health", timeout=1).status_code == 200:
-                break
-        except httpx.HTTPError:
-            time.sleep(0.25)
-    else:
-        proc.kill()
-        pytest.fail("AI service did not start")
-    old = settings.ai_service_url
-    settings.ai_service_url = url
-    yield url
-    settings.ai_service_url = old
-    proc.kill()
 
 
 @pytest.fixture(scope="module")

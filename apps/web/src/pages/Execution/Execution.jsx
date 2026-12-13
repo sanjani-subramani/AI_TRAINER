@@ -32,6 +32,14 @@ export const ExecutionView = () => {
   const [callRecord, setCallRecord] = useState(null);
   const [activityGroups, setActivityGroups] = useState([{ id: "today-empty", dateTitle: "Today", isEmpty: true }]);
   const [errorMessage, setErrorMessage] = useState("");
+  // TRAINING CLONE: Compliance Guard warning on what the trainee wrote (saved anyway, never blocked).
+  const [complianceWarning, setComplianceWarning] = useState("");
+  const warnIfFlagged = (saved) => {
+    const flags = saved?.compliance?.flags || [];
+    if (flags.length) {
+      setComplianceWarning(`Compliance Guard: ${flags.map((f) => `“${f.quote}” - ${f.why}`).join("; ")}`);
+    }
+  };
 
   const loadActivity = useCallback(async (lead) => {
     if (!lead) {
@@ -126,7 +134,7 @@ export const ExecutionView = () => {
     const ended = isCalling ? await finishCall() : callRecord;
     setIsCalling(false);
     try {
-      await executionService.saveDisposition({
+      const saved = await executionService.saveDisposition({
         campaignId: selectedLead.campaignId,
         leadId: selectedLead.leadId,
         outcome: outcomeData.outcome,
@@ -137,6 +145,7 @@ export const ExecutionView = () => {
         duration: outcomeData.duration,
         callRecordId: ended && ended.leadId === selectedLead.leadId ? ended.id : undefined,
       });
+      warnIfFlagged(saved);
     } catch (error) {
       setErrorMessage(error.message);
       return false;
@@ -161,11 +170,13 @@ export const ExecutionView = () => {
     const { campaignId: cid, leadId } = selectedLead;
     try {
       if (entry.type === "comment") {
-        await executionService.addMessage(cid, leadId, { type: "COMMENT", text: entry.text });
+        warnIfFlagged(await executionService.addMessage(cid, leadId, { type: "COMMENT", text: entry.text }));
       } else if (entry.type === "whatsapp" || entry.type === "sms") {
-        await executionService.addMessage(cid, leadId, { type: entry.type.toUpperCase(), text: entry.text });
+        warnIfFlagged(await executionService.addMessage(cid, leadId, { type: entry.type.toUpperCase(), text: entry.text }));
       } else if (entry.type === "email") {
-        await executionService.addMessage(cid, leadId, { type: "EMAIL", subject: entry.subject, text: entry.body });
+        warnIfFlagged(await executionService.addMessage(cid, leadId, {
+          type: "EMAIL", subject: entry.subject, text: entry.body,
+        }));
       } else if (entry.type === "attachment") {
         const files = entry.files ? Array.from(entry.files) : entry.file ? [entry.file] : [];
         for (const file of files) {
@@ -343,6 +354,17 @@ export const ExecutionView = () => {
       >
         <Alert severity="error" onClose={() => setErrorMessage("")} sx={{ width: "100%" }}>
           {errorMessage}
+        </Alert>
+      </Snackbar>
+      <Snackbar
+        open={Boolean(complianceWarning)}
+        autoHideDuration={10000}
+        onClose={() => setComplianceWarning("")}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+      >
+        <Alert severity="warning" onClose={() => setComplianceWarning("")} sx={{ width: "100%" }}
+          data-testid="compliance-warning">
+          {complianceWarning}
         </Alert>
       </Snackbar>
     </Box>

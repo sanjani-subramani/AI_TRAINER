@@ -32,3 +32,8 @@ apps/api/*.db-*
 
 # Playwright e2e run data
 apps/api/storage-e2e/
+
+# Call-to-Lesson output comes from (masked) real calls: never commit it
+content/drafts/
+content/en/uploads/c2l-*
+content/personas/c2l-*

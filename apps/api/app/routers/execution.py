@@ -17,6 +17,7 @@ from ..core.context import LoginContext
 from ..core.errors import AuthorizationError, BadRequest, ok
 from ..db import get_db
 from ..services import execution as svc
+from ..services.trainer import compliance_guard
 
 router = APIRouter(prefix="/trainer/crm", tags=["Execution (clone only)"])
 webhook_router = APIRouter(prefix="/api/v1/webhook/dialer", tags=["Dialer webhook"])
@@ -85,7 +86,11 @@ async def end_call(record_id: int, request: Request, ctx: LoginContext = Depends
 @router.post("/dispositions", status_code=201)
 async def disposition(request: Request, ctx: LoginContext = Depends(require_login), db: Session = Depends(get_db)):
     _can_execute(ctx, db)
-    return JSONResponse(status_code=201, content=ok(svc.save_disposition(db, ctx, await _json(request))))
+    body = await _json(request)
+    saved = svc.save_disposition(db, ctx, body)
+    guard = compliance_guard.check_and_record(db, ctx, body.get("notes") or "", "DISPOSITION",
+                                              _int(body.get("campaignId")), _int(body.get("leadId")))
+    return JSONResponse(status_code=201, content=ok({**saved, "compliance": guard}))
 
 
 @router.get("/leads/{campaign_id}/{lead_id}/activity")
@@ -106,8 +111,19 @@ def lead_history(campaign_id: int, lead_id: int, ctx: LoginContext = Depends(req
 async def add_message(campaign_id: int, lead_id: int, request: Request, ctx: LoginContext = Depends(require_login),
                       db: Session = Depends(get_db)):
     _can_execute(ctx, db)
-    return JSONResponse(status_code=201,
-                        content=ok(svc.add_message(db, ctx, campaign_id, lead_id, await _json(request))))
+    body = await _json(request)
+    saved = svc.add_message(db, ctx, campaign_id, lead_id, body)
+    text = " ".join(str(body.get(k) or "") for k in ("subject", "text")).strip()
+    guard = compliance_guard.check_and_record(db, ctx, text, str(body.get("type") or "COMMENT").upper()[:30],
+                                              campaign_id, lead_id)
+    return JSONResponse(status_code=201, content=ok({**saved, "compliance": guard}))
+
+
+def _int(value) -> int | None:
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
 
 
 @router.post("/leads/{campaign_id}/{lead_id}/attachments", status_code=201)

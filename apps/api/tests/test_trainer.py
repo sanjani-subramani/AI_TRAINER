@@ -254,7 +254,7 @@ def test_content_approval_is_admin_only_and_ask_reports_offline_ai(client, t3, s
     assert denied.status_code == 403
     ok = _ok(client.post("/trainer/content/status", headers=admin,
                          json={"path": "en/lessons/compliance.md", "status": "approved"}))
-    assert ok == {"path": "en/lessons/compliance.md", "status": "approved"}
+    assert ok == {"path": "en/lessons/compliance.md", "status": "approved", "publishedPath": None}
     raw = client.get("/trainer/content/raw?path=../app/main.py", headers=admin)
     assert raw.status_code == 404
     # No AI service in the test run: a clear 503, never a made-up answer.

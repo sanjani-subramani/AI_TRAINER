@@ -20,6 +20,7 @@ FACTS_FILE = "facts/approved_facts.json"
 RULES: list[tuple[str, str, str, str]] = [
     ("guaranteed-returns", "high", "Never promise guaranteed or fixed returns.",
      r"guarant\w*\s+(return|profit|income|dividend|interest)|fixed\s+(return|profit|interest|income)|assured\s+(return|profit)|"
+     r"(returns?|profits?|income|dividends?)\s+(is|are|will be)\s+(guarant|assured|fixed)\w*|"
      r"உத்தரவாத\w*\s*(வருமான|லாப)|गारंटी\w*\s*(रिटर्न|मुनाफ|लाभ)|गारंटीड|पक्का\s*(रिटर्न|मुनाफ)"),
     ("no-risk", "high", "Never say '100% safe' or 'no risk'.",
      r"100\s*(%|percent|per cent)\s*(safe|secure|guarantee)|hundred percent (safe|secure)|no risk|zero risk|risk[- ]free|"

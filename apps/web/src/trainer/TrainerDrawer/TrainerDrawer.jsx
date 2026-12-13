@@ -9,6 +9,7 @@ import { viewSandbox } from "../../services/trainer/viewSandbox";
 import { userStore } from "../../stores/userStore";
 import { TourOverlay } from "../TourOverlay";
 import { AskSection } from "./sections/AskSection";
+import { CallToLessonSection } from "./sections/CallToLessonSection";
 import { ContentSection } from "./sections/ContentSection";
 import { LearnSection } from "./sections/LearnSection";
 import { ProgressSection } from "./sections/ProgressSection";
@@ -172,7 +173,10 @@ export const TrainerDrawer = () => {
       { value: "ask", label: "Ask" },
       { value: "progress", label: "Progress" },
     ];
-    if (isStaff) list.push({ value: "trainees", label: "Trainees" }, { value: "content", label: "Content" });
+    if (isStaff) {
+      list.push({ value: "trainees", label: "Trainees" }, { value: "content", label: "Content" },
+        { value: "c2l", label: "Call → Lesson" });
+    }
     return list;
   }, [isStaff]);
 
@@ -241,6 +245,7 @@ export const TrainerDrawer = () => {
           {tab === "content" && isStaff ? (
             <ContentSection isAdmin={overview?.trainingRole === "admin"} onError={showError} />
           ) : null}
+          {tab === "c2l" && isStaff ? <CallToLessonSection onError={showError} /> : null}
         </Box>
       </Drawer>
       <TourOverlay key={tour?.id} tour={tour} onClose={() => setTour(null)} onFinish={finishTour} />

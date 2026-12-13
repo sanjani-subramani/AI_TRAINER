@@ -126,7 +126,7 @@ def test_unknown_persona_404():
     assert client.post("/roleplay/start", json={"persona_id": "nope"}).status_code == 404
 
 
-# ------------------------------------------------------------------ call-to-lesson (Phase 7)
+# ------------------------------------------------------------------ call-to-lesson (Phase G)
 def test_call_to_lesson_masks_and_flags():
     from app import call_to_lesson as c2l
 
@@ -134,11 +134,17 @@ def test_call_to_lesson_masks_and_flags():
             "Customer: How did you get 7012345678? My PAN is PQRST6789K.\n"
             "Agent: You enquired online. How much would be comfortable for you?\n"
             "Customer: Is it safe? My friend lost money.\n"
-            "Agent: I understand. We are registered and every payment gets a receipt.\n"
+            "Agent: I understand. You can visit our branch, and I will confirm the details and call you back.\n"
             "Customer: The installment is too high.\n"
             "Agent: Don't worry, guaranteed returns, your money will double.")
-    r = c2l.generate(call, "Safety and price")
+    r = c2l.generate(call, "Safety and price", "FOLLOW_UP",
+                     {"callDirection": "OUTBOUND", "callStatus": "COMPLETED", "durationSeconds": 182,
+                      "leadPhone": "7012345678", "agentPhone": "9123456780"})
     text = r["lesson_md"] + r["masked_transcript"] + str(r["persona"])
+    assert "| durationSeconds | 182 |" in r["lesson_md"] and "Call Back / Follow Up Required" in r["lesson_md"]
+    assert "9123456780" not in text and "leadPhone" not in r["call"]  # phones never reach the lesson
+    assert "approved scheme facts" not in r["lesson_md"] and "never quote a figure" in r["lesson_md"]
+    assert r["persona"]["expected_disposition"]["accepted"] == ["FOLLOW_UP", "CONNECTED_INTERESTED"]
     assert "7012345678" not in text and "PQRST6789K" not in text and "Kiran" not in text
     assert {f["rule"] for f in r["flags"]} >= {"guaranteed-returns", "doubling"}
     verdict = {o["said"]: o["reply_ok"] for o in r["objections"]}

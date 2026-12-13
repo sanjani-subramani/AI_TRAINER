@@ -177,5 +177,42 @@ def sync_registry(db: Session) -> dict[str, ContentItem]:
     return existing
 
 
+# ------------------------------------------------------------------ Call-to-Lesson drafts -> published
+C2L_DRAFTS = "drafts/call-to-lesson/"
+
+
+def published_target(draft_path: str) -> Path | None:
+    """Where an approved Call-to-Lesson draft is published: lessons to en/uploads/, customers to personas/."""
+    if not draft_path.startswith(C2L_DRAFTS):
+        return None
+    name = draft_path[len(C2L_DRAFTS):]
+    if "/" in name or not name.startswith("c2l-"):
+        return None
+    if name.endswith(".persona.yaml"):
+        return root() / "personas" / name.replace(".persona.yaml", ".yaml")
+    if name.endswith(".md"):
+        return root() / "en" / "uploads" / name
+    return None
+
+
+def publish_draft(db: Session, draft_path: str, approve: bool, reviewer: str, when) -> str | None:
+    """Approve -> copy the draft to its live folder and mark that copy approved. Back to draft -> remove the copy."""
+    target = published_target(draft_path)
+    if target is None:
+        return None
+    src = root() / draft_path
+    if approve:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(_read(src), encoding="utf-8")
+    elif target.exists():
+        target.unlink()
+    items = sync_registry(db)
+    item = items.get(_rel(target))
+    if item is not None:
+        item.status = "approved" if approve else "draft"
+        item.reviewed_by, item.reviewed_at = reviewer, when
+    return _rel(target)
+
+
 def approved_paths(db: Session) -> set[str]:
     return {c.path for c in db.scalars(select(ContentItem).where(ContentItem.status == "approved"))}

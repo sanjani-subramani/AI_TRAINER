@@ -606,6 +606,24 @@ class TourProgress(Base):
     __table_args__ = (UniqueConstraint("user_name", "tour_id", name="uq_tour_progress"),)
 
 
+class ComplianceFlag(Base):
+    """Compliance Guard finding on something a trainee wrote to a customer (simulated WhatsApp / SMS / Email,
+    disposition remarks, comments). Practice-call flags live in the call's score instead."""
+
+    __tablename__ = "trainer_compliance_flag"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_name: Mapped[str] = mapped_column(String(100), index=True)
+    sandbox_id: Mapped[str] = mapped_column(String(60))
+    source: Mapped[str] = mapped_column(String(30))  # WHATSAPP | SMS | EMAIL | COMMENT | DISPOSITION | CHECK
+    campaign_id: Mapped[int | None] = mapped_column(Integer)
+    lead_id: Mapped[int | None] = mapped_column(Integer)
+    rule: Mapped[str] = mapped_column(String(40))
+    severity: Mapped[str] = mapped_column(String(10))
+    quote: Mapped[str] = mapped_column(String(300))
+    why: Mapped[str] = mapped_column(String(300))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
 SANDBOXED_MODELS = [
     CompanyConfig,
     CompanyBranchConfig,
