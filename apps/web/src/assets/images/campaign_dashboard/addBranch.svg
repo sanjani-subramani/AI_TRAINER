@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="53" height="53" viewBox="0 0 53 53" fill="none">
+<g filter="url(#filter0_d_29104_122388)">
+<rect x="2" y="2" width="48" height="48" rx="6" fill="#0084FF"/>
+<path d="M27.7008 38.7023C29.5786 38.7023 31.1008 37.1801 31.1008 35.3023C31.1008 33.4246 29.5786 31.9023 27.7008 31.9023C25.823 31.9023 24.3008 33.4246 24.3008 35.3023C24.3008 37.1801 25.823 38.7023 27.7008 38.7023Z" stroke="white" stroke-width="2.5" stroke-miterlimit="10"/>
+<path d="M16.7 21.5016C18.1912 21.5016 19.4 20.2927 19.4 18.8016C19.4 17.3104 18.1912 16.1016 16.7 16.1016C15.2088 16.1016 14 17.3104 14 18.8016C14 20.2927 15.2088 21.5016 16.7 21.5016Z" stroke="white" stroke-width="2.5" stroke-miterlimit="10"/>
+<path d="M27.6992 32.3016V27.6016C27.6992 26.2016 26.5992 25.1016 25.1992 25.1016H19.1992C17.7992 25.1016 16.6992 24.0016 16.6992 22.6016V21.1016" stroke="white" stroke-width="2.5" stroke-miterlimit="10"/>
+<path d="M28 28.5H32.9C34.1 28.5 35 27.5 35 26.2V24" stroke="white" stroke-width="2.5" stroke-miterlimit="10" stroke-linecap="round"/>
+<path d="M35 20V14" stroke="white" stroke-width="2.5" stroke-miterlimit="10" stroke-linecap="round"/>
+<path d="M38 17H32" stroke="white" stroke-width="2.5" stroke-miterlimit="10" stroke-linecap="round"/>
+</g>
+<defs>
+<filter id="filter0_d_29104_122388" x="0.3" y="0.3" width="52" height="52" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dx="0.3" dy="0.3"/>
+<feGaussianBlur stdDeviation="1"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_29104_122388"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_29104_122388" result="shape"/>
+</filter>
+</defs>
+</svg>

@@ -1,0 +1,1 @@
+export { CampaignDetailsComponent } from "./CampaignDetailsComponent";

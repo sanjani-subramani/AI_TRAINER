@@ -22,3 +22,8 @@ coverage/
 
 # Real CRM source - read-only reference, never committed
 reference/
+
+# Real frontend test outputs
+apps/web/test-report/
+apps/web/test-report*.html
+apps/web/coverage/
