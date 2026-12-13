@@ -237,6 +237,7 @@ export function MemberView() {
   const q = useQuery({ queryKey: ['member', id], queryFn: () => get(`/ops/members/${id}`) });
   const [enrol, setEnrol] = useState(false);
   const m = q.data;
+  if (q.isError) return <Alert severity="warning">Member not found in your practice data.</Alert>;
   if (!m) return null;
   return (
     <Box>

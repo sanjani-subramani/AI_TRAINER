@@ -38,7 +38,9 @@ def overview(user: m.User = Depends(current_user), db: Session = Depends(get_db)
     done = {p.lesson_id for p in db.scalars(select(m.LessonProgress).where(m.LessonProgress.user_id == user.id))}
     lessons = [{"id": x["id"], "title": x["title"], "topic": x.get("topic"), "minutes": x.get("minutes", 2),
                 "done": x["id"] in done, "status": st.get(x["path"], "draft"), "risky": bool(x.get("risky"))}
-               for x in content.lessons(user.language) if _for_role(x, user.role)]
+               for x in content.lessons(user.language) if _for_role(x, user.role)
+               # lessons made from real calls (Call-to-Lesson) are hidden until a human approves them
+               and not (x["id"].startswith("c2l-") and st.get(x["path"]) != "approved")]
     quizzes = [{"id": z["id"], "title": z["title"], "questions": sum(1 for q in z["questions"] if q.get("set", "a") == "a"),
                 "status": st.get(z["path"], "draft")} for z in content.quizzes() if _for_role(z, user.role)]
     return {"lessons": lessons, "quizzes": quizzes, "readiness": readiness.compute(db, user),
@@ -377,6 +379,12 @@ def content_status(cid: int, body: StatusIn, user: m.User = Depends(require("tra
         raise HTTPException(422, "status must be draft or approved")
     c.status = body.status
     c.approved_by = user.full_name if body.status == "approved" else ""
+    if c.kind == "scenario":  # Call-to-Lesson scenario: only an approved one becomes a live practice persona
+        live = content.ROOT / "personas" / Path(c.path).name
+        if body.status == "approved":
+            live.write_text((content.ROOT / c.path).read_text(encoding="utf-8"), encoding="utf-8")
+        elif live.exists() and live.name.startswith("c2l-"):
+            live.unlink()
     c.updated_at = datetime.now()
     db.commit()
     return {"ok": True}

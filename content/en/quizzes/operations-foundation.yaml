@@ -1,0 +1,17 @@
+id: operations-foundation
+title: Operations foundation quiz
+roles: [operations, collection_agent, supervisor, dsr]
+# set "a" first, set "b" for the retest (same topics, new questions)
+questions:
+  - {id: op1, set: a, topic: scheme-group, risky: true, q: "Scheme 4x40 has a chit value of ₹4,00,000. What is the monthly installment?", options: ["₹4,000", "₹10,000", "₹40,000", "₹1,000"], answer: 1, explain: "Installment = chit value ÷ months = 4,00,000 ÷ 40 = ₹10,000."}
+  - {id: op2, set: b, topic: scheme-group, q: "Why must a group have as many members as months?", options: ["It is a GST rule", "Each member takes the pot exactly once", "To keep the bid low", "It does not matter"], answer: 1, explain: "One member wins each month, so members = months."}
+  - {id: op3, set: a, topic: member-kyc, q: "When can a new member be enrolled in a group?", options: ["As soon as the phone number is saved", "After KYC (Aadhaar and PAN) is verified", "Only after the first auction", "After the nominee pays"], answer: 1, explain: "Enrolment needs verified KYC."}
+  - {id: op4, set: b, topic: member-kyc, q: "How is the Aadhaar number stored?", options: ["In full", "Masked - only the last 4 digits", "It is not stored", "As the PAN"], answer: 1, explain: "Aadhaar is stored masked, e.g. XXXX-XXXX-1234."}
+  - {id: op5, set: a, topic: receipts, risky: true, q: "A member pays ₹2,50,000 in cash. What do you do?", options: ["Accept it as one cash receipt", "Refuse cash of ₹2 lakh or more - ask for bank transfer", "Split it into two cash receipts", "Accept and note it later"], answer: 1, explain: "Cash of ₹2,00,000 or more cannot be accepted; splitting it to avoid the rule is not allowed."}
+  - {id: op6, set: b, topic: receipts, risky: true, q: "Which detail is required for a UPI receipt?", options: ["Cheque number", "The transaction / UTR reference", "Nominee name", "Nothing"], answer: 1, explain: "UPI, NEFT/RTGS, NACH and wallet receipts need the reference number."}
+  - {id: op7, set: a, topic: receipts, q: "Which receipts can be cancelled?", options: ["Any receipt", "Only unsettled receipts, with a reason", "Only settled receipts", "None"], answer: 1, explain: "Once settled, correct it with a repayment voucher instead."}
+  - {id: op8, set: b, topic: receipts, q: "What does Settle do at day end?", options: ["Deletes the receipts", "Marks the day's collection as handed over / deposited", "Sends SMS to members", "Starts the auction"], answer: 1, explain: "Settle confirms the money reached the office/bank; cash is posted to the bank."}
+  - {id: op9, set: a, topic: auction, risky: true, q: "Chit value ₹3,00,000, winning bid ₹90,000. What is the prize amount?", options: ["₹3,00,000", "₹2,10,000", "₹90,000", "₹2,85,000"], answer: 1, explain: "Prize = chit value − winning bid."}
+  - {id: op10, set: b, topic: auction, q: "Who may bid in the auction?", options: ["Any member", "Only non-prized (NPS) tickets", "Only the foreman", "Only SB tickets"], answer: 1, explain: "A member who already won cannot bid again."}
+  - {id: op11, set: a, topic: guarantor, q: "When can the prize payable be generated?", options: ["Right after the auction", "After the guarantor's secondary approval", "After the member asks", "Any time"], answer: 1, explain: "Minute form, guarantor, approval and secondary approval come first."}
+  - {id: op12, set: b, topic: guarantor, q: "Net payable is...", options: ["Prize amount + dues", "Prize amount − dues still outstanding", "Chit value", "Winning bid"], answer: 1, explain: "Outstanding dues are deducted from the prize."}

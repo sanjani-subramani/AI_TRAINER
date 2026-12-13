@@ -11,7 +11,7 @@ warnings.filterwarnings("ignore", message=".*allowed_objects.*")
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile  # noqa: E402
 from pydantic import BaseModel  # noqa: E402
 
-from . import compliance, llm, rag, roleplay, speech, teachback  # noqa: E402
+from . import call_to_lesson, compliance, llm, rag, roleplay, speech, teachback  # noqa: E402
 from .config import settings  # noqa: E402
 
 app = FastAPI(title="KCPL AI Trainer service", version="1.0.0")
@@ -107,6 +107,20 @@ def rp_score(body: ScoreIn):
 # ------------------------------------------------------------------ compliance guard
 class TextIn(BaseModel):
     text: str
+
+
+class C2LIn(BaseModel):
+    transcript: str
+    title: str = ""
+    outcome: str = ""
+
+
+@app.post("/call-to-lesson")
+def call_to_lesson_route(body: C2LIn):
+    try:
+        return call_to_lesson.generate(body.transcript, body.title, body.outcome)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
 
 
 @app.post("/compliance/check")

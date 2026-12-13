@@ -130,7 +130,13 @@ def inventory() -> list[dict]:
     for t in tours():
         items.append({"path": t["path"], "kind": "tour", "lang": "en", "title": t.get("title", t["id"])})
     for pr in personas():
+        if pr["id"].startswith("c2l-"):
+            continue  # live copy of an approved Call-to-Lesson scenario; tracked via drafts/personas/
         items.append({"path": pr["path"], "kind": "persona", "lang": "en", "title": pr.get("name", pr["id"])})
+    drafts = ROOT / "drafts" / "personas"
+    for p in sorted(drafts.glob("*.yaml")) if drafts.exists() else []:
+        d = yaml.safe_load(_read(p)) or {}
+        items.append({"path": p.relative_to(ROOT).as_posix(), "kind": "scenario", "lang": "en", "title": d.get("name", p.stem)})
     items.append({"path": "facts/schemes.json", "kind": "facts", "lang": "en", "title": "Approved scheme facts"})
     return items
 

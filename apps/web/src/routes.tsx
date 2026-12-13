@@ -23,6 +23,8 @@ const TraineeDetail = L(() => import('./trainer/pages/Supervisor'), 'TraineeDeta
 const ContentAdmin = L(() => import('./trainer/pages/ContentAdmin'));
 const RoleplayReview = L(() => import('./trainer/pages/RoleplayReview'));
 const RecordsPage = L(() => import('./pages/generic/RecordsPage'));
+const ComplianceGuard = L(() => import('./trainer/pages/Phase7'), 'ComplianceGuard');
+const CallToLesson = L(() => import('./trainer/pages/Phase7'), 'CallToLesson');
 const ops = (n: string) => L(() => import('./pages/ops/Creation'), n);
 const mem = (n: string) => L(() => import('./pages/ops/Members'), n);
 const rcp = (n: string) => L(() => import('./pages/ops/Receipts'), n);
@@ -75,7 +77,7 @@ const SubscriberWise = adm('SubscriberWise');
 const CUSTOM = new Set(['/legal-prospect/legal-prospect-report']);
 const recordScreens = Object.keys(ENTITY_PAGES)
   .filter((p) => !CUSTOM.has(p))
-  .map((path) => ({ path, element: <RecordsPage /> }));
+  .map((path) => ({ path, element: <RecordsPage key={path} /> }));
 
 /** Screens that are built. Every other menu route falls back to the "Coming in Phase N" placeholder. */
 export const SCREENS: { path: string; element: ReactNode }[] = [
@@ -95,12 +97,14 @@ export const SCREENS: { path: string; element: ReactNode }[] = [
   { path: '/trainer/supervisor/:uid', element: <TraineeDetail /> },
   { path: '/trainer/content', element: <ContentAdmin /> },
   { path: '/trainer/roleplay/:id', element: <RoleplayReview /> },
+  { path: '/trainer/compliance', element: <ComplianceGuard /> },
+  { path: '/trainer/call-to-lesson', element: <CallToLesson /> },
   // Phase 4 - operations
   { path: '/create/scheme', element: <SchemePage /> },
   { path: '/create/group', element: <GroupPage /> },
   { path: '/member-list', element: <MemberList /> },
-  { path: '/member-entry', element: <MemberEntry /> },
-  { path: '/member-entry/:id', element: <MemberEntry /> },
+  { path: '/member-entry', element: <MemberEntry key="/member-entry" /> },
+  { path: '/member-entry/:id', element: <MemberEntry key="/member-entry/:id" /> },
   { path: '/member-view/:id', element: <MemberView /> },
   { path: '/dashboard/directReciept', element: <ReceiptPage /> },
   { path: '/collection/duelist', element: <DueList /> },
@@ -112,31 +116,31 @@ export const SCREENS: { path: string; element: ReactNode }[] = [
   { path: '/agreement-list', element: <AgreementList /> },
   // Phase 5 - auction, guarantor, payments
   { path: '/generatepayable', element: <GeneratePayable /> },
-  { path: '/auction/auctioninformation/:tab', element: <AuctionPage /> },
+  { path: '/auction/auctioninformation/:tab', element: <AuctionPage key="/auction/auctioninformation/:tab" /> },
   { path: '/minute-form', element: <MinuteFormPage /> },
-  { path: '/document-dept-gaurantor', element: <GuarantorPage /> },
-  { path: '/document-admin-list', element: <GuarantorPage /> },
-  { path: '/document-super-admin-list', element: <GuarantorPage /> },
-  { path: '/paymentinformation/:num', element: <PaymentVoucherPage /> },
-  { path: '/paymentvoucher/:kind', element: <PaidVoucherPage /> },
+  { path: '/document-dept-gaurantor', element: <GuarantorPage key="/document-dept-gaurantor" /> },
+  { path: '/document-admin-list', element: <GuarantorPage key="/document-admin-list" /> },
+  { path: '/document-super-admin-list', element: <GuarantorPage key="/document-super-admin-list" /> },
+  { path: '/paymentinformation/:num', element: <PaymentVoucherPage key="/paymentinformation/:num" /> },
+  { path: '/paymentvoucher/:kind', element: <PaidVoucherPage key="/paymentvoucher/:kind" /> },
   // Phase 6 - accounts
   { path: '/group-creation', element: <LedgerCreation /> },
-  { path: '/fd-list', element: <VoucherPage /> },
-  { path: '/deposite-list', element: <VoucherPage /> },
-  { path: '/withdrawal-list', element: <VoucherPage /> },
-  { path: '/general-payment-list', element: <VoucherPage /> },
-  { path: '/petty-cash-list', element: <VoucherPage /> },
-  { path: '/general-receipt-list', element: <VoucherPage /> },
-  { path: '/contra-voucher-list', element: <VoucherPage /> },
-  { path: '/expense-asset-list', element: <VoucherPage /> },
+  { path: '/fd-list', element: <VoucherPage key="/fd-list" /> },
+  { path: '/deposite-list', element: <VoucherPage key="/deposite-list" /> },
+  { path: '/withdrawal-list', element: <VoucherPage key="/withdrawal-list" /> },
+  { path: '/general-payment-list', element: <VoucherPage key="/general-payment-list" /> },
+  { path: '/petty-cash-list', element: <VoucherPage key="/petty-cash-list" /> },
+  { path: '/general-receipt-list', element: <VoucherPage key="/general-receipt-list" /> },
+  { path: '/contra-voucher-list', element: <VoucherPage key="/contra-voucher-list" /> },
+  { path: '/expense-asset-list', element: <VoucherPage key="/expense-asset-list" /> },
   { path: '/journal-voucher-list', element: <JournalPage /> },
   { path: '/posting', element: <PostingPage /> },
   { path: '/collection/banksummary', element: <BankReconciliation /> },
-  { path: '/accountledger-view', element: <LedgerStatement /> },
-  { path: '/cashledger-view', element: <LedgerStatement /> },
-  { path: '/pettycashledger-view', element: <LedgerStatement /> },
-  { path: '/chequeledger-view', element: <LedgerStatement /> },
-  { path: '/bank-accountledger-view', element: <LedgerStatement /> },
+  { path: '/accountledger-view', element: <LedgerStatement key="/accountledger-view" /> },
+  { path: '/cashledger-view', element: <LedgerStatement key="/cashledger-view" /> },
+  { path: '/pettycashledger-view', element: <LedgerStatement key="/pettycashledger-view" /> },
+  { path: '/chequeledger-view', element: <LedgerStatement key="/chequeledger-view" /> },
+  { path: '/bank-accountledger-view', element: <LedgerStatement key="/bank-accountledger-view" /> },
   { path: '/gst-report', element: <GstReport /> },
   { path: '/p-l', element: <ProfitLoss /> },
   { path: '/balance-sheet', element: <BalanceSheet /> },

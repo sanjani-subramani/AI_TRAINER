@@ -243,6 +243,7 @@ export const SETTINGS_MENU: MenuItem[] = [
 export const TRAINER_MENU: MenuItem[] = [
   { label: 'My training', path: '/trainer', phase: 2 },
   { label: 'Supervisor view', path: '/trainer/supervisor', phase: 2, perm: 'trainer_supervise' },
+  { label: 'Compliance Guard', path: '/trainer/compliance', phase: 7 },
   { label: 'Content admin', path: '/trainer/content', phase: 2, perm: 'trainer_admin' },
   { label: 'Call-to-Lesson', path: '/trainer/call-to-lesson', phase: 7, perm: 'trainer_admin' },
 ];

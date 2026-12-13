@@ -64,7 +64,7 @@ export default function ContentAdmin() {
         Scheme numbers come only from <code>content/facts/schemes.json</code> — the AI never makes up numbers.
       </Alert>
       <Box sx={{ display: 'flex', gap: 1, mb: 1 }}>
-        {['all', 'lesson', 'quiz', 'tasks', 'tour', 'persona', 'facts'].map((k) => (
+        {['all', 'lesson', 'quiz', 'tasks', 'tour', 'persona', 'scenario', 'facts'].map((k) => (
           <Chip key={k} label={k} color={kind === k ? 'secondary' : 'default'} onClick={() => setKind(k)} />
         ))}
       </Box>

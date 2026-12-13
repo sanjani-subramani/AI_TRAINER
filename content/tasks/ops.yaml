@@ -110,7 +110,7 @@ tasks:
   - id: ops-07-settle
     title: Settle the day's collection
     roles: [operations, collection_agent, supervisor]
-    topic: collection
+    topic: receipts
     route: /collection/dailyunsettle
     goal: At day end, settle all of today's unsettled receipts (at least 5).
     hints:
@@ -128,7 +128,7 @@ tasks:
   - id: ops-08-agent-transfer
     title: Move an agent's tickets to another agent
     roles: [operations, collection_agent, supervisor]
-    topic: collection
+    topic: receipts
     route: /agent-transfer
     goal: A collection agent has left. Transfer all of their tickets to another agent.
     hints:
@@ -252,7 +252,7 @@ tasks:
   - id: acc-04-vendor
     title: Add a vendor
     roles: [accounts, supervisor]
-    topic: accounts-masters
+    topic: accounts-vouchers
     route: /vendor-list
     goal: Add a new vendor with category and phone.
     hints:
