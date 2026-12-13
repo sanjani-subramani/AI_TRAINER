@@ -1,6 +1,8 @@
 # Heavy local models. Install only on a machine with enough RAM / a GPU.
 # English + mixed speech-to-text (MIT)
-faster-whisper==1.1.0
+faster-whisper==1.2.1
+# PyAV 17+ removed an argument faster-whisper 1.2.1 uses; 16.1.0 verified on Windows / Python 3.12
+av==16.1.0
 # Turn detection (MIT)
 silero-vad==5.1.2
 # BGE-M3 embeddings for RAG (MIT) - otherwise BM25 keyword search is used

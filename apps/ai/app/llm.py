@@ -44,7 +44,9 @@ def chat(messages: list[dict], temperature: float = 0.3, max_tokens: int = 400) 
         r = httpx.post(f"{settings.llm_base_url}/chat/completions",
                        headers={"Authorization": f"Bearer {settings.llm_api_key}"},
                        json={"model": settings.llm_model, "messages": messages, "temperature": temperature,
-                             "max_tokens": max_tokens, "stream": False},
+                             "max_tokens": max_tokens, "stream": False,
+                             # Qwen3 / other "thinking" models: answer directly (much faster for short replies).
+                             **({"reasoning_effort": settings.llm_reasoning_effort} if settings.llm_reasoning_effort else {})},
                        timeout=settings.llm_timeout)
         r.raise_for_status()
         text = r.json()["choices"][0]["message"]["content"]

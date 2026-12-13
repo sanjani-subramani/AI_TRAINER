@@ -156,12 +156,13 @@ export const CampaignQueueSection = ({
 
             {campaigns && (
               <FormControl size="small" sx={{ minWidth: 170, ...FILTER_CONTROL_SX }} data-tour="execution-campaign-select">
-                <InputLabel id="campaign-filter-label">Campaign</InputLabel>
+                <InputLabel id="campaign-filter-label" shrink>Campaign</InputLabel>
                 <Select
                   labelId="campaign-filter-label"
                   value={selectedCampaignId}
                   label="Campaign"
                   displayEmpty
+                  notched
                   onChange={(e) => onCampaignChange && onCampaignChange(e.target.value)}
                 >
                   <MenuItem value="">All campaigns</MenuItem>

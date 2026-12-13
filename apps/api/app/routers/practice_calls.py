@@ -7,7 +7,7 @@ dialog; scoring then reads the disposition they actually saved and checks it mat
 """
 from __future__ import annotations
 
-from fastapi import APIRouter, Body, Depends, File, Form, UploadFile
+from fastapi import APIRouter, Body, Depends, File, UploadFile
 from fastapi.responses import Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -52,6 +52,18 @@ def _out(rs: RoleplaySession, reply: str = "", **extra) -> dict:
 def list_personas(ctx: LoginContext = Depends(require_login)):
     keys = ("id", "name", "summary", "difficulty", "trainee_goal")
     return ok([{k: p.get(k) for k in keys} for p in content.personas()])
+
+
+@router.get("/speech")
+def speech_options(ctx: LoginContext = Depends(require_login)):
+    """Which speech-to-text the microphone button should use. 'server' = the local model in apps/ai (audio stays
+    on this machine); otherwise the browser's own speech recognition, which may use the browser maker's online
+    service - the consent text says so."""
+    health = ai_client.get("/health") or {}
+    stt = health.get("stt") or {}
+    server = stt.get("engine") == "faster-whisper" and bool(stt.get("faster_whisper_installed"))
+    return ok({"aiOnline": bool(health), "serverStt": server, "sttEngine": stt.get("engine"),
+               "llm": health.get("llm"), "tts": "browser"})
 
 
 @router.get("")
@@ -201,5 +213,3 @@ def score(session_id: int, ctx: LoginContext = Depends(require_login), db: Sessi
                "replyTimes": {"count": len(times), "avgMs": round(sum(times) / len(times)) if times else None,
                               "maxMs": max(times) if times else None}})
 
-
-_ = Form  # Form is used by FastAPI for multipart fields in future language hints

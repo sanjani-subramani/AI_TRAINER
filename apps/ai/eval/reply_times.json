@@ -1,0 +1,41 @@
+{
+  "llm": {
+    "model": "qwen3:8b",
+    "base_url": "http://127.0.0.1:11434/v1",
+    "ok": true,
+    "detail": "models: qwen3:8b"
+  },
+  "persona": "doubtful-safety",
+  "languages": {
+    "en": {
+      "replies": 5,
+      "engines": [
+        "llm"
+      ],
+      "cold_first_ms": 10911,
+      "median_ms": 6711,
+      "p90_ms": 7270,
+      "max_ms": 7402
+    },
+    "ta": {
+      "replies": 6,
+      "engines": [
+        "script"
+      ],
+      "cold_first_ms": null,
+      "median_ms": 154,
+      "p90_ms": 159,
+      "max_ms": 169
+    },
+    "hi": {
+      "replies": 6,
+      "engines": [
+        "script"
+      ],
+      "cold_first_ms": null,
+      "median_ms": 144,
+      "p90_ms": 170,
+      "max_ms": 216
+    }
+  }
+}

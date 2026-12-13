@@ -60,6 +60,14 @@ Only attributes and one mount point were added to the real screens; behaviour is
 | `src/pages/MemberView/sections/MemberDetailsSection/MemberDetailsSection.jsx` | `data-tour="member-details"` on the section title | §7 guided tours |
 | `src/pages/MemberView/sections/ActivityLogsSection/ActivityLogsSection.jsx` | `data-tour="activity-logs"` on the section title | §7 guided tours |
 
+## Phase F: voice practice calls
+
+| File | Change | Why |
+|---|---|---|
+| `src/pages/Execution/Execution.jsx` | Mounts `<PracticeCallPanel />` under the call area. `startCall` now returns the call record, and a small `startPracticeCall` reuses the open simulated call for the same lead | §7: practice calls inside Execution, followed by the real Dispose dialog |
+| `src/pages/Execution/Execution.test.jsx` | Mocks the practice-call panel (it has its own tests) | The panel imports the API config, which Jest cannot load |
+| `src/pages/Execution/sections/CampaignQueueSection/CampaignQueueSection.jsx` | The clone-added Campaign select gets a shrunk label (`shrink`, `notched`) so "All campaigns" no longer overlaps it | Display fix for the Phase D selector |
+
 ## New trainer-only files (not part of the real code)
 
 | File | Purpose |
@@ -69,4 +77,6 @@ Only attributes and one mount point were added to the real screens; behaviour is
 | `src/trainer/TourOverlay/*` | Highlights the `data-tour` elements step by step |
 | `src/trainer/Markdown/*` | Small Markdown renderer for lessons (no raw HTML) and its test |
 | `src/services/trainer/trainerService.js` (+ test) | Calls the clone backend's `/trainer/*` endpoints through the real `apiClient` |
+| `src/trainer/PracticeCall/*` | Practice call with an AI customer: customer type and language picker, voice consent, transcript, typing, hold-to-talk, replies read aloud by the browser, Compliance Guard flags, measured reply time, then the score after the real disposition. Test included |
+| `src/services/trainer/practiceCallService.js` (+ test) | Calls `/trainer/practice-calls/*` |
 | `src/services/trainer/viewSandbox.js` | Remembers which trainee's practice data a supervisor is viewing (this browser tab only) |

@@ -6,6 +6,8 @@ import { executionService } from "../../services/execution/executionService";
 
 // TRAINING CLONE: the page now loads its queue from the clone backend, so the service is mocked here
 // (the real test rendered mockQueueData.js). Practice names only.
+// TRAINING CLONE: the AI Trainer practice-call panel has its own tests (src/trainer/PracticeCall).
+jest.mock("../../trainer/PracticeCall", () => ({ PracticeCallPanel: () => null }));
 jest.mock("../../services/execution/executionService", () => ({
   executionService: {
     getQueue: jest.fn(),

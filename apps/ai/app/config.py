@@ -16,6 +16,10 @@ class Settings(BaseSettings):
     llm_model: str = "qwen3:8b"
     llm_api_key: str = "ollama"
     llm_timeout: float = 60.0
+    # Practice calls: languages in which the LLM re-phrases the AI customer's scripted lines. Measured on a CPU laptop,
+    # Tamil/Hindi replies took ~20 s each with qwen3:8b, so by default they use the scripted draft lines (~0.1 s).
+    roleplay_llm_languages: str = "en"
+    llm_reasoning_effort: str = "none"  # sent to Ollama's OpenAI endpoint; empty = do not send
     # Speech: "browser" = Web Speech API in the trainee's browser (default, free).
     # "faster-whisper" = local model (pip install -r requirements-optional.txt).
     stt_engine: str = "browser"

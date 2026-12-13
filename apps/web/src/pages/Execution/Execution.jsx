@@ -16,6 +16,7 @@ import { CallAreaSection } from "./sections/CallAreaSection";
 import { CampaignQueueSection } from "./sections/CampaignQueueSection";
 import { executionService } from "../../services/execution/executionService";
 import { toActivityGroups } from "../../services/execution/activityMapper";
+import { PracticeCallPanel } from "../../trainer/PracticeCall";
 
 // TRAINING CLONE: the real page runs on mockQueueData.js. Here the queue, calls (simulated), dispositions and the
 // activity log come from the clone backend (/trainer/crm/*). See docs/REAL_CODE_CHANGES.md.
@@ -89,9 +90,18 @@ export const ExecutionView = () => {
       const record = await executionService.startCall({ campaignId: lead.campaignId, leadId: lead.leadId });
       setCallRecord(record);
       setIsCalling(true);
+      return record;
     } catch (error) {
       setErrorMessage(error.message);
+      return null;
     }
+  };
+
+  // TRAINING CLONE: a practice call with the AI customer uses the same simulated call record.
+  const startPracticeCall = async (lead) => {
+    if (isCalling && callRecord && !callRecord.endTime && callRecord.leadId === lead.leadId) return callRecord;
+    if (isCalling) await finishCall();
+    return startCall(lead);
   };
 
   const handleSelectLead = async (lead) => {
@@ -281,6 +291,8 @@ export const ExecutionView = () => {
               agentName={agentName}
               callStartedAt={callRecord?.startTime}
             />
+            {/* TRAINING CLONE: AI Trainer practice call (apps/web/src/trainer/PracticeCall). */}
+            <PracticeCallPanel lead={selectedLead} onStartCall={startPracticeCall} onEndCall={handleEndCall} />
           </Stack>
         </Card>
 

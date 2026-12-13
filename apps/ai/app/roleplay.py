@@ -204,7 +204,8 @@ def _run(state: CallState) -> CallState:
 
 def _naturalise(p: dict, state: CallState, scripted: str) -> tuple[str, str]:
     """Optional: let the LLM re-phrase the scripted line. Falls back to the script."""
-    if not scripted or not llm.available():
+    allowed = {x.strip() for x in settings.roleplay_llm_languages.split(",") if x.strip()}
+    if not scripted or state.get("language", "en") not in allowed or not llm.available():
         return scripted, "script"
     lang = LANG_NAME.get(state.get("language", "en"), "English")
     convo = "\n".join(f"{'Caller' if t['role'] == 'agent' else 'You'}: {t['text']}" for t in state["turns"][-6:])
