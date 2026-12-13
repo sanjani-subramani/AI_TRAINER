@@ -1,0 +1,117 @@
+{
+  "pageName": "LoginPage",
+  "language": "en",
+  "serviceType": "ADMIN",
+  "resourceBundle": {
+    "userError": {
+      "field": "string",
+      "label": "string",
+      "placeHolder": "string",
+      "description": "string",
+      "error": "Email-id is not registered",
+      "success": "string",
+      "info": "string",
+      "hint": null,
+      "required": "string"
+    },
+    "userPassword": {
+      "field": "string",
+      "label": "string",
+      "placeHolder": "string",
+      "description": "string",
+      "error": "Please Enter The Correct Password",
+      "success": "string",
+      "info": "string",
+      "hint": null,
+      "required": "string"
+    },
+    "forgotPassword": {
+      "field": "string",
+      "label": "string",
+      "placeHolder": "string",
+      "description": "string",
+      "error": "Please enter valid email address",
+      "success": "Password reset link has been sent to your email.",
+      "info": "This employee is deactivated",
+      "hint": null,
+      "required": "string"
+    },
+    "userStatus": {
+      "field": "string",
+      "label": "string",
+      "placeHolder": "string",
+      "description": "string",
+      "error": "This employee is ",
+      "success": "string",
+      "info": "string",
+      "hint": null,
+      "required": "string"
+    },
+    "mobileNumber": {
+      "field": "string",
+      "label": "080-23571795",
+      "placeHolder": "string",
+      "description": "string",
+      "error": "string",
+      "success": "string",
+      "info": "string",
+      "hint": null,
+      "required": "string"
+    },
+    "userLockedHours": {
+      "field": "string",
+      "label": "string",
+      "placeHolder": "string",
+      "description": "string",
+      "error": "Account is locked due to too many failed attempts. Try again after ",
+      "success": "string",
+      "info": "Account is locked due to too many failed attempts. Try again after 24 hours.",
+      "hint": null,
+      "required": "string"
+    },
+    "emailConfirmation": {
+      "field": "string",
+      "label": "string",
+      "placeHolder": "string",
+      "description": "string",
+      "error": "Invalid or expired Link. Please request a new password reset.",
+      "success": "string",
+      "info": "string",
+      "hint": null,
+      "required": "string"
+    }
+  },
+  "listSettings": {
+    "filterList": [
+      {
+        "field": "string",
+        "headerName": "string",
+        "dataType": "string",
+        "uri": "string"
+      }
+    ],
+    "headerList": [
+      {
+        "field": "string",
+        "headerName": "string",
+        "order": 0,
+        "fieldType": "string"
+      }
+    ],
+    "sortingList": [
+      {
+        "field": "string",
+        "type": "string",
+        "order": 0
+      }
+    ],
+    "pagination": {
+      "status": "string",
+      "recordsPerPage": 0,
+      "sortBy": "string",
+      "sortMode": "string",
+      "pageNumber": 0,
+      "pageSize": 0
+    }
+  }
+}

@@ -27,3 +27,5 @@ reference/
 apps/web/test-report/
 apps/web/test-report*.html
 apps/web/coverage/
+apps/api/*.db
+apps/api/*.db-*

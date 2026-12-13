@@ -1,30 +1,135 @@
-"""KCPL training clone - backend API.  Run: uvicorn app.main:app --port 8000 (from apps/api)."""
-from contextlib import asynccontextmanager
+"""KCPL CRM training clone: FastAPI app with the same /api/v1 contract as the real Java backend."""
+from __future__ import annotations
 
-from fastapi import FastAPI
+import logging
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from .bootstrap import init_db
 from .config import settings
-from .routers import accounts, auction, auth, crm, legal_hr, meta, operations, phase7, records, roleplay, sandbox, trainer
+from .core.errors import (
+    AuthorizationError,
+    BadRequest,
+    BusinessException,
+    DuplicateMember,
+    ErrorCodes,
+    NotFound,
+    RawResponse,
+    business_status,
+    error_response,
+)
+from .db import Base, engine
+from .routers import auth, company, employees, files, members, platform, trainer_dev
+from .services.validation import ValidationFailed
 
-ROUTERS = [auth, sandbox, meta, crm, trainer, roleplay, operations, auction, accounts, records, legal_hr, phase7]
+log = logging.getLogger("kcpl.api")
+
+app = FastAPI(title="KCPL CRM Training Clone API", version="2.0.0",
+              description="Same API as the real CRM backend, with practice data only. TRAINING MODE.")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[o.strip() for o in settings.cors_allowed_origins.split(",") if o.strip()],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
-@asynccontextmanager
-async def lifespan(_app: FastAPI):
-    init_db()
-    yield
+@app.on_event("startup")
+def _create_tables() -> None:
+    Base.metadata.create_all(bind=engine)
 
 
-app = FastAPI(title="KCPL Training Clone API", version="1.0.0", lifespan=lifespan,
-              description="TRAINING MODE - practice data, not the real CRM. Never connects to the real CRM.")
-app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins.split(","), allow_credentials=True,
-                   allow_methods=["*"], allow_headers=["*"])
-for r in ROUTERS:
-    app.include_router(r.router)
+# ----------------------------------------------------------------------------- error mapping
+@app.exception_handler(BusinessException)
+async def _business(_: Request, exc: BusinessException):
+    return error_response(exc.code, exc.message, business_status(exc.code))
 
 
-@app.get("/api/health")
-def health():
-    return {"ok": True, "mode": "training", "db": settings.database_url.split(":")[0]}
+@app.exception_handler(BadRequest)
+async def _bad_request(_: Request, exc: BadRequest):
+    return error_response(ErrorCodes.VALIDATION_ERROR, exc.message, 400)
+
+
+@app.exception_handler(ValidationFailed)
+async def _validation(_: Request, exc: ValidationFailed):
+    return error_response(ErrorCodes.VALIDATION_ERROR, ", ".join(exc.messages), 400)
+
+
+@app.exception_handler(NotFound)
+async def _not_found(_: Request, exc: NotFound):
+    return error_response(ErrorCodes.RESOURCE_NOT_FOUND, exc.message, 404)
+
+
+@app.exception_handler(DuplicateMember)
+async def _duplicate_member(_: Request, exc: DuplicateMember):
+    return error_response("DUPLICATE_MEMBER", exc.message, 409)
+
+
+@app.exception_handler(AuthorizationError)
+async def _authz(_: Request, exc: AuthorizationError):
+    if "not logged in" in (exc.message or "").lower():
+        return error_response("UNAUTHORIZED", exc.message, 401)
+    return error_response(ErrorCodes.PERMISSION_DENIED, exc.message, 403)
+
+
+@app.exception_handler(RawResponse)
+async def _raw(_: Request, exc: RawResponse):
+    return JSONResponse(status_code=exc.status, content=exc.body)
+
+
+@app.exception_handler(RequestValidationError)
+async def _request_validation(_: Request, exc: RequestValidationError):
+    parts = []
+    for err in exc.errors():
+        loc = [str(x) for x in err.get("loc", []) if x not in ("body", "query", "path")]
+        parts.append(f"{'.'.join(loc)}: {err.get('msg')}" if loc else str(err.get("msg")))
+    message = ", ".join(parts) or "Invalid request"
+    if any(e.get("type") == "json_invalid" for e in exc.errors()):
+        message = "Invalid request body: " + message
+    return error_response(ErrorCodes.VALIDATION_ERROR, message, 400)
+
+
+@app.exception_handler(ValueError)
+async def _value_error(_: Request, exc: ValueError):
+    # JSON bodies that do not parse end here (HttpMessageConversionException in the real backend).
+    return error_response(ErrorCodes.VALIDATION_ERROR, f"Invalid request body: {exc}", 400)
+
+
+@app.exception_handler(StarletteHTTPException)
+async def _http(_: Request, exc: StarletteHTTPException):
+    if exc.status_code == 404:
+        return JSONResponse(status_code=404, content={"message": "No static resource found.", "status": "404 NOT_FOUND",
+                                                      "success": False,
+                                                      "error": {"code": ErrorCodes.RESOURCE_NOT_FOUND,
+                                                                "message": "No static resource found."}})
+    if exc.status_code == 405:
+        return error_response(ErrorCodes.VALIDATION_ERROR, "Request method is not supported", 405)
+    return JSONResponse(status_code=exc.status_code, content={"message": exc.detail})
+
+
+@app.exception_handler(Exception)
+async def _unexpected(_: Request, exc: Exception):
+    log.exception("Unexpected error")
+    return error_response(ErrorCodes.INTERNAL_SERVER_ERROR, "An unexpected error occurred", 500)
+
+
+# ----------------------------------------------------------------------------- routers
+app.include_router(auth.router)
+app.include_router(platform.permissions_router)
+app.include_router(platform.page_router)
+app.include_router(platform.pincode_router)
+app.include_router(platform.departments_router)
+app.include_router(platform.actuator_router)
+app.include_router(company.company_router)
+app.include_router(company.branch_router)
+app.include_router(employees.router)
+app.include_router(members.router)
+app.include_router(files.router)
+app.include_router(files.public_router)
+app.include_router(files.ai_router)
+app.include_router(trainer_dev.router)

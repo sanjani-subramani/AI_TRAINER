@@ -1,0 +1,28 @@
+{
+  "pageName": "emailTemplate",
+  "language": "EN",
+  "serviceType": "ADMIN",
+  "resourceBundle": {
+    "resetLink": {
+      "description": "Please click the following link to reset your password:",
+      "error": "string",
+      "field": "string",
+      "info": "string",
+      "label": "Dear",
+      "placeHolder": "string",
+      "required": "string",
+      "success": "string"
+    },
+    "welcomeMessage": {
+      "description": "Congratulations and welcome to our KODACHADRI family, start your journey in KCPL by clicking the link below:",
+      "error": "string",
+      "field": "string",
+      "info": "string",
+      "label": "Dear",
+      "placeHolder": "string",
+      "required": "string",
+      "success": "string"
+    }
+  },
+  "listSettings": null
+}
