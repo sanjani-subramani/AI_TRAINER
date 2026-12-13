@@ -29,14 +29,16 @@ me my your our their its about into than then there here so if not no yes please
 aren won't wont can't cant".""".split())
 # words that say nothing about the topic (ignored by the "is this question covered?" check)
 GENERIC = set("""customer customers say says said get got give make know want need use like good best right new one also just
-really much many first time day today now mean means become becomes does do""".split())
-SYNONYMS = {  # light query expansion for common telecaller wording
-    "emi": ["installment"], "instalment": ["installment"], "monthly": ["installment"], "pay": ["installment", "payment"],
-    "commission": ["foreman", "commission"], "win": ["auction", "prized"], "winner": ["prized", "auction"],
-    "fail": ["failed", "not", "connected"], "void": ["void", "failed"], "callback": ["follow", "up"],
-    "followup": ["follow", "up"], "safe": ["registered", "registrar", "safe"], "documents": ["aadhaar", "pan"],
-    "kyc": ["aadhaar", "pan"], "hot": ["hot", "tag"], "dispose": ["dispose", "disposition"],
-    "reason": ["why"], "busy": ["busy", "callback", "later"], "open": ["opening", "greet"],
+really much many first time day today now mean means become becomes does do handle deal write written field create
+called name""".split())
+SYNONYMS = {  # light query expansion for common telecaller wording (real-CRM terms)
+    "emi": ["installment"], "instalment": ["installment"], "monthly": ["installment"],
+    "fail": ["failed", "not", "connected"], "callback": ["follow", "up"], "followup": ["follow", "up"],
+    "safe": ["safe", "worry"], "documents": ["aadhaar", "pan"], "kyc": ["aadhaar", "pan"],
+    "dispose": ["dispose", "disposition"], "reason": ["why"], "busy": ["busy", "later", "time"],
+    "open": ["opening", "greet"], "moved": ["move", "history"], "who": ["history"],
+    "guaranteed": ["guaranteed", "never"], "promise": ["promise", "never"], "otp": ["otp", "never"],
+    "required": ["required", "mandatory"],
 }
 
 
@@ -49,14 +51,25 @@ class Chunk:
     tokens: list[str]
 
 
+def _stem(w: str) -> str:
+    """Very light English stemming so that plural and singular match (priorities/priority, statuses/status)."""
+    if w.endswith("ing") and len(w) > 6:
+        return w[:-3]
+    if w.endswith("ies") and len(w) > 4:
+        return w[:-3] + "y"
+    if w.endswith(("sses", "shes", "ches", "xes", "uses")) and len(w) > 5:
+        return w[:-2]
+    if w.endswith("s") and not w.endswith(("ss", "us", "is")) and len(w) > 3:
+        return w[:-1]
+    return w
+
+
 def tokenize(text: str) -> list[str]:
     out = []
-    for w in TOKEN.findall(text.lower()):
+    for w in TOKEN.findall(text.lower().replace("_", " ")):
         if w in STOP or len(w) < 2:
             continue
-        if w.endswith("ing") and len(w) > 6:
-            w = w[:-3]
-        out.append(w[:-1] if w.endswith("s") and len(w) > 4 else w)
+        out.append(_stem(w))
     return out
 
 
@@ -212,16 +225,22 @@ def _units(text: str) -> list[tuple[str, str]]:
     so "Choose a tag:" stays together with "Hot / Warm / Cold / Other"."""
     heading = ""
     lines: list[tuple[int, str]] = []
+    joinable = False  # the previous line was plain text, so a wrapped next line continues it
     for raw in text.splitlines():
         if not raw.strip():
+            joinable = False
             continue
+        bare = raw.strip()
+        if joinable and lines and not re.match(r"([-*+|#>]|\d+[.)]\s|\*\*)", bare) and not lines[-1][1].endswith(":"):
+            lines[-1] = (lines[-1][0], lines[-1][1] + " " + re.sub(r"[*`>]", "", bare))
+            continue
+        joinable = not bare.startswith(("|", "#"))
         if raw.count("|") >= 2:  # a markdown table row becomes one sentence: "cell 1 – cell 2 – ..."
             cells = [re.sub(r"[*`]", "", c).strip() for c in raw.strip().strip("|").split("|")]
             if all(re.fullmatch(r":?-+:?", c) for c in cells if c):
                 continue
             lines.append((0, " – ".join(c for c in cells if c) + "."))
             continue
-        bare = raw.strip()
         if raw.lstrip().startswith("#") or (bare.startswith('**"') and bare.endswith('"**')):
             heading = raw.lstrip("# ").strip().strip('*"')
             lines.append((-1, heading))
@@ -253,7 +272,11 @@ def _units(text: str) -> list[tuple[str, str]]:
             continue
         for part in re.split(r"(?<=[.!?।])\s+", ln):
             if len(part.split()) >= 3:
-                units.append((head, part.strip()))
+                part = part.strip()
+                # an item under "Never promise" / "Do not ..." must keep that word, or it reads as advice
+                if re.match(r"(never|do not|don't|avoid)\b", head, re.I) and not re.match(r"(never|do not|don't)\b", part, re.I):
+                    part = f"{head}: {part}"
+                units.append((head, part))
         i += 1
     return units
 
@@ -303,7 +326,7 @@ def _covered(question: str, hits: list[tuple[float, Chunk]]) -> bool:
     q = [t for t in set(tokenize(question)) if t not in GENERIC]
     if not q:
         return True
-    vocab = set(hits[0][1].tokens)
+    vocab = {t for _, c in hits[:2] for t in c.tokens}
     known = [t for t in q if t in vocab or any(s in vocab for s in SYNONYMS.get(t, []))]
     return len(known) / len(q) >= 0.6
 

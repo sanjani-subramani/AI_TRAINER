@@ -7,6 +7,8 @@
     ..\\..\\.venv\\Scripts\\python -m app.manage password <user> [new-password]   (random if omitted; printed once)
     ..\\..\\.venv\\Scripts\\python -m app.manage unlock <user>   clear the 5-failed-attempts lock
     ..\\..\\.venv\\Scripts\\python -m app.manage reset <user>    reset that login's practice data
+    ..\\..\\.venv\\Scripts\\python -m app.manage reset-progress <user>   clear that login's AI Trainer progress
+                                                         (tasks, lessons, quiz answers, practice calls, flags, sign-off)
     ..\\..\\.venv\\Scripts\\python -m app.manage add-trainee <user> "<Display name>"
 
 Passwords are never stored in files or docs; only their hashes are in the database.
@@ -128,6 +130,19 @@ def main(argv: list[str]) -> int:
         if cmd == "reset":
             reset_sandbox(db, login.home_sandbox)
             print(f"Practice data of {login.user_name} reset")
+            return 0
+        if cmd == "reset-progress":
+            from .models import (
+                AnswerLog, AskLog, ComplianceFlag, LessonProgress, RoleplaySession, Signoff, TaskAttempt, TeachBack,
+                TourProgress,
+            )
+
+            for model in (AnswerLog, AskLog, ComplianceFlag, LessonProgress, RoleplaySession, Signoff, TaskAttempt,
+                          TeachBack, TourProgress):
+                column = model.trainee_user_name if model is Signoff else model.user_name
+                db.query(model).filter(column == login.user_name).delete()
+            db.commit()
+            print(f"AI Trainer progress of {login.user_name} cleared")
             return 0
     print(__doc__)
     return 1

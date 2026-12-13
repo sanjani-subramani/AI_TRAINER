@@ -68,6 +68,13 @@ Only attributes and one mount point were added to the real screens; behaviour is
 | `src/pages/Execution/Execution.test.jsx` | Mocks the practice-call panel (it has its own tests) | The panel imports the API config, which Jest cannot load |
 | `src/pages/Execution/sections/CampaignQueueSection/CampaignQueueSection.jsx` | The clone-added Campaign select gets a shrunk label (`shrink`, `notched`) so "All campaigns" no longer overlaps it | Display fix for the Phase D selector |
 
+## Phase G: Compliance Guard and Call-to-Lesson
+
+| File | Change | Why |
+|---|---|---|
+| `src/pages/Execution/Execution.jsx` | After a disposition or an activity message (comment, simulated WhatsApp/SMS/Email) is saved, a yellow Snackbar (`compliance-warning`) shows the Compliance Guard flags the backend returned. Saving is never blocked | §7 Compliance Guard on what the trainee writes |
+| `src/pages/Execution/Execution.test.jsx` | New test: the warning appears when the saved remark is risky | Covers the change above |
+
 ## New trainer-only files (not part of the real code)
 
 | File | Purpose |
@@ -80,3 +87,6 @@ Only attributes and one mount point were added to the real screens; behaviour is
 | `src/trainer/PracticeCall/*` | Practice call with an AI customer: customer type and language picker, voice consent, transcript, typing, hold-to-talk, replies read aloud by the browser, Compliance Guard flags, measured reply time, then the score after the real disposition. Test included |
 | `src/services/trainer/practiceCallService.js` (+ test) | Calls `/trainer/practice-calls/*` |
 | `src/services/trainer/viewSandbox.js` | Remembers which trainee's practice data a supervisor is viewing (this browser tab only) |
+| `src/trainer/TrainerDrawer/sections/WordingCheck.jsx` | "Check my wording" box under Ask: runs the Compliance Guard on a sentence |
+| `src/trainer/TrainerDrawer/sections/CallToLessonSection.jsx` (+ test) | Staff tab "Call → Lesson": transcript or recording plus the call-record fields → masked draft lesson and practice customer; list of drafts |
+| `src/trainer/TrainerDrawer/sections/TraineesSection.jsx` | (trainer file, Phase E) now also lists the trainee's Compliance Guard flags |

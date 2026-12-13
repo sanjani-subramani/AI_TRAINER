@@ -1,49 +1,46 @@
 # Pilot plan (3–5 telecallers) and report template
 
-The pilot has **not happened yet**. It needs real new joiners and a supervisor. Plan about 5 working days.
+The pilot has **not happened yet**. It needs real new joiners, a supervisor and sir's answers to the open questions.
+Plan about 5 working days.
 
 ## Before the pilot
-- [ ] Sir confirms or corrects the items in `docs/ASSUMPTIONS.md` (at least A-01, A-02, A-21–A-25, A-31–A-34).
-- [ ] Kodachadri's manager approves the telecaller lessons, quiz, tasks and personas in **Content admin**.
-- [ ] Create one login per pilot trainee and change the default passwords (from `apps\api`):
-  `..\..\.venv\Scripts\python -m app.manage add pilot1 <password> "Trainee name" telecaller SGR` ·
-  `..\..\.venv\Scripts\python -m app.manage password supervisor <new-password>` · `... -m app.manage list`
-- [ ] Run `scripts\test-all.ps1` – all green.
-- [ ] Optional: install Ollama (`qwen3:8b`) for more natural AI customers; re-run `python -m eval.roleplay_eval` to check reply time stays < 3 s.
+- [ ] Sir answers the open questions (end of this file) and checks all 41 items in `docs/ASSUMPTIONS.md` (A-100 to A-140).
+- [ ] A Kodachadri manager reads and approves the lessons, quiz, tasks, tours and the 5 customer types in
+      **AI Trainer → Content** (admin login). A native speaker checks the Tamil and Hindi drafts.
+- [ ] If sir approves any scheme figures, add them to `content/facts/approved_facts.json` (`approved_numbers`) so the
+      Compliance Guard stops flagging them, and approve that file.
+- [ ] One login per pilot trainee (from `apps\api`): `..\..\.venv\Scripts\python -m app.manage add-trainee pilot1 "Name"`,
+      then `..\..\.venv\Scripts\python -m app.manage password pilot1` (printed once; hand it over privately).
+- [ ] `powershell -ExecutionPolicy Bypass -File scripts\test-all.ps1 -E2E` is all green.
+- [ ] Decide the voice set-up: browser speech (simplest, may use the browser maker's online service) or local
+      faster-whisper (`STT_ENGINE=faster-whisper`, audio stays on the laptop). With Ollama on, expect about 7 s per
+      English AI reply on a laptop CPU; a GPU machine would be much faster.
 
 ## Pilot days
 | Day | Trainee does | Supervisor does |
 | --- | --- | --- |
-| 1 | Login, tours, lessons, first quiz (Sure/Unsure) | Watches Supervisor view; notes confusing screens |
-| 2 | Remedial lessons, teach-back, retest; CRM tasks 1–5 | Checks weak topics; answers "I don't know" questions |
-| 3 | CRM tasks 6–10; first practice calls in English | Listens to 2 practice calls per trainee; ranks the 10 sample transcripts for the scoring-agreement test |
-| 4 | Practice calls with all 5 personas; Tamil / Hindi if needed | Reviews Compliance Guard report |
-| 5 | Final quiz; reach the Ready-for-live-calls gate | Sign-off decision per trainee |
+| 1 | Login, tours, lessons, first quiz (Sure/Unsure) | Watches the Trainees tab; notes confusing screens |
+| 2 | Remedial lessons, teach-back, retest; tasks 3, 4, 7, 8 in Execution | Checks weak topics; answers "I don't know" questions |
+| 3 | Tasks 1, 2, 5, 6 (Practise as Supervisor); first practice calls in English | Listens to 2 practice calls per trainee and scores them by hand (for the agreement check) |
+| 4 | Practice calls with all 5 customer types; Tamil / Hindi if needed | Reviews Compliance Guard flags; tries Call-to-Lesson on 1–2 masked real calls |
+| 5 | Retest; any task not passed | Sign-off (Approve / Needs more work) |
 
-## What to measure
-- Time to reach the gate per trainee; number of retests.
-- Task pass rate on the first try.
-- Practice-call scores per persona; compliance flags per call.
-- Questions the trainer could not answer (**Trainer → Supervisor view**, most-confusing topics and unanswered questions).
-- Supervisor agreement with call scores (`python -m eval.roleplay_eval --supervisor <csv>`; target ≥ 80 %).
-- Trainee feedback (5 questions below).
+## What to measure (fill in)
+| Measure | How | Result |
+| --- | --- | --- |
+| Tasks passed per trainee | Trainees tab | |
+| Sure-but-wrong answers, before vs after remedial | Trainees tab | |
+| Practice-call score vs supervisor's own score | 10 calls, both scores, difference | |
+| AI reply time on the pilot laptop | `cd apps\ai; ..\..\.venv\Scripts\python -m eval.reply_times` | |
+| Speech-to-text word error rate (real voices) | `tests/recordings/` + `python -m eval.wer` | |
+| Ask the Trainer: right / "I don't know" / wrong | Helpful / Not helpful buttons, Ask log | |
+| Trainee and supervisor feedback | 5-question form | |
 
-## Report template (fill in after the pilot)
-
-**Pilot dates:** ____ **Trainees:** ____ **Supervisor:** ____
-
-| Trainee | Days to gate | Quiz first / final % | Tasks passed first try | Avg practice-call score | Compliance flags | Sign-off |
-| --- | --- | --- | --- | --- | --- | --- |
-| | | | | | | |
-
-**Trainee feedback (1–5):** The screens looked like the real CRM ___ · The tasks were clear ___ · The AI customer felt real ___ · The lessons were short and useful ___ · I feel ready for live calls ___
-
-**Top 5 problems found** and the fix for each:
-
-1.
-2.
-3.
-
-**Supervisor scoring agreement:** ___ % (target ≥ 80 %)
-
-**Decision:** ready to use for all new telecallers / needs changes (list).
+## Open questions for sir
+1. Is the real Execution dispose dialog final, and is the disposition → sub-status mapping right?
+   (Interested → Hot or Warm, Not Interested → NOT_INTERESTED, RNR and Line Busy → RNR, Follow Up → NOT_NOW + date,
+   Wrong Number → remark only.)
+2. What do scheme codes like 3x30, 4x40 and 5x50 mean, and what are they worth? (The real dialer labels them ₹10L,
+   ₹25L and ₹50L, next to mock data.) Until then the trainer never states them and flags any amount.
+3. Should leads ever move to Void or Inactive automatically, or only by hand? (The clone: only by hand.)
+4. Is it OK to reuse the real frontend code inside the training app?

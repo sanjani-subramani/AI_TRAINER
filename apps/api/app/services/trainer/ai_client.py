@@ -9,7 +9,7 @@ import httpx
 from ...config import settings
 from ...core.errors import BadRequest, BusinessException, ErrorCodes
 
-OFFLINE = "The AI service is not running. Start it with scripts\\start.ps1 (it listens on port 8100)."
+OFFLINE = "The AI service is not running. Start it with scripts\\start-all.ps1 (it listens on port 8100)."
 
 
 def call(path: str, payload: dict, timeout: float = 90.0) -> dict:

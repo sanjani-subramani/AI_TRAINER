@@ -18,6 +18,9 @@ const e2eEnv = {
   DATABASE_URL: `sqlite:///${path.join(API_DIR, "e2e.db").replace(/\\/g, "/")}`,
   STORAGE_DIR: path.join(API_DIR, "storage-e2e"),
   CORS_ALLOWED_ORIGINS: `http://localhost:${WEB_PORT}`,
+  // No AI service in the e2e run (port with nothing on it): Compliance Guard answers "not checked" at once,
+  // whatever happens to run on the normal port 8100. The guard has its own API tests.
+  AI_SERVICE_URL: "http://127.0.0.1:8199",
 };
 
 module.exports = defineConfig({

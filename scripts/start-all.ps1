@@ -4,10 +4,14 @@
 $root = Split-Path -Parent $PSScriptRoot
 $py = Join-Path $root ".venv\Scripts\python.exe"
 if (-not (Test-Path $py)) { Write-Host "Run scripts\setup.ps1 first." -ForegroundColor Red; exit 1 }
+if (-not (Test-Path (Join-Path $root "apps\api\kcpl_training.db"))) {
+  Write-Host "No practice database yet. Run scripts\setup.ps1 first (it creates the logins and prints their passwords)." -ForegroundColor Red
+  exit 1
+}
 
-Start-Process powershell -ArgumentList "-NoExit", "-Command", "Set-Location '$root\apps\api'; & '$py' -m uvicorn app.main:app --port 8000" -WindowStyle Normal
-Start-Process powershell -ArgumentList "-NoExit", "-Command", "Set-Location '$root\apps\ai'; & '$py' -m uvicorn app.main:app --port 8100" -WindowStyle Normal
-Start-Process powershell -ArgumentList "-NoExit", "-Command", "Set-Location '$root'; pnpm --filter web dev" -WindowStyle Normal
+Start-Process powershell -ArgumentList "-NoExit", "-Command", "`$host.UI.RawUI.WindowTitle='KCPL API 8000'; Set-Location '$root\apps\api'; & '$py' -m uvicorn app.main:app --port 8000"
+Start-Process powershell -ArgumentList "-NoExit", "-Command", "`$host.UI.RawUI.WindowTitle='KCPL AI 8100'; Set-Location '$root\apps\ai'; & '$py' -m uvicorn app.main:app --port 8100"
+Start-Process powershell -ArgumentList "-NoExit", "-Command", "`$host.UI.RawUI.WindowTitle='KCPL web 5173'; Set-Location '$root\apps\web'; npm run dev -- --port 5173 --strictPort"
 
 Write-Host "Waiting for the web app..." -ForegroundColor Cyan
 for ($i = 0; $i -lt 60; $i++) {

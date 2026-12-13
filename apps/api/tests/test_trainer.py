@@ -273,3 +273,21 @@ def test_lesson_progress_and_tours(client, t3):
     assert client.get("/trainer/practice-files/..%2Fapp%2Fmain.py", headers=t3["h"]).status_code == 404
     csv = client.get("/trainer/practice-files/practice-leads.csv", headers=t3["h"])
     assert csv.status_code == 200 and csv.text.startswith("Lead Name,Phone Number,Email Address")
+
+
+def test_manage_reset_progress_clears_only_that_trainee(client):
+    from datetime import datetime, timezone
+
+    from app import manage
+
+    now = datetime.now(timezone.utc)
+    with SessionLocal() as db:
+        for user in ("trainee5", "trainee4"):
+            db.add(TaskAttempt(user_name=user, task_id="rc-04-rnr", sandbox_id=user, status="passed", started_at=now))
+        db.commit()
+    assert manage.main(["reset-progress", "trainee5"]) == 0
+    with SessionLocal() as db:
+        assert db.query(TaskAttempt).filter_by(user_name="trainee5").count() == 0
+        assert db.query(TaskAttempt).filter_by(user_name="trainee4", task_id="rc-04-rnr").count() == 1
+        db.query(TaskAttempt).filter_by(user_name="trainee4", task_id="rc-04-rnr").delete()
+        db.commit()

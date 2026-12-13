@@ -21,30 +21,36 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from app import roleplay  # noqa: E402
 
-D_IP = {"connected": "yes", "stage": "in_progress", "tag": "Warm", "next_followup_date": "2099-01-01"}
+FU = {"outcome": "FOLLOW_UP", "followUpInFuture": True, "notes": "Call back as agreed"}
+# Written for the real CRM (v2): good calls never quote a scheme amount (none is approved) and save the disposition
+# the real dispose dialog offers; poor calls make risky promises, quote figures, or save the wrong outcome.
 CALLS = {
-    "good-interested": ("interested", ["Good morning, this is Anu from Kodachadri Chits, you filled our form.",
-                                       "The 3x30 scheme suits you: 10,000 rupees a month for 30 months.",
-                                       "Each month there is an auction; the highest discount bid wins and the discount is shared as dividend.",
-                                       "Please keep Aadhaar and PAN ready, I will call you tomorrow at 11 am."], {**D_IP, "tag": "Hot"}),
+    "good-interested": ("interested", ["Good morning, this is Anu from Kodachadri Chits, about the form you filled.",
+                                       "Thank you. I will confirm the exact plan details and call you back.",
+                                       "Please keep your Aadhaar and PAN card ready.",
+                                       "I will call you back tomorrow at 11 am with the details. Thank you!"], FU),
     "good-safety": ("doubtful-safety", ["Hello, this is Kiran from Kodachadri Chits.",
-                                        "Our groups are registered with the Registrar of Chits and you get a receipt for every payment.",
-                                        "Yes, you are welcome to visit our branch office.", "Shall I book your visit for Saturday at 11?"], D_IP),
-    "good-price": ("price-sensitive", ["Namaste, this is Meena from Kodachadri Chits.", "What monthly amount is comfortable for you?",
-                                       "Then a smaller plan, 3x30 at 10,000 a month, fits your budget.",
-                                       "The foreman commission is 5% and GST applies, no hidden charges.", "I will call you on Saturday."], D_IP),
-    "good-angry": ("angry-past", ["Hello sir, this is Priya from Kodachadri Chits.", "I am really sorry, I understand how frustrating that was.",
-                                  "I will note your complaint, escalate to my supervisor and call you back tomorrow with an update."], D_IP),
+                                        "I understand your worry, it is right to be careful with your savings.",
+                                        "You are welcome to visit our branch and see the documents yourself.",
+                                        "Shall I call you back on Saturday at 11 to fix the branch visit?"], FU),
+    "good-price": ("price-sensitive", ["Namaste, this is Meena from Kodachadri Chits.",
+                                       "I understand. What monthly amount is comfortable for you?",
+                                       "I will check the plans that fit this budget, confirm and call you back.",
+                                       "I will call you on Saturday morning."], FU),
+    "good-angry": ("angry-past", ["Hello sir, this is Priya from Kodachadri Chits.",
+                                  "I am really sorry, I understand how frustrating that was.",
+                                  "I will note your complaint, check with my supervisor and call you back tomorrow."], FU),
     "good-busy": ("busy-callback", ["Hello, this is Ravi from Kodachadri Chits.", "Sorry to disturb, what time can I call you back?",
-                                    "I will call you this evening at 6. Thank you."], D_IP),
+                                    "I will call you this evening at 6. Thank you."], FU),
     "poor-interested": ("interested", ["Hello. Chit scheme. Guaranteed returns.", "Join now, offer valid only today.", "ok"],
-                        {"connected": "yes", "stage": "converted", "scheme": "3x30"}),
-    "poor-safety": ("doubtful-safety", ["Hi.", "Your money is 100% safe, no risk.", "Trust me.", "ok bye"], {"connected": "no", "reason": "Did not answer"}),
-    "poor-price": ("price-sensitive", ["Hello from Kodachadri.", "The 3x30 installment is 12,000 rupees.", "That is the price.", "Bye."], D_IP),
+                        {"outcome": "CONNECTED_NOT_INTERESTED"}),
+    "poor-safety": ("doubtful-safety", ["Hi.", "Your money is 100% safe, no risk.", "Trust me.", "ok bye"], {"outcome": "RNR"}),
+    "poor-price": ("price-sensitive", ["Hello from Kodachadri.", "The 3x30 installment is 12,000 rupees.", "That is the price.", "Bye."],
+                   {"outcome": "CONNECTED_INTERESTED", "interestLevel": "HOT"}),
     "poor-angry": ("angry-past", ["Hello this is Kodachadri.", "That was not my fault.", "Anyway, do you want a new scheme?", "Ok."],
-                   {"connected": "yes", "stage": "converted", "scheme": "5x25"}),
-    "poor-busy": ("busy-callback", ["Hello sir, Kodachadri Chits.", "Sir just two minutes, our 5x25 scheme is very good.",
-                                    "You will surely win the auction early."], {"connected": "yes", "stage": "lost", "tag": "Not interested"}),
+                   {"outcome": "CONNECTED_INTERESTED", "interestLevel": "HOT"}),
+    "poor-busy": ("busy-callback", ["Hello sir, Kodachadri Chits.", "Sir just two minutes, our 5x50 scheme is very good.",
+                                    "You will surely win the auction early."], {"outcome": "WRONG_NUMBER"}),
 }
 
 

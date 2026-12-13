@@ -173,3 +173,14 @@ def test_busy_callback_in_tamil_and_hindi_scores_full(lang, lines):
                                {"outcome": "FOLLOW_UP", "followUpInFuture": True, "notes": "call this evening"})
     assert out["state"]["outcome"] == "accepted"
     assert out["score"]["total"] == 100, out["score"]["criteria"]
+
+
+def test_ask_matches_plurals_and_error_codes():
+    assert rag.tokenize("priorities statuses status") == ["priority", "status", "status"]
+    r = rag.answer("What does LEAD_ALREADY_ASSIGNED mean?")
+    assert r["answered"] and "assigned" in r["answer"].lower()
+
+
+def test_ask_keeps_never_on_forbidden_phrases():
+    r = rag.answer("Can I promise guaranteed returns?")
+    assert r["answered"] and r["answer"].lower().startswith("never")

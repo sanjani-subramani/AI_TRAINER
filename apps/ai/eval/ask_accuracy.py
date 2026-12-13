@@ -1,4 +1,5 @@
-"""Ask-the-Trainer accuracy on 50 questions (40 answerable + 10 that must be refused).
+"""Ask-the-Trainer accuracy on the v2 question set: answerable questions, questions it must refuse, and scheme
+questions whose answer must never state a value (none is approved yet).
 
 Run from apps/ai:   python -m eval.ask_accuracy
 Checks: correct answer (expected keyword present), correct refusal, and NO invented numbers
@@ -34,11 +35,13 @@ def main() -> int:
     ok = invented = 0
     rows = []
     for q in qs:
-        r = rag.answer(q["q"])
+        r = rag.answer(q["q"])  # all content, as if every lesson were approved
         ans = r["answer"].lower()
         bad_nums = [n for n in NUM.findall(r["answer"]) if n.replace(",", "") not in known]
         invented += bool(bad_nums)
-        if q.get("dont_know"):
+        if q.get("never"):
+            good = not any(k.lower() in ans for k in q["never"])
+        elif q.get("dont_know"):
             good = not r["answered"]
         else:
             good = r["answered"] and any(k.lower() in ans for k in q["expect"]) and not bad_nums

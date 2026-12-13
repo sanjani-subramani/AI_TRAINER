@@ -45,6 +45,33 @@ describe("TrainerDrawer", () => {
     expect(screen.queryByTestId("trainer-fab")).toBeNull();
   });
 
+  it("keeps a fresh check result when an older refresh finishes after it", async () => {
+    authService.setToken("test-token");
+    const started = { ...TASK, status: "started", question: null };
+    trainerService.context.mockResolvedValue({ route: "/execution", tasks: [started], tours: [] });
+    trainerService.tasks.mockResolvedValue({ practiceRole: "Telecaller", tasks: [started] });
+    renderAt("/execution");
+    fireEvent.click(screen.getByTestId("trainer-fab"));
+    expect(await screen.findByText("Started")).toBeInTheDocument();
+
+    // Reopen the drawer: this refresh is slow and still returns the old "started" state.
+    let release;
+    const ov = await trainerService.overview.mock.results[0].value;
+    trainerService.overview.mockReturnValueOnce(new Promise((resolve) => { release = () => resolve(ov); }));
+    fireEvent.click(screen.getByRole("button", { name: "Close the AI Trainer" }));
+    fireEvent.click(screen.getByTestId("trainer-fab"));
+    await waitFor(() => expect(trainerService.overview).toHaveBeenCalledTimes(2));
+
+    trainerService.checkTask.mockResolvedValue({ ...started, status: "passed", passed: true, message: "Well done" });
+    fireEvent.click(await screen.findByTestId("task-check-rc-04-rnr"));
+    expect(await screen.findByText("Passed")).toBeInTheDocument();
+    release();
+    await waitFor(() => expect(trainerService.tasks).toHaveBeenCalledTimes(2));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(screen.getByText("Passed")).toBeInTheDocument();
+    expect(screen.queryByText("Started")).toBeNull();
+  });
+
   it("opens with the current page's tasks and tours, and starts a task", async () => {
     authService.setToken("test-token");
     trainerService.startTask.mockResolvedValue({ ...TASK, status: "started" });

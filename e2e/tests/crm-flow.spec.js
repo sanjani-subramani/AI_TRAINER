@@ -172,10 +172,16 @@ test("supervisor moves the campaign's active leads back to Un-allocated", async 
   await dashboardRow(page, CAMPAIGN, "Move").getByRole("button").last().click();
   await page.getByText("Move to Un-allocated", { exact: true }).click();
   await page.getByRole("button", { name: "Continue" }).click();
-  // Some flows ask a second time; confirm if so.
-  const again = page.getByRole("button", { name: "Continue" });
-  if (await again.isVisible().catch(() => false)) {
-    await again.click();
+  // The real Move flow can have a second step (pick a status, then confirm). Wait for the dialog to close; if it is
+  // still open after a moment, that is the next step, so confirm it too. (Checking "is Continue visible?" right after
+  // the first click raced with the closing animation.)
+  for (let step = 0; step < 2; step += 1) {
+    try {
+      await expect(page.getByRole("dialog")).toHaveCount(0, { timeout: 3000 });
+      break;
+    } catch {
+      await page.getByRole("button", { name: "Continue" }).click({ timeout: 5000 }).catch(() => {});
+    }
   }
 
   const token = await apiToken(request, "supervisor");

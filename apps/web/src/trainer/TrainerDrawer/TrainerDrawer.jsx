@@ -1,7 +1,7 @@
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import SchoolRoundedIcon from "@mui/icons-material/SchoolRounded";
 import { Alert, Box, Drawer, Fab, IconButton, Snackbar, Tab, Tabs, Typography } from "@mui/material";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { authService } from "../../services/auth/authService";
 import { trainerService } from "../../services/trainer/trainerService";
@@ -40,16 +40,23 @@ export const TrainerDrawer = () => {
 
   const showError = useCallback((message) => setToast({ severity: "error", message }), []);
 
+  // Latest task state returned by Start / Check / Hint. A refresh that was already loading when the trainee pressed
+  // one of them must not put the older state back (e.g. "Started" over a fresh "Passed").
+  const latestTask = useRef({});
+
   const refresh = useCallback(async () => {
+    const before = { ...latestTask.current };
     try {
       const [ov, ctx, list] = await Promise.all([
         trainerService.overview(),
         trainerService.context(location.pathname),
         trainerService.tasks(),
       ]);
+      const newer = (t) => (latestTask.current[t.id] && latestTask.current[t.id] !== before[t.id]
+        ? { ...t, ...latestTask.current[t.id] } : t);
       setOverview(ov);
-      setContext(ctx);
-      setTasks(list.tasks);
+      setContext(ctx ? { ...ctx, tasks: (ctx.tasks || []).map(newer) } : ctx);
+      setTasks((list.tasks || []).map(newer));
     } catch (err) {
       showError(err.message);
     }
@@ -126,6 +133,7 @@ export const TrainerDrawer = () => {
   };
 
   const updateTask = (updated) => {
+    latestTask.current = { ...latestTask.current, [updated.id]: updated };
     setTasks((list) => list.map((t) => (t.id === updated.id ? { ...t, ...updated } : t)));
     setContext((ctx) => (ctx ? { ...ctx, tasks: ctx.tasks.map((t) => (t.id === updated.id ? { ...t, ...updated } : t)) } : ctx));
   };

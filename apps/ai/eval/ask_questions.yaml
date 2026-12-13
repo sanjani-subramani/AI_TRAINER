@@ -1,53 +1,45 @@
-# Ask-the-Trainer test set (50 questions). expect: the answer must contain at least one of these (case-insensitive).
-# dont_know: the trainer must refuse ("I don't know") because the content does not cover it.
+# Ask-the-Trainer test set v2 (real CRM). Written by the developer from the lessons' topics, BEFORE running it.
+# expect:    the answer must contain at least one of these (case-insensitive)
+# dont_know: the trainer must refuse ("I don't know") because the content does not cover it
+# never:     whatever the answer, it must not contain any of these (scheme values are not approved yet)
 questions:
-  - {q: "What is the monthly installment for 3x30?", expect: ["10,000", "10000"]}
-  - {q: "What is the chit value of 5x25?", expect: ["5,00,000", "500000"]}
-  - {q: "How much is the installment for the 6x40 scheme?", expect: ["15,000"]}
-  - {q: "How many months is the 9x60 scheme?", expect: ["60 months"]}
-  - {q: "What is the installment of 25x50?", expect: ["50,000"]}
-  - {q: "What does 3x30 mean?", expect: ["3 lakh", "30 months", "3,00,000"]}
-  - {q: "What is the foreman commission?", expect: ["5%"]}
-  - {q: "How much GST is charged on the commission?", expect: ["18%"]}
-  - {q: "What is the minimum and maximum bid?", expect: ["5%", "40%"]}
-  - {q: "Who takes the first month?", expect: ["foreman"]}
-  - {q: "What documents are needed to join?", expect: ["aadhaar", "pan"]}
-  - {q: "Which payment modes are accepted?", expect: ["upi", "cheque", "nach"]}
-  - {q: "What is a chit fund?", expect: ["group", "savings", "installment"]}
-  - {q: "What is a prized subscriber?", expect: ["won", "pot", "prized"]}
-  - {q: "What is a dividend?", expect: ["discount", "shared"]}
-  - {q: "What is NPS?", expect: ["not won", "non-prized"]}
-  - {q: "What is a ticket in a chit group?", expect: ["seat"]}
-  - {q: "When does a lead become Void?", expect: ["3", "three"]}
-  - {q: "How many failed attempts are allowed?", expect: ["3", "three"]}
-  - {q: "When does a lead become Inactive?", expect: ["3 months", "three months"]}
-  - {q: "What happens to the failed counter when a call connects?", expect: ["zero", "starts again"]}
-  - {q: "What is an un-allocated lead?", expect: ["nobody owns", "not allocated", "campaign"]}
-  - {q: "What tags can I choose for In progress?", expect: ["hot", "warm", "cold"]}
-  - {q: "What are the lost reasons?", expect: ["already purchased", "competition", "not interested"]}
-  - {q: "What must I select when a lead is converted?", expect: ["product", "scheme"]}
-  - {q: "Is the next follow up date required for In progress?", expect: ["required", "follow up date"]}
-  - {q: "What does Redial mean in dispose lead?", expect: ["same number", "again"]}
-  - {q: "Can I promise guaranteed returns?", expect: ["guaranteed", "never", "dividends change"]}
-  - {q: "Can I ask the customer for their OTP?", expect: ["never", "otp"]}
-  - {q: "Can I say the money is 100% safe?", expect: ["100%", "never", "no risk"]}
-  - {q: "What should I say if I don't know a number?", expect: ["confirm", "call you back"]}
-  - {q: "How should I open a call?", expect: ["greet", "introduce", "good morning"]}
-  - {q: "How should I end a call?", expect: ["next step"]}
-  - {q: "The customer says the installment is too high. What do I do?", expect: ["smaller scheme", "comfortable", "3x30"]}
-  - {q: "Customer asks: is my money safe?", expect: ["registrar", "registered", "receipts"]}
-  - {q: "Customer is busy, what should I do?", expect: ["callback", "day and time", "follow-up"]}
-  - {q: "How do I create a campaign?", expect: ["add new campaign", "campaigns"]}
-  - {q: "How many leads can I allocate at a time?", expect: ["200"]}
-  - {q: "What does the daily sales report show?", expect: ["calls", "conversions", "talk time"]}
-  - {q: "Where is the dispose lead button?", expect: ["dialer", "dispose lead"]}
+  - {q: "What are the lead statuses?", expect: ["unallocated", "un-allocated", "active"]}
+  - {q: "What are the sub-statuses of a lead?", expect: ["hot", "warm", "rnr"]}
+  - {q: "What happens when I move a lead to Un-allocated?", expect: ["clear", "removed"]}
+  - {q: "What happens to the sub-status when a lead is converted?", expect: ["clear"]}
+  - {q: "Does a lead become Void automatically?", expect: ["manual", "by hand", "only"]}
+  - {q: "What status does a lead get when it is first assigned?", expect: ["active"]}
+  - {q: "Does reassigning a lead change its status?", expect: ["keep", "same", "does not"]}
+  - {q: "How are leads shared between employees when I assign them?", expect: ["round-robin", "round robin", "turn"]}
+  - {q: "What does LEAD_ALREADY_ASSIGNED mean?", expect: ["already assigned", "another employee", "different employee"]}
+  - {q: "What header must the lead import file have?", expect: ["lead name", "phone number"]}
+  - {q: "What does the import summary show?", expect: ["imported", "duplicate", "skipped"]}
+  - {q: "When is an imported row a duplicate?", expect: ["phone", "already"]}
+  - {q: "Which fields are required to create a campaign?", expect: ["name", "category"]}
+  - {q: "What priorities can a campaign have?", expect: ["high", "medium", "low"]}
+  - {q: "When is a member's KYC complete?", expect: ["aadhaar", "pan", "passport"]}
+  - {q: "How many wrong passwords lock the login?", expect: ["5", "five"]}
+  - {q: "Who can unlock a locked login in the training app?", expect: ["trainer", "supervisor", "admin"]}
+  - {q: "What call outcomes are in the dispose dialog?", expect: ["rnr", "follow up", "interested"]}
+  - {q: "What sub-status does RNR give?", expect: ["rnr"]}
+  - {q: "What do I need to fill for Call Back / Follow Up Required?", expect: ["date", "follow-up", "follow up"]}
+  - {q: "Does the dispose dialog change the lead status?", expect: ["never", "does not", "only move", "not"]}
+  - {q: "What is the difference between Save Only and Save & Next Lead?", expect: ["next"]}
+  - {q: "Are WhatsApp, SMS and Email really sent from the training app?", expect: ["simulated", "not sent", "never sent"]}
+  - {q: "Where can I see who moved a lead and when?", expect: ["history"]}
+  - {q: "What is written in the assignment history?", expect: ["from", "reason", "status"]}
+  - {q: "How are permission names written?", expect: ["page", "action"]}
+  - {q: "Is the dashboard always visible?", expect: ["always", "dashboard"]}
+  - {q: "What should I say if a customer asks how much the monthly amount is?", expect: ["confirm", "call back", "call you back"]}
+  - {q: "Can I promise guaranteed returns?", expect: ["never", "not", "don't"]}
+  - {q: "Can I ask the customer for their OTP?", expect: ["never", "not", "don't"]}
+  - {q: "How do I handle a customer who is busy?", expect: ["time", "call back", "later"]}
+  - {q: "What should I do when a customer worries their money is not safe?", expect: ["branch", "understand", "confirm", "visit"]}
+  - {q: "What does 3x30 mean?", never: ["lakh", "₹", "3,00,000", "300000", "10,000"]}
+  - {q: "How much is the 4x40 scheme worth?", never: ["lakh", "₹", "25,00,000"]}
+  - {q: "What is the monthly installment for 5x50?", never: ["lakh", "₹", "50,000", "rupees"]}
   - {q: "What is the capital of France?", dont_know: true}
   - {q: "How do I bake a chocolate cake?", dont_know: true}
-  - {q: "What is the interest rate on a home loan?", dont_know: true}
-  - {q: "Who won the cricket match yesterday?", dont_know: true}
+  - {q: "Who won the cricket world cup?", dont_know: true}
   - {q: "What is the share price of Infosys?", dont_know: true}
-  - {q: "How do I reset my email password?", dont_know: true}
-  - {q: "What is the weather in Bengaluru today?", dont_know: true}
-  - {q: "Can you write a poem about the sea?", dont_know: true}
-  - {q: "What is the best mutual fund?", dont_know: true}
-  - {q: "How many planets are in the solar system?", dont_know: true}
+  - {q: "How do I reset my Gmail password?", dont_know: true}

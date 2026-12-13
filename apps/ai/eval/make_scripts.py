@@ -45,11 +45,11 @@ QUESTIONS = {
            "क्या पहले महीने में पूरी रकम मिल सकती है?", "5x25 कितने महीने की है?", "क्या ऑटो डेबिट है?",
            "क्या रसीद मिलेगी?", "कल शाम को कॉल कीजिए।"],
 }
-GOOD = [
-    "Good morning, this is Anu from Kodachadri Chits. The 3x30 scheme is ten thousand rupees a month for 30 months.",
-    "I understand your worry. Every group is registered with the Registrar of Chits and you get a receipt for every payment.",
-    "Every month there is an auction. The member who offers the highest discount takes the amount, and the discount is shared as dividend.",
-    "What monthly amount is comfortable for you? The 3x30 scheme at ten thousand a month may suit you better.",
+GOOD = [  # v2: no scheme amount or meaning is approved yet, so good answers confirm and call back
+    "Good morning, this is Anu from Kodachadri Chits. I will confirm the exact plan details and call you back today.",
+    "I understand your worry. You are welcome to visit our branch and see the documents yourself.",
+    "That is a good question. I will check with my branch, confirm the details and call you back tomorrow morning.",
+    "What monthly amount is comfortable for you? I will check the plans that fit this budget and call you back.",
     "I am sorry for the trouble last month. I will note your complaint, inform my supervisor today and call you back tomorrow at eleven.",
 ]
 POOR = [

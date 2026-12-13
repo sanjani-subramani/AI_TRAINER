@@ -1,43 +1,33 @@
-# KCPL Training Clone + AI Trainer
+# KCPL CRM Training Clone + AI Trainer
 
-A **training copy of the Kodachadri Chits (KCPL) CRM** with an **AI Trainer** on top. New telecallers, DSR staff,
-collection agents, operations and accounts staff practise here first, then move to the real CRM.
+A **training copy of the real Kodachadri Chits CRM** with an **AI Trainer** on top. New telecallers and supervisors
+practise here first, then move to the real CRM.
 
-> **TRAINING MODE — practice data, not the real CRM.** This app never connects to the real CRM. All names, phone
-> numbers, Aadhaar/PAN and amounts are fake (generated with Faker `en_IN`). Every trainee gets a private copy of the
-> practice data and can reset it with one click.
+> **TRAINING MODE — practice data, not the real CRM.** This app never connects to the real CRM or to Google Cloud.
+> All names, phone numbers, emails, Aadhaar and PAN are fake (Faker `en_IN`, fixed seed). Every trainee works on a
+> private copy of the practice data and can reset it at any time.
 
 | Part | Folder | What it is | Port |
 | --- | --- | --- | --- |
-| Web app | `apps/web` | React + MUI clone of the CRM screens, with the AI Trainer drawer on every page | 5173 |
-| Clone backend | `apps/api` | FastAPI + SQLAlchemy: logins, roles, sandboxes, business rules, task checking, readiness | 8000 |
-| AI service | `apps/ai` | Ask the Trainer, AI customer for practice calls, call scoring, Compliance Guard, Call-to-Lesson | 8100 |
-| Training content | `content/` | Lessons, quizzes, practice tasks, tours, customer personas, approved scheme facts | – |
+| Web app | `apps/web` | A copy of the **real CRM frontend** (React 18, Vite, MUI 5), plus the AI Trainer in `src/trainer/` | 5173 |
+| Clone backend | `apps/api` | Python FastAPI with the **same API as the real Java backend**, fake data, one sandbox per trainee | 8000 |
+| AI service | `apps/ai` | Ask the Trainer, AI customers for practice calls, scoring, Compliance Guard, Call-to-Lesson | 8100 |
+| Training content | `content/` | Lessons (en, some ta/hi drafts), quiz, 10 practice tasks, tours, 5 customer types, approved facts | – |
 
-Everything runs on one Windows laptop with **free tools only**: no Docker, no GPU and no paid API needed.
+Everything runs on one Windows laptop with **free tools only**. No Docker, no GPU, no paid API, no Google Cloud.
 
 ---
 
 ## 1. Install (one time)
 
-You need **Python 3.11 or newer** (python.org) and **Node.js 20 or newer** (nodejs.org). Then, in PowerShell, from this folder:
+You need **Python 3.11 or 3.12** (python.org) and **Node.js 20 or newer** (nodejs.org). In PowerShell, from this folder:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
 ```
 
-This creates `.venv`, installs the Python packages, installs `pnpm` and the web packages, and copies `.env.example` to `.env`.
-
-<details><summary>Manual steps (same thing)</summary>
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python -m pip install -r apps\api\requirements.txt -r apps\ai\requirements.txt
-npm install -g pnpm@9
-pnpm install
-Copy-Item .env.example .env
-```
-</details>
+This creates `.venv`, installs the Python and web packages, copies the example settings files, creates the practice
+database and **prints the training passwords once**. Write them down: they are not stored anywhere in plain text.
 
 ## 2. Start
 
@@ -46,66 +36,55 @@ powershell -ExecutionPolicy Bypass -File scripts\start-all.ps1
 ```
 
 Three PowerShell windows open (API, AI service, web) and the browser opens **http://localhost:5173**.
-Close those windows to stop. The first start creates the practice database (`apps/api/kcpl_training.db`); it takes a few seconds.
-
-<details><summary>Start each part by hand</summary>
-
-```powershell
-cd apps\api; ..\..\.venv\Scripts\python -m uvicorn app.main:app --port 8000
-```
-```powershell
-cd apps\ai; ..\..\.venv\Scripts\python -m uvicorn app.main:app --port 8100
-```
-```powershell
-pnpm --filter web dev
-```
-</details>
+Close those windows to stop.
 
 ## 3. Training logins
 
-| Username | Password | Role | Starts in |
-| --- | --- | --- | --- |
-| `admin` | `admin123` | Admin – everything, content approval | Dashboard |
-| `supervisor` | `super123` | Supervisor – campaigns, allocation, trainee progress, sign-off | CRM dashboard |
-| `trainee1` | `train123` | Telecaller | CRM lists, dialer |
-| `trainee2` | `train123` | Operations staff | Scheme, group, member, receipt, auction |
-| `trainee3` | `train123` | Collection agent | Due list, receipts, settle |
-| `trainee4` | `train123` | Accounts staff | Vouchers, books, reports |
-| `trainee5` | `train123` | DSR sales staff | CRM |
+| Username | Role in the trainer | Can do |
+| --- | --- | --- |
+| `admin` | Admin | Everything, including roles and permissions and approving training content |
+| `supervisor` | Supervisor | Campaigns, lead import, assign leads, Execution, employees (view), trainee progress and sign-off |
+| `trainee1` … `trainee5` | Trainee | Execution, dashboard, campaign view; AI Trainer learning path, tasks and practice calls |
 
-These are training-only passwords for fake data. To add a login for a real trainee or change a password (from `apps\api`):
+Passwords are set by `app.manage` and shown once. To manage logins (from `apps\api`):
 
 ```powershell
-..\..\.venv\Scripts\python -m app.manage add pilot1 Pilot@123 "Trainee Name" telecaller SGR
+..\..\.venv\Scripts\python -m app.manage list
 ```
 ```powershell
-..\..\.venv\Scripts\python -m app.manage password supervisor NewPass@123
+..\..\.venv\Scripts\python -m app.manage password trainee1
+```
+```powershell
+..\..\.venv\Scripts\python -m app.manage unlock trainee1
+```
+```powershell
+..\..\.venv\Scripts\python -m app.manage add-trainee pilot1 "Pilot Trainee"
 ```
 
-Roles: `telecaller`, `dsr`, `collection_agent`, `operations`, `accounts`, `supervisor`, `admin`. `-m app.manage list` shows all logins.
+`password` without a new password makes a random one and prints it once. `unlock` clears the lock after 5 wrong
+passwords (as in the real CRM). `reset <user>` resets that login's practice data.
 
 ## 4. What is inside
 
-- **Every menu and route of the live CRM** (Operation, Accounts, HR, Audit, Legal, Settings) plus the **CRM** module for
-  DSR/telecalling, with the same hash routes (e.g. `#/dashboard/directReciept`, `#/trail-balance`).
-- **DSR CRM:** supervisor dashboard, campaigns (with CSV lead upload), allocation (up to 200), lists, lead page with
-  activity log (comments, attachments, voice notes), floating dialer bar, the full **Dispose lead** flow, and the lead
-  lifecycle (3 failed attempts → Void, 90 days → Inactive). Calls are **simulated** (timer only).
-- **Chit operations:** schemes, groups, member entry (individual / joint / company, nominee, KYC), enrolment, receipts in
-  every payment mode, due list, settle / unsettle, agent transfer, autopay, reports.
-- **Auction cycle:** live bidding, minimum bid, close with commission / GST / dividend, bid cancel, re-auction, SB list,
-  minute form, guarantor add / approve / secondary approval, payable generation, payment vouchers, paid lists.
-- **Accounts:** ledgers, all voucher types with posting, cash / bank / petty / cheque books, day book, trial balance,
-  P&L, balance sheet, GST report, bank reconciliation (simulated). HR, Legal and Settings screens with fake data.
-- **AI Trainer** (orange "AI Trainer" button, top right): guided tours, practice tasks **graded on the data** in your
-  sandbox, lessons, quizzes with Sure/Unsure, Remedial Tutor + teach-back + retest, **Ask the Trainer** (answers only
-  from approved content, with sources), **voice practice calls** with 5 AI customer personas in English, Tamil and Hindi,
-  call scoring, readiness and the **Ready-for-live-calls gate**, supervisor sign-off.
-- **Compliance Guard** (`#/trainer/compliance`): flags risky promises and numbers that are not in the approved scheme facts.
-- **Call-to-Lesson** (`#/trainer/call-to-lesson`, admin): turns an approved, masked call transcript into a draft lesson
-  and a draft practice scenario; trainees see them only after approval in **Content admin**.
+- **The real CRM screens, copied from the real frontend:** login, dashboard (status cards, trend chart, campaign list),
+  campaigns (create, logo, lead upload), assign leads (round-robin), lead lists with Move / Assign / Allocate, Execution
+  (queue, simulated call, the real Dispose dialog), employees, members (KYC), company, branches, departments, roles
+  and permissions. Changes to the copied code are listed in `docs/REAL_CODE_CHANGES.md`.
+- **The clone backend** answers the same `/api/v1/...` paths, bodies, error codes and messages as the Java backend
+  (contract tests). Calls are **simulated**: nothing is dialled. WhatsApp, SMS and Email are **simulated**: saved to the
+  activity log, never sent.
+- **AI Trainer** ("AI Trainer" button, bottom right of every page): guided tours on the real screens, 10 practice tasks
+  **checked against your practice data**, lessons, quiz with Sure/Unsure, Remedial Tutor, teach-back, retest,
+  Ask the Trainer (answers only from approved content, with sources), readiness and supervisor sign-off.
+- **Voice practice calls inside Execution:** "Start practice call" → pick one of 5 AI customers and English, Tamil or
+  Hindi → talk (hold to talk) or type → then use the real Dispose dialog → score out of 100, which also checks that
+  your disposition matches the call.
+- **Compliance Guard:** flags risky promises (guaranteed returns, "100% safe", asking for an OTP, …), any amount that
+  is not approved, and any explanation of scheme codes, in practice calls and in what you write on the Execution page.
+- **Call-to-Lesson** (supervisor/admin, AI Trainer → "Call → Lesson"): a call transcript or recording plus its call
+  record → masked **draft** lesson and **draft** practice customer. Trainees see them only after an admin approves them.
 
-See `docs/USER_GUIDE.md` for a click-by-click guide for trainees, supervisors and admins.
+`docs/USER_GUIDE.md` has the click-by-click guide for trainees, supervisors and admins.
 
 ## 5. Tests
 
@@ -113,38 +92,46 @@ See `docs/USER_GUIDE.md` for a click-by-click guide for trainees, supervisors an
 powershell -ExecutionPolicy Bypass -File scripts\test-all.ps1
 ```
 
-This runs the API tests, AI service tests, `ruff`, TypeScript, ESLint and Vitest. End-to-end tests drive the real app in
-Microsoft Edge (already on Windows, so nothing is downloaded); they reset the practice data of `trainee5` and `supervisor`:
+Runs the API tests, AI service tests, `ruff`, the web app's Jest tests and the Compliance Guard check. Add `-E2E` to also
+run the Playwright end-to-end test in Microsoft Edge (it starts its own backend on port 8090 and web app on 5190, so your
+practice data is not touched):
 
 ```powershell
-cd apps\web; npx playwright test
+powershell -ExecutionPolicy Bypass -File scripts\test-all.ps1 -E2E
 ```
 
-Results of the last full run are in `docs/TEST_REPORT.md`.
+Results of the last full run, and what was **not** measured, are in `docs/TEST_REPORT.md`.
 
-## 6. Optional upgrades (all free)
+## 6. Optional local AI models (all free)
+
+Without these the app still works: the AI customer uses scripted lines, Ask quotes the approved lessons, and the browser
+does speech.
 
 | Want | Do |
 | --- | --- |
-| Smarter AI customer and teach-back grading | Install [Ollama](https://ollama.com), run `ollama pull qwen3:8b`, set `LLM_MODEL=qwen3:8b` in `.env`, restart. Without it the AI runs in **offline rule-based mode** (works, less natural). |
-| Local speech-to-text instead of the browser | `.\.venv\Scripts\python -m pip install -r apps\ai\requirements-optional.txt`, set `STT_ENGINE=faster-whisper`. See `apps/ai/README.md` for IndicConformer / Indic Parler-TTS. |
-| Postgres + pgvector, Redis, MinIO | Install Docker Desktop, `docker compose up -d`, install `apps\api\requirements-optional.txt`, set `DATABASE_URL` in `.env` (see `.env.example`). |
+| More natural AI customer (English) and teach-back grading | Install [Ollama](https://ollama.com), run `ollama pull qwen3:8b`, set `LLM_MODEL=qwen3:8b` in `.env`, restart the AI service. Measured on this laptop's CPU: about 7 s per English reply (see `docs/TEST_REPORT.md`). |
+| Speech-to-text on this computer instead of the browser | `.\.venv\Scripts\python -m pip install -r apps\ai\requirements-optional.txt`, set `STT_ENGINE=faster-whisper` in `.env`, restart. Needed for Call-to-Lesson recordings. |
+
+Tamil/Hindi speech-to-text (IndicConformer) and Indic Parler-TTS were **not installed** (large downloads that need a GPU).
+See `apps/ai/README.md`.
 
 ## 7. Reset and data
 
-- **Reset my practice data:** user menu (top right) → *Reset my practice data*. Only your own copy is reset.
-- **Start completely fresh:** stop the app and delete `apps\api\kcpl_training.db`. It is re-created on the next start
-  (all trainee progress is lost).
-- Voice recordings for testing go in `tests/recordings/` (git-ignored, never uploaded). See `tests/recordings/README.md`.
+- **Reset my practice data:** AI Trainer → Progress → *Reset my practice data*. Only your own copy is reset.
+- **Start completely fresh:** stop the app, delete `apps\api\kcpl_training.db`, then run
+  `..\..\.venv\Scripts\python -m app.manage init` from `apps\api` (new passwords are printed once).
+- Call-to-Lesson drafts are in `content/drafts/` (git-ignored). Test recordings go in `tests/recordings/` (git-ignored,
+  never uploaded).
 
 ## 8. Documents
 
 | File | What |
 | --- | --- |
-| `CLAUDE.md` | Project brief (single source of truth) |
-| `docs/PROGRESS.md` | What is done per phase, known gaps |
-| `docs/ASSUMPTIONS.md` | Business rules that need sir's / Kodachadri's confirmation |
+| `CLAUDE.md` | Project brief |
+| `docs/REAL_CRM_GAP_REPORT.md`, `docs/PLAN_REAL_CRM.md` | What the real CRM has, and the build plan |
+| `docs/ASSUMPTIONS.md` | Everything not found in the real code, with the safe default chosen (`ASSUMPTION:` in code) |
+| `docs/REAL_CODE_CHANGES.md` | Every change made to the copied real frontend |
 | `docs/USER_GUIDE.md` | How to use the app (trainee, supervisor, admin) |
-| `docs/TEST_REPORT.md` | Automated test results and the test plan status |
-| `docs/PILOT_PLAN.md` | How to run the pilot with 3–5 telecallers, and the pilot report template |
-| `docs/FIGMA_SCREENS.md` | Figma frame index |
+| `docs/TEST_REPORT.md` | Test results, measurements, and what was not measured |
+| `docs/PILOT_PLAN.md` | How to run a pilot with 3–5 telecallers |
+| `docs/archive/` | The v1 (Figma-based) documents, kept for reference only |
