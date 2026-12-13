@@ -137,10 +137,11 @@ def seed_records(db: Session, sid: int, rng: random.Random, fake: Faker, today: 
 
     for i in range(1, 11):
         mem = rng.choice(members)
+        stage = rng.choice(["Notice sent", "Reply awaited", "Suit filed", "Hearing", "Decree", "Settled"])
         add("legal_prospect", case_no=f"LP-{i:04d}", member=mem.name, member_code=mem.code,
-            overdue_amount=rng.randint(3, 30) * 10000, overdue_months=rng.randint(3, 12),
-            stage=rng.choice(["Notice sent", "Legal prospect", "Suit filed", "Decree", "Settled"]),
-            court=rng.choice(["City Civil Court, Bengaluru", "JMFC Shivamogga", "-"]),
+            overdue_amount=rng.randint(3, 30) * 10000, overdue_months=rng.randint(3, 12), stage=stage,
+            # a court is known only once a suit is filed
+            court="-" if stage in ("Notice sent", "Reply awaited") else rng.choice(["City Civil Court, Bengaluru", "JMFC Shivamogga"]),
             next_hearing=str(today + timedelta(days=rng.randint(5, 60))), advocate=fake.name())
 
     db.add_all([m.Record(sandbox_id=sid, entity=e, data=d) for e, d in rows])

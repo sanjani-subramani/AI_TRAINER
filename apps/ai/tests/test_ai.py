@@ -69,3 +69,33 @@ def test_roleplay_api_flow_in_tamil():
 
 def test_unknown_persona_404():
     assert client.post("/roleplay/start", json={"persona_id": "nope"}).status_code == 404
+
+
+# ------------------------------------------------------------------ call-to-lesson (Phase 7)
+def test_call_to_lesson_masks_and_flags():
+    from app import call_to_lesson as c2l
+
+    call = ("Agent: Good morning, this is Ravi calling from Kodachadri.\n"
+            "Customer: How did you get 9876543210? My PAN is ABCDE1234F.\n"
+            "Agent: You enquired online. How much would be comfortable for you?\n"
+            "Customer: Is it safe? My friend lost money.\n"
+            "Agent: I understand. We are registered and every payment gets a receipt.\n"
+            "Customer: The installment is too high.\n"
+            "Agent: Don't worry, guaranteed returns, your money will double.")
+    r = c2l.generate(call, "Safety and price")
+    text = r["lesson_md"] + r["masked_transcript"] + str(r["persona"])
+    assert "9876543210" not in text and "ABCDE1234F" not in text and "Ravi" not in text
+    assert {f["rule"] for f in r["flags"]} >= {"guaranteed-returns", "doubling"}
+    verdict = {o["said"]: o["reply_ok"] for o in r["objections"]}
+    assert verdict["Is it safe? My friend lost money."] is True
+    assert verdict["The installment is too high."] is False
+    assert r["slug"].startswith("c2l-") and r["persona"]["objections"]
+
+
+def test_call_to_lesson_rejects_unlabelled_text():
+    import pytest
+
+    from app import call_to_lesson as c2l
+
+    with pytest.raises(ValueError):
+        c2l.generate("hello there\nhow are you", "x")

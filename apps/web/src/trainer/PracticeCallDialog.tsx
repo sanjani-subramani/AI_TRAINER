@@ -204,7 +204,6 @@ export default function PracticeCallDialog() {
       stopSpeaking();
       stt.stop();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [practiceOpen]);
   useEffect(() => {
     if (step !== 'call' || ended) return;
