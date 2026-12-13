@@ -1,72 +1,41 @@
-# Assumptions to confirm with sir / Kodachadri
+# Assumptions in the real-CRM training clone (v2)
 
-Business rules that could **not** be confirmed from Figma or the live CRM. Each one has a sensible default in the clone,
-is marked in code with `ASSUMPTION`, and must be confirmed (or corrected) by sir or Kodachadri's manager.
+Everything the real code does **not** settle. Each item has a safe default in the clone and is marked in code with
+`ASSUMPTION A-1xx`. Status: `open` = waiting for sir · `confirmed` · `changed`.
+The v1 (Figma-era) list is kept in `docs/archive/ASSUMPTIONS_v1.md` for history only.
 
-**Status column:** `open` = waiting for confirmation · `confirmed` · `changed` (write what changed).
-
-## Chit schemes, groups and auctions
+## Questions only sir can answer (CLAUDE.md section 10)
 
 | # | Assumption (what the clone does today) | Where | Status |
 | --- | --- | --- | --- |
-| A-01 | Scheme code means **lakhs × months**: `3x30` = chit value ₹3,00,000 for 30 months. | `content/facts/schemes.json`, `apps/api/app/seed.py`, lesson `scheme-group` | open |
-| A-02 | Foreman's commission **5 %** of chit value; **GST 18 %** on the commission (seen in an older QCerebrum config). | `content/facts/schemes.json`, `services/ops.py` | open |
-| A-03 | Bid limits: minimum bid 5 %, maximum bid 40 % of chit value. | `content/facts/schemes.json` | open |
-| A-04 | **Members = months** (every member wins once). A scheme with a different member count is rejected. | `routers/operations.py` | open |
-| A-05 | **Month 1 goes to the foreman** (company) without an auction. | `seed.py`, `operations.py` (commence) | open |
-| A-06 | A group can **start only when every ticket is filled** and the registrar (PSO) order number is entered. | `operations.py` | open |
-| A-07 | Dividend = (winning bid − commission) ÷ members, and it is **taken off the next month's installment** of every member. | `services/ops.py`, `auction.py` | open |
-| A-08 | Ticket statuses: **SB** = prized subscriber after the auction; **ASB** = payable voucher raised (guarantor approved); **APS** = prize amount paid. | `auction.py`, `operations.py` | open |
-| A-09 | In training, any scheduled auction can be started at once (no need to wait for the auction date). | `auction.py` | open |
-| A-10 | Cancelling an auction after allocation is allowed only until the prize payable is released; the winner goes back to NPS and a re-auction is scheduled. | `auction.py` | open |
-| A-11 | Prize payable can be generated only after the guarantor has **primary and secondary approval**; outstanding dues are deducted from the payable. | `operations.py` (payable) | open |
+| A-100 | Disposition → sub-status: Interested → HOT or WARM (trainee picks), Not Interested → NOT_INTERESTED, RNR and Line Busy → RNR, Call Back / Follow Up → NOT_NOW + follow-up date, Wrong Number → remark only. The dispose dialog never changes the status. | Phase D: `services/execution.py` | open |
+| A-113 | Scheme codes 3x30 / 4x40 / 5x50: the clone shows them exactly as the real dispose dialog does and **never** explains what they mean or are worth. Lesson text about them is marked "needs confirmation". | Execution dialog, `content/` | open |
+| A-114 | Leads never move to Void or Inactive automatically; only a person using Move does it (same as the real code). | campaigns service | open |
+| A-115 | Reusing the real frontend code inside the training app is allowed. | `apps/web` | open |
 
-## Receipts, collection and accounts
+## Gaps in the real code (clone picks a safe version)
 
 | # | Assumption | Where | Status |
 | --- | --- | --- | --- |
-| A-12 | Cash receipts of **₹2,00,000 or more are refused** (Income-tax section 269ST). | `operations.py` | open |
-| A-13 | UPI / NEFT / NACH / wallet / autopay receipts need a reference number; cheque needs number + bank; "multiple" mode needs 2+ parts that add up. | `operations.py` | open |
-| A-14 | A receipt can be cancelled only while it is **unsettled**; a settled receipt needs a repayment voucher instead. | `operations.py` | open |
-| A-15 | Payments are applied to the **oldest unpaid month first**; anything extra is kept as advance. | `services/ops.py` | open |
-| A-16 | Due-list buckets: 0–30, 31–60, 61–90, 90+ days overdue. | `services/ops.py` | open |
-| A-17 | Petty cash limit **₹5,000 per voucher**. | `routers/accounts.py` | open |
-| A-18 | Cash expenses above **₹10,000 are blocked** (Income-tax 40A(3)). | `routers/accounts.py` | open |
-| A-19 | Bank reconciliation is **simulated**: entries older than 30 days count as cleared by the bank. | `routers/accounts.py` | open (simulation) |
-| A-20 | Financial year runs 1 April – 31 March. Ledger names and groups (e.g. "SBI current account") are generic examples. | `routers/accounts.py`, `seed.py` | open |
+| A-101 | `GET /employees/dropdown-config` is listed by the frontend but missing in Java and unused by any screen. The clone returns the option lists (departments, designations, levels, roles, branches) in the normal envelope. | `routers/employees.py` | open |
+| A-102 | `DELETE /company-branch-configs/delete/{id}` is listed by the frontend but missing in Java. The clone refuses while employees work at the branch, otherwise removes the branch and its routes. Guarded by `branch-edit` (extra clone-only api_permission row). | `routers/company.py`, `seed/builder.py` | open |
+| A-103 | The real CRM has no API for lead activity (comments, attachments, dispositions, WhatsApp/SMS/Email) or for reading assignment history; its Execution page uses mock data. The clone adds `/trainer/crm/*` endpoints for these. | Phase D | open |
+| A-104 | `/api/v1/app-permissions/**` is public in the real interceptor. The clone checks the role permission there too (known gap fix). | `core/auth.py` | open |
+| A-105 | The real company member name, operation name and corporate sub-zone come from server settings we do not copy. The clone uses "Practice Chits Pvt Ltd" / "PRACTICE HQ" and no sub-zone. | `routers/company.py` | open |
+| A-106 | `POST /company-branch-configs/update/{id}` reads the id from the body in Java; when the body has no id the clone uses the path id. | `routers/company.py` | open |
+| A-107 | Real KYC check only knows `DRIVING LICENSE`, but the real UI sends `DRIVINGLICENCE`. The clone counts every spelling of driving licence, as CLAUDE.md 6.4 asks. | `services/members.py` | open |
+| A-108 | The real duplicate-email check for employee members looks in `email_unique_code` (never an email), so it never fires. The clone compares with the employee email id (the evident intent). | `services/members.py` | open |
+| A-109 | When an employee gets a new route, the real code copies a branch row whose route is empty; seeded branches always have routes, so the clone copies any row of that branch. | `services/employees.py` | open |
+| A-116 | Branch scoping: the real backend computes the user's branches but only `zone/branch/list` uses them. The clone does the same; other lists are not filtered by branch. | `core/auth.py` | open |
+| A-117 | The real reset-password endpoint needs only the user name. The clone also needs the emailed code (security fix). The "email" lands in the local dev mailbox (`GET /trainer/dev/mailbox?userName=`). | `routers/auth.py` | open |
+| A-118 | New employees in the real CRM get a fixed initial password. In the clone, practice employees are data only and cannot log in; only the training logins can (passwords set by `python -m app.manage`). | `services/employees.py` | open |
+| A-119 | Aadhaar extraction (Vertex AI) is **simulated**: it returns empty fields with a "simulated" note, so the trainee types the details. | `routers/files.py` | open |
+| A-120 | GCS signed URLs become short-lived local links (`/trainer/files/signed`, 15 minutes). Download and delete only work inside the caller's own sandbox (owner check). | `routers/files.py` | open |
 
-## DSR / telecalling CRM
-
-| # | Assumption | Where | Status |
-| --- | --- | --- | --- |
-| A-21 | A lead becomes **Inactive after 90 days** without progress ("3 months"). | `services/lead_rules.py` | open |
-| A-22 | A connected call **resets** the failed-attempt counter. | `lead_rules.py` | open |
-| A-23 | "Next follow up date" is **mandatory** for In progress. | `lead_rules.py` | open |
-| A-24 | A **Lost** lead that is not moved to another campaign goes to the **Void** list. | `lead_rules.py` | open |
-| A-25 | Moving a Lost lead to another campaign puts it back in that campaign's **Un-allocated** pool. | `lead_rules.py` | open |
-| A-26 | Calls are simulated (timer only). No telephony, no real phone numbers are dialled. | `DialerBar.tsx` | by design |
-
-## Organisation, roles and members
+## Practice data
 
 | # | Assumption | Where | Status |
 | --- | --- | --- | --- |
-| A-27 | Role names and rights (admin, supervisor, telecaller, DSR, operations, collection agent, accounts) are defaults; the real "Roles & permission" matrix was not visible. | `apps/api/app/roles.py` | open |
-| A-28 | Full branch names are guessed from the codes on the live site (YPR, SGR, SMG, RMN, DSH, RNR). | `seed.py` | open |
-| A-29 | Aadhaar is stored masked (`XXXX-XXXX-1234`); KYC counts as verified when both PAN and Aadhaar are given. A nominee is required except for company members. | `operations.py` | open |
-| A-30 | Legal case stages: Notice sent → Reply awaited → Suit filed → Hearing → Decree → Execution, plus Settled / Closed at any time; a court name is needed from "Suit filed". | `routers/legal_hr.py` | open |
-
-## AI Trainer
-
-| # | Assumption | Where | Status |
-| --- | --- | --- | --- |
-| A-31 | Readiness weights and pass marks: topic mastered at 75 % (last 4 answers); risky topics need 90 %; 80 % of role tasks; practice-call average 70 with 3 personas. These are proposals. | `services/readiness.py` | open |
-| A-32 | Being **confident and wrong on a risky topic** blocks the "Ready for live calls" gate until retaught and retested. | `readiness.py` | open |
-| A-33 | Expected dispositions for each AI customer persona (e.g. price-sensitive → In progress Warm/Hot). | `content/personas/*.yaml` | open |
-| A-34 | Compliance Guard phrase list (guaranteed returns, no risk, sure win, doubling, OTP/PIN, personal account, false urgency, tax-free) is a draft for Kodachadri's compliance owner. | `apps/ai/app/compliance.py` | open |
-| A-35 | Call-to-Lesson masks phone, Aadhaar, PAN, e-mail, account numbers and names after "my name is / this is". Other names or addresses said in a call are **not** caught automatically – a person must read the transcript before approving. | `apps/ai/app/call_to_lesson.py`, `routers/phase7.py` | open |
-| A-36 | All training content (lessons, quizzes, tasks, personas, scheme facts) is **Draft** until approved in Content admin. Tamil and Hindi texts are draft translations that need a native speaker. | `content/` | open |
-
-## Scope notes (not business rules)
-
-- Screens were built from the menu map in `CLAUDE.md` and the frame names in `docs/FIGMA_SCREENS.md`. Only two Figma frames were viewed directly (Login and the DSR supervisor dashboard); **the other screens were not compared with their Figma frames** (call limit). Export PNGs of the frames you want checked into `docs/figma/`.
-- Agent mobile app and customer mobile app are out of scope (CLAUDE.md section 7).
+| A-110 | Lead products are free text in the real CRM. Seed uses neutral names (Chit Savings Plan, Chit Investment Plan, General Inquiry), no scheme values. | `seed/data.py` | open |
+| A-111 | Department tree, branch list, states (Karnataka, Tamil Nadu), role names (Supervisor, CRM_DIALER) and the org-chart heads are invented but realistic. | `seed/data.py`, `seed/builder.py` | open |
+| A-112 | Extra trainees added with `app.manage add-trainee` act as trainee1's employee record inside their own sandbox. | `manage.py` | open |

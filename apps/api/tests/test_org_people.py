@@ -171,7 +171,9 @@ def test_employee_get_top_id_email_exists_member(client, admin):
 
 
 def test_employee_org_list(client, admin):
-    assert client.get("/api/v1/employees/org_list/ALL/ALL", headers=admin).json()["data"] == []  # nobody supervises a nation
+    top = client.get("/api/v1/employees/org_list/ALL/ALL", headers=admin).json()["data"]
+    assert top == [{"details": {"id": "0", "nation": "India", "sub_department": "Zonal Office",
+                                "supervision": "Practice Admin(KCEM0001)"}}]
     rows = client.get("/api/v1/employees/org_list/STATE/Karnataka", headers=admin).json()["data"]
     assert set(rows[0]["details"]) == {"id", "zone", "sub_department", "supervision"}
     assert any("Practice Supervisor" in r["details"]["supervision"] for r in rows)

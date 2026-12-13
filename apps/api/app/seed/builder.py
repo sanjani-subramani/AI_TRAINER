@@ -200,7 +200,7 @@ class TemplateBuilder:
         state = next((s for p, c, _, s in data.PINCODES if c == city), "Karnataka")
         documents = []
         if with_kyc:
-            documents.append({"type": "AADHAAR", "number": self.aadhaar(), "fileUrl": None, "location": None})
+            documents.append({"type": "AADHAR", "number": self.aadhaar(), "fileUrl": None, "location": None})
             if self.rng.random() < 0.6:
                 documents.append({"type": "PAN", "number": self.pan(), "fileUrl": None, "location": None})
         dob = self.fake.date_of_birth(minimum_age=21, maximum_age=60)
@@ -232,7 +232,7 @@ class TemplateBuilder:
 
     def _add_member(self, doc: dict, created: datetime) -> None:
         ind = doc["individualMemberAccount"]
-        aadhaar = next((d["number"] for d in ind["document"] if d["type"] == "AADHAAR"), None)
+        aadhaar = next((d["number"] for d in ind["document"] if d["type"] in ("AADHAR", "AADHAAR")), None)
         pan = next((d["number"] for d in ind["document"] if d["type"] == "PAN"), None)
         self.db.add(MemberReference(
             sandbox_id=SB, id=self.next("member"), member_id=doc["id"], phone_number=doc["phoneNumber"],
@@ -306,6 +306,25 @@ class TemplateBuilder:
                 self.db.add(EmployeeSupervision(sandbox_id=SB, id=self.next("sup"), employee_id=emp.id,
                                                 department=dept[0], sub_department=dept[1], hierarchy_level=level,
                                                 hierarchy_value=value, minimum_target=50, last_modified_on=self.now))
+
+        # Top of the org chart (ASSUMPTION A-111): the admin login heads the nation, and one manager per state
+        # supervises that state, so the Organization hierarchy screen has data at every level.
+        admin_emp = self.login_employees["admin"]
+        self.db.add(EmployeeSupervision(sandbox_id=SB, id=self.next("sup"), employee_id=admin_emp.id,
+                                        department="Management", sub_department="Zonal Office", hierarchy_level="Nation",
+                                        hierarchy_value="India", minimum_target=500, last_modified_on=self.now))
+        for state in data.ORG:
+            head = next((e for e in self.employees if e.department == "Management" and e.employee_status == "ACTIVE"
+                         and self.branches.get(self._branch_of(e)) is not None
+                         and self.branches[self._branch_of(e)].state == state), None)
+            if head is not None:
+                self.db.add(EmployeeSupervision(sandbox_id=SB, id=self.next("sup"), employee_id=head.id,
+                                                department=head.department, sub_department=head.sub_department,
+                                                hierarchy_level="State", hierarchy_value=state, minimum_target=200,
+                                                last_modified_on=self.now))
+
+    def _branch_of(self, emp: Employee) -> str | None:
+        return next((code for code, b in self.branches.items() if str(b.id) == emp.working_branch_id), None)
 
     def customers(self) -> None:
         branches = [b for b in self.branches if self.branches[b].sub_zone]
