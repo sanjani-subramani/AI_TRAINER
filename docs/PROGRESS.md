@@ -25,7 +25,7 @@ _Last updated: 13-12-2026._
 - Content: 16 English lessons (+3 Tamil, +3 Hindi drafts), 4 quizzes / 42 questions, 28 practice tasks
   (telecaller 10, DSR, operations 11, collection 4, accounts 5, supervisor), 4 guided tours, 5 customer personas,
   approved scheme facts for 6 schemes. All content is **Draft** until approved in Content admin.
-- Automated tests: API 59, AI service 16, web unit 12, end-to-end 5 – all passing (see `docs/TEST_REPORT.md`).
+- Automated tests: API 59, AI service 17, web unit 12, end-to-end 5 – all passing (see `docs/TEST_REPORT.md`).
 
 ## Known gaps (honest list)
 

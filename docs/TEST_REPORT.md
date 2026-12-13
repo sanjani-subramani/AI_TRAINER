@@ -8,7 +8,7 @@ Re-run everything with `powershell -ExecutionPolicy Bypass -File scripts\test-al
 | Suite | Command | Result |
 | --- | --- | --- |
 | Clone backend (pytest) | `cd apps\api; ..\..\.venv\Scripts\python -m pytest tests -q` | **59 passed** |
-| AI service (pytest) | `cd apps\ai; ..\..\.venv\Scripts\python -m pytest tests -q` | **16 passed** |
+| AI service (pytest) | `cd apps\ai; ..\..\.venv\Scripts\python -m pytest tests -q` | **17 passed** |
 | Web unit tests (Vitest) | `cd apps\web; npx vitest run` | **12 passed** |
 | End-to-end (Playwright, Microsoft Edge) | `cd apps\web; npx playwright test` | **5 passed** |
 | Python lint (ruff) | `.\.venv\Scripts\python -m ruff check apps\api apps\ai` | clean |

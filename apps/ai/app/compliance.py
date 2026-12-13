@@ -138,8 +138,13 @@ def check(text: str) -> list[dict]:
 def correct_facts_mentioned(text: str) -> list[str]:
     """Approved numbers the agent stated correctly (used by call scoring)."""
     money_ok, _ = allowed_numbers()
+    # a figure quoted for the wrong scheme is not a correct fact (no credit in scoring, no praise in the UI)
+    wrong = [f["quote"].lower() for f in check(text) if f["rule"] == "wrong-number"]
     hits = []
     for m in MONEY.finditer(text):
+        sent = next((s for s in re.split(r"(?<=[.!?।])\s+", text) if m.group(0) in s), "")
+        if any(sent.strip()[:120].lower() == w for w in wrong):
+            continue
         num, unit = (m.group(1), m.group(2)) if m.group(1) else (m.group(3), m.group(4))
         if unit and unit.lower().startswith("rupee"):
             unit = None

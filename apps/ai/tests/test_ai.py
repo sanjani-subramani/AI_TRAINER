@@ -99,3 +99,12 @@ def test_call_to_lesson_rejects_unlabelled_text():
 
     with pytest.raises(ValueError):
         c2l.generate("hello there\nhow are you", "x")
+
+
+def test_wrong_scheme_figure_is_not_counted_as_correct():
+    from app import compliance
+
+    bad = compliance.correct_facts_mentioned("For 5x25 you pay ₹10,000 every month.")
+    good = compliance.correct_facts_mentioned("For 5x25 you pay ₹20,000 every month.")
+    assert not any("10,000" in x for x in bad)
+    assert any("20,000" in x for x in good)
