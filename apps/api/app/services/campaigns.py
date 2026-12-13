@@ -25,6 +25,7 @@ from ..models import (
     EmployeeExecution,
     Lead,
     LeadAssignmentHistory,
+    LeadImportLog,
     MemberReference,
     OrgHierarchy,
 )
@@ -421,6 +422,12 @@ def import_leads(db: Session, ctx: LoginContext, campaign_id: int, content: byte
     summary = add_leads(db, ctx, campaign_id, items)
     for index, record in enumerate(summary["records"], start=1):
         record["row"] = index
+    # TRAINING CLONE: keep the summary so the trainer can check the trainee read it (practice task 1).
+    db.add(LeadImportLog(sandbox_id=ctx.sandbox, id=next_id(db, LeadImportLog, ctx.sandbox), campaign_id=campaign_id,
+                         file_name=file_name, total_records=summary["totalRecords"], imported=summary["imported"],
+                         duplicates=summary["duplicates"], skipped=summary["skipped"], created_by=ctx.user_name,
+                         created_at=now_utc()))
+    db.flush()
     return summary
 
 

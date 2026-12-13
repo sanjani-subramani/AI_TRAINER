@@ -1,0 +1,171 @@
+# The 10 starter practice tasks on the REAL CRM screens (CLAUDE.md section 7).
+# Each task is checked against the trainee's own sandbox data (the result in the database, not the clicks).
+# `check` names a check in apps/api/app/services/trainer/task_checks.py; `params` are passed to it.
+# `practice_role`: the role the trainee must "Practise as" (Trainer drawer) to see the screens the task needs
+# (ASSUMPTION A-126). `question`: the trainee types an answer, which the check compares with the sandbox data.
+tasks:
+  - id: rc-01-import
+    order: 1
+    title: Create a campaign and import a lead file
+    topic: campaign-import
+    practice_role: Supervisor
+    route: /dashboard
+    tour: tour-campaign-create
+    goal: >-
+      Create a new campaign (any name, a category, a priority and today's date) and upload the practice lead file
+      from the Trainer drawer. Then read the import summary and type how many rows were imported, how many were
+      duplicates and how many were skipped.
+    question: "Imported / duplicates / skipped (for example 5/1/2)"
+    hints:
+      - On the Dashboard press "Add new campaign".
+      - Campaign name and Campaign category are required. Pick a date in "Created date".
+      - Press "Upload Leads" and choose the practice file (practice-leads.csv) downloaded from the Trainer drawer.
+      - The header of a lead file is "Lead Name, Phone Number, Email Address".
+      - After Save, open the campaign's leads list. A phone number that is already in the campaign is a duplicate; a row without a name or with a bad phone or email is skipped.
+    check: import_summary
+    message: A campaign created during this task with an imported lead file, and the right counts typed in
+
+  - id: rc-02-round-robin
+    order: 2
+    title: Assign 6 leads to 3 employees
+    topic: assignment
+    practice_role: Supervisor
+    route: /dashboard
+    tour: tour-assign-leads
+    goal: >-
+      From the Un-allocated campaign list, assign exactly 6 un-allocated leads of one campaign to 3 employees.
+      Then check the result: round-robin gives every employee 2 leads.
+    hints:
+      - On the Dashboard click the "Un-allocated" card, then "Assign" on a campaign row and Continue.
+      - Tick 3 employees and press Continue, then Proceed.
+      - On the leads page tick exactly 6 leads, then Continue and Proceed.
+      - Round-robin goes employee 1, 2, 3, 1, 2, 3, so each employee gets 2 of the 6 leads.
+    check: round_robin
+    params: {leads: 6, employees: 3}
+    message: 6 leads assigned in one go to 3 employees, 2 each, all now Active
+
+  - id: rc-03-follow-up
+    order: 3
+    title: Dispose a lead as "Call Back / Follow Up Required"
+    topic: dispose-flow
+    practice_role: Telecaller
+    route: /execution
+    tour: tour-execution
+    goal: >-
+      In Execution, call one of your leads. The customer asks you to call back. Dispose the lead as
+      "Call Back / Follow Up Required" with a follow-up date and time in the future and a short remark.
+    hints:
+      - Click a lead in your campaign queue. The call starts (simulated, nothing is dialled).
+      - Press "Dispose lead" and choose "Call Back / Follow Up Required".
+      - Set "Next Follow-up Date & Time", write a remark, then "Save Only" or "Save & Next Lead".
+    check: disposition
+    params: {outcome: FOLLOW_UP, substatus: NOT_NOW, needs_follow_up: true}
+    message: A follow-up disposition with a future follow-up date; the lead's sub-status is Not now
+
+  - id: rc-04-rnr
+    order: 4
+    title: Dispose a lead as RNR and find it in the list
+    topic: dispose-flow
+    practice_role: Telecaller
+    route: /execution
+    goal: >-
+      Call a lead who does not answer and dispose it as "RNR (Ring No Response)". Then find that lead in the
+      Active leads list, where its Sub-Status shows RNR, and type its phone number here.
+    question: Phone number of the RNR lead
+    hints:
+      - In the dispose dialog choose "RNR (Ring No Response)" and save.
+      - Open the Active leads list (Dashboard → Active → View all active leads) and filter Sub-Status by RNR.
+    check: disposition
+    params: {outcome: RNR, substatus: RNR, answer: phone}
+    message: An RNR disposition, the lead shows sub-status RNR, and you typed its phone number
+
+  - id: rc-05-reassign-current
+    order: 5
+    title: Move a Converted lead back to its user
+    topic: status-moves
+    practice_role: Supervisor
+    route: /dashboard
+    goal: >-
+      On the Dashboard, open the Converted card and use Move → "Reassign to Current User" for one employee row.
+      The converted leads go back to Active with the same employee.
+    hints:
+      - Click the "Converted" card, then "Move" on a row.
+      - Choose "Reassign to Current User" and Continue.
+    check: status_move
+    params: {from: CONVERTED, to: ACTIVE, same_employee: true}
+    message: At least one lead moved from Converted to Active, still with the same employee
+
+  - id: rc-06-unallocate
+    order: 6
+    title: Move a lead to Un-allocated
+    topic: status-moves
+    practice_role: Supervisor
+    route: /dashboard
+    goal: >-
+      Move active leads to Un-allocated and check that the assignee and the sub-status are cleared.
+    hints:
+      - Click the "Active" card, then "Move" on a row and choose "Move to Un-allocated".
+      - Open the Un-allocated list: the moved leads have no assigned employee and no sub-status.
+    check: status_move
+    params: {from: ACTIVE, to: UNALLOCATED, cleared: true}
+    message: At least one lead moved from Active to Un-allocated, with its assignee and sub-status cleared
+
+  - id: rc-07-history
+    order: 7
+    title: Read a lead's assignment history
+    topic: activity-log
+    practice_role: Telecaller
+    route: /execution
+    goal: >-
+      In Execution, open the lead "{lead_name}" and read its Activity Logs. Who assigned this lead to you, and on
+      which date? Type the name and the date (dd-mm-yyyy).
+    question: "Name and date, for example: Practice Supervisor 05-11-2026"
+    hints:
+      - Pick the lead in your campaign queue; the Activity Logs card is at the bottom of the page.
+      - Assignment entries show who did it, when, and "Assigned to ...".
+    check: history_answer
+    message: The right person and date for the lead's first assignment
+
+  - id: rc-08-comment-attachment
+    order: 8
+    title: Add a comment and an attachment to a lead
+    topic: activity-log
+    practice_role: Telecaller
+    route: /execution
+    goal: Add a comment and an attachment (a PDF or an image) to the activity log of the same lead.
+    hints:
+      - Use "Comments" and "Attachment" in Action areas, or "Add comment" / "Add attachment" in Activity Logs.
+      - Allowed files are PDF, PNG and JPG up to 10 MB.
+    check: comment_and_attachment
+    message: A comment and an attachment on the same lead
+
+  - id: rc-09-bulk-void
+    order: 9
+    title: (Supervisor) Bulk-move one employee's Void leads to another user
+    topic: status-moves
+    practice_role: Supervisor
+    route: /dashboard
+    goal: >-
+      On the Dashboard, open the Void card, choose a campaign and an employee row with Void leads, and use
+      Move → "Move to Another User" to give all of that employee's Void leads to someone else.
+    hints:
+      - Click the "Void" card, then "Move" on an employee row.
+      - Choose "Move to Another User", pick the new employee and confirm.
+    check: bulk_void_move
+    message: All Void leads of one employee in a campaign now belong to another employee
+
+  - id: rc-10-role
+    order: 10
+    title: (Admin) Create a role with only Execution and Dashboard
+    topic: roles-permissions
+    practice_role: Admin
+    route: /roles-permission
+    goal: >-
+      In Roles and Permissions, create a new role and give it only two permissions: Execution view and
+      Dashboard view.
+    hints:
+      - Open Roles and Permissions from the menu and add a role with a new name.
+      - Tick only Operation → Execution → View and Operation → Dashboard → View, then save.
+    check: new_role
+    params: {permissions: [execution-view, dashboard-view]}
+    message: A new role whose only permissions are execution-view and dashboard-view

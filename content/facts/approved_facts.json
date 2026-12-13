@@ -1,0 +1,32 @@
+{
+  "_note": "Facts the AI Trainer may state. Every fact comes from the real CRM code (see 'source'). Nothing about what scheme codes mean or are worth is here: that needs sir's confirmation (ASSUMPTION A-113). The Compliance Guard and practice-call scoring use ONLY this file. An admin must approve it in Content admin before Ask the Trainer uses it.",
+  "facts": [
+    {"id": "lead-statuses", "topic": "lead-lifecycle", "text": "A lead in a campaign has one status: UNALLOCATED, ACTIVE, CONVERTED, VOID or INACTIVE. New leads start UNALLOCATED; the first assignment makes them ACTIVE.", "source": "LeadStatus enum, CampaignLeadService"},
+    {"id": "sub-statuses", "topic": "lead-lifecycle", "text": "Sub-statuses are HOT, WARM, COLD, RNR, NOT_INTERESTED and NOT_NOW.", "source": "LeadSubstatus enum"},
+    {"id": "manual-moves", "topic": "status-moves", "text": "Status changes are manual only. Moving to Un-allocated clears the assignee and the sub-status; moving to Converted clears the sub-status.", "source": "CampaignLeadService.updateLeadStatus"},
+    {"id": "round-robin", "topic": "assignment", "text": "Leads are assigned round-robin across the selected employees. The first assignment sets ACTIVE; a reassignment keeps the current status.", "source": "LeadAssignmentService"},
+    {"id": "already-assigned", "topic": "assignment", "text": "A lead that belongs to a different employee cannot be assigned again without a reassignment: 'Lead is already assigned to a different employee'.", "source": "LeadAssignmentService, ErrorCode LEAD_ALREADY_ASSIGNED"},
+    {"id": "import-header", "topic": "campaign-import", "text": "A lead file (csv, xlsx, xls, docx or pdf) has the header Lead Name, Phone Number, Email Address.", "source": "LeadFileParserAdapter, backend/sample"},
+    {"id": "import-counts", "topic": "campaign-import", "text": "An import reports imported, duplicates (phone already in the campaign) and skipped (no name, bad phone or bad email) rows.", "source": "CampaignLeadService.addLeadsToCampaign"},
+    {"id": "campaign-name-unique", "topic": "campaign-import", "text": "Campaign name and category are required, and the campaign name must be unique.", "source": "CampaignService"},
+    {"id": "kyc-complete", "topic": "member-kyc", "text": "Member KYC is COMPLETE when any Aadhaar, PAN, Passport or Driving Licence number is present; otherwise INCOMPLETE.", "source": "MemberService"},
+    {"id": "login-lock", "topic": "crm-basics", "text": "A login is locked after 5 wrong passwords.", "source": "AuthService"},
+    {"id": "dashboard-view", "topic": "roles-permissions", "text": "Dashboard view is always granted; campaign add or edit includes upload leads.", "source": "screenPermissionDefinitions.js"},
+    {"id": "dispose-outcomes", "topic": "dispose-flow", "text": "Dispose lead call outcomes: Connected - Interested, Connected - Not Interested, RNR (Ring No Response), Call Back / Follow Up Required, Wrong Number, Line Busy.", "source": "CallAreaSection.jsx"}
+  ],
+  "dispose_mapping": {
+    "_status": "needs confirmation (ASSUMPTION A-100)",
+    "CONNECTED_INTERESTED": ["HOT", "WARM"],
+    "CONNECTED_NOT_INTERESTED": ["NOT_INTERESTED"],
+    "RNR": ["RNR"],
+    "BUSY": ["RNR"],
+    "FOLLOW_UP": ["NOT_NOW"],
+    "WRONG_NUMBER": []
+  },
+  "scheme_codes": {
+    "_status": "needs confirmation (ASSUMPTION A-113)",
+    "codes": ["3x30", "4x40", "5x50"],
+    "rule": "Pick the code the customer was interested in exactly as the dialog shows it. Never explain the meaning or the amount of a scheme code to a customer."
+  },
+  "approved_numbers": []
+}

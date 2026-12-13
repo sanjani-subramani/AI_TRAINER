@@ -1,0 +1,6 @@
+id: tour-assign-leads
+title: Assign leads
+route: /assign-leads
+steps:
+  - {target: assign-employee-picker, title: "Pick employees", text: "Tick the employees who should get leads. Leads are shared round-robin between them."}
+  - {target: assign-employees-continue, title: "Continue", text: "Then Proceed to pick the leads."}

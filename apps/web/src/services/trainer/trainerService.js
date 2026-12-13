@@ -1,0 +1,105 @@
+import { apiClient } from "../api/client";
+
+// TRAINING CLONE: AI Trainer endpoints of the clone backend (/trainer/*). Not part of the real CRM.
+const json = (body) => JSON.stringify(body ?? {});
+const data = (res) => res?.data;
+const quiet = { showLoader: false };
+
+export const trainerService = {
+  async overview() {
+    return data(await apiClient("/trainer/overview", quiet));
+  },
+  async context(route) {
+    return data(await apiClient(`/trainer/context?route=${encodeURIComponent(route || "/")}`, quiet));
+  },
+  async setPracticeRole(role) {
+    return data(await apiClient("/trainer/practice-role", { method: "POST", body: json({ role }) }));
+  },
+  async resetSandbox() {
+    return data(await apiClient("/trainer/sandbox/reset", { method: "POST" }));
+  },
+  async lesson(id, lang = "en") {
+    return data(await apiClient(`/trainer/lessons/${encodeURIComponent(id)}?lang=${lang}`, quiet));
+  },
+  async completeLesson(id) {
+    return data(await apiClient(`/trainer/lessons/${encodeURIComponent(id)}/complete`, { ...quiet, method: "POST" }));
+  },
+  async quiz(id) {
+    return data(await apiClient(`/trainer/quizzes/${encodeURIComponent(id)}`, quiet));
+  },
+  async submitQuiz(id, answers, mode = "quiz") {
+    return data(await apiClient(`/trainer/quizzes/${encodeURIComponent(id)}/submit`, {
+      method: "POST",
+      body: json({ answers, mode }),
+    }));
+  },
+  async remedial() {
+    return data(await apiClient("/trainer/remedial", quiet));
+  },
+  async teachBack(topic, text, language = "en") {
+    return data(await apiClient("/trainer/teachback", { method: "POST", body: json({ topic, text, language }) }));
+  },
+  async tasks() {
+    return data(await apiClient("/trainer/tasks", quiet));
+  },
+  async startTask(id) {
+    return data(await apiClient(`/trainer/tasks/${encodeURIComponent(id)}/start`, { method: "POST" }));
+  },
+  async checkTask(id, answer) {
+    return data(await apiClient(`/trainer/tasks/${encodeURIComponent(id)}/check`, {
+      method: "POST",
+      body: json(answer === undefined ? {} : { answer }),
+    }));
+  },
+  async hint(id) {
+    return data(await apiClient(`/trainer/tasks/${encodeURIComponent(id)}/hint`, { ...quiet, method: "POST" }));
+  },
+  async tours(route) {
+    const q = route ? `?route=${encodeURIComponent(route)}` : "";
+    return data(await apiClient(`/trainer/tours${q}`, quiet));
+  },
+  async completeTour(id) {
+    return data(await apiClient(`/trainer/tours/${encodeURIComponent(id)}/complete`, { ...quiet, method: "POST" }));
+  },
+  async ask(question, route, language = "en") {
+    return data(await apiClient("/trainer/ask", { method: "POST", body: json({ question, route, language }) }));
+  },
+  async askFeedback(id, helpful) {
+    return data(await apiClient(`/trainer/ask/${id}/feedback`, { ...quiet, method: "POST", body: json({ helpful }) }));
+  },
+  async readiness() {
+    return data(await apiClient("/trainer/readiness", quiet));
+  },
+  async trainees() {
+    return data(await apiClient("/trainer/trainees"));
+  },
+  async trainee(userName) {
+    return data(await apiClient(`/trainer/trainees/${encodeURIComponent(userName)}`));
+  },
+  async signoff(userName, decision, note) {
+    return data(await apiClient(`/trainer/trainees/${encodeURIComponent(userName)}/signoff`, {
+      method: "POST",
+      body: json({ decision, note }),
+    }));
+  },
+  async content() {
+    return data(await apiClient("/trainer/content"));
+  },
+  async contentRaw(path) {
+    return data(await apiClient(`/trainer/content/raw?path=${encodeURIComponent(path)}`));
+  },
+  async setContentStatus(path, status) {
+    return data(await apiClient("/trainer/content/status", { method: "POST", body: json({ path, status }) }));
+  },
+  async downloadPracticeFile(name) {
+    const blob = await apiClient(`/trainer/practice-files/${encodeURIComponent(name)}`, { responseType: "blob" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  },
+};

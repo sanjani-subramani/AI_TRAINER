@@ -36,6 +36,8 @@ class ErrorCodes:
     DOCUMENT_TYPE_NOT_SUPPORTED = "DOCUMENT_TYPE_NOT_SUPPORTED"
     METADATA_EXTRACTION_FAILED = "METADATA_EXTRACTION_FAILED"
     PERMISSION_DENIED = "PERMISSION_DENIED"
+    # TRAINING CLONE only (AI Trainer)
+    AI_SERVICE_UNAVAILABLE = "AI_SERVICE_UNAVAILABLE"
 
 
 def http_status_text(code: int) -> str:
@@ -108,7 +110,7 @@ def business_status(code: str) -> int:
         return 415
     if code == ErrorCodes.FILE_TOO_LARGE:
         return 413
-    if code == ErrorCodes.FILE_STORAGE_ERROR:
+    if code in (ErrorCodes.FILE_STORAGE_ERROR, ErrorCodes.AI_SERVICE_UNAVAILABLE):
         return 503
     if code == ErrorCodes.DOCUMENT_TYPE_NOT_SUPPORTED:
         return 400

@@ -43,8 +43,30 @@ New clone-only files used by the page: `src/services/execution/executionService.
 `activityGroups` shape the real `ActivityLogsSection` already renders. `ActivityLogsSection` and
 `MemberDetailsSection` themselves are unchanged.
 
+## Phase E: AI Trainer on the real screens
+
+Only attributes and one mount point were added to the real screens; behaviour is unchanged.
+
+| File | Change | Why |
+|---|---|---|
+| `src/components/shared/Layout/Layout.jsx` | Mounts `<TrainerDrawer />` (the "AI Trainer" button and drawer) after the page content | §7: drawer on every page |
+| `src/services/api/axios.interceptor.js` | Adds the `X-Training-Sandbox` header when a supervisor has chosen to view a trainee's practice data (kept in `sessionStorage`, this tab only) | §4.2: supervisors can view trainee sandboxes (ASSUMPTION A-131) |
+| `src/pages/Dashboard/sections/DashboardContentAreaSection/DashboardContentAreaSection.jsx` | `data-tour` on: status cards grid (`dashboard-cards`), date-range button (`dashboard-date-range`), trend chart (`dashboard-trend-chart`), campaign list title (`dashboard-campaign-list`), Add new campaign button (`dashboard-add-campaign`) | §7 guided tours |
+| `src/components/CampaignComponent/CampaignComponent.jsx` | `data-tour` on the Campaign name input (`campaign-name`) and the Upload Leads button (`campaign-upload-leads`) | §7 guided tours |
+| `src/pages/AssignLeads/EmployeeInformation.jsx` | `data-tour` on the employee table (`assign-employee-picker`) and Continue (`assign-employees-continue`) | §7 guided tours |
+| `src/pages/AssignLeads/CampaignLeadsListSection.jsx` | `data-tour` on the leads table (`assign-lead-picker`) and Continue (`assign-leads-continue`) | §7 guided tours |
+| `src/pages/Execution/sections/CampaignQueueSection/CampaignQueueSection.jsx` | `data-tour` on the queue table (`execution-queue`) and the Campaign select (`execution-campaign-select`) | §7 guided tours |
+| `src/pages/Execution/sections/CallAreaSection/CallAreaSection.jsx` | `data-tour` on the active-call card (`execution-active-call`), Dispose lead (`execution-dispose-button`) and Action areas (`execution-action-areas`) | §7 guided tours |
+| `src/pages/MemberView/sections/MemberDetailsSection/MemberDetailsSection.jsx` | `data-tour="member-details"` on the section title | §7 guided tours |
+| `src/pages/MemberView/sections/ActivityLogsSection/ActivityLogsSection.jsx` | `data-tour="activity-logs"` on the section title | §7 guided tours |
+
 ## New trainer-only files (not part of the real code)
 
 | File | Purpose |
 |---|---|
 | `src/trainer/TrainingModeStrip/*` | The "TRAINING MODE — practice data, not the real CRM" strip and its test |
+| `src/trainer/TrainerDrawer/*` | AI Trainer drawer: This page (tasks, tours, Practise as), Learn (lessons, quiz with Sure/Unsure, Remedial Tutor, teach-back), Ask, Progress (readiness, practice files, reset), and for staff Trainees (sign-off, view sandbox) and Content (draft / approved). Tests for the drawer, the quiz and the task card |
+| `src/trainer/TourOverlay/*` | Highlights the `data-tour` elements step by step |
+| `src/trainer/Markdown/*` | Small Markdown renderer for lessons (no raw HTML) and its test |
+| `src/services/trainer/trainerService.js` (+ test) | Calls the clone backend's `/trainer/*` endpoints through the real `apiClient` |
+| `src/services/trainer/viewSandbox.js` | Remembers which trainee's practice data a supervisor is viewing (this browser tab only) |

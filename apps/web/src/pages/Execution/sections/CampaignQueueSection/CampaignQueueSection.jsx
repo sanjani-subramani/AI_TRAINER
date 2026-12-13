@@ -155,7 +155,7 @@ export const CampaignQueueSection = ({
             />
 
             {campaigns && (
-              <FormControl size="small" sx={{ minWidth: 170, ...FILTER_CONTROL_SX }}>
+              <FormControl size="small" sx={{ minWidth: 170, ...FILTER_CONTROL_SX }} data-tour="execution-campaign-select">
                 <InputLabel id="campaign-filter-label">Campaign</InputLabel>
                 <Select
                   labelId="campaign-filter-label"
@@ -265,6 +265,7 @@ export const CampaignQueueSection = ({
 
           {/* Table Container */}
           <TableContainer
+            data-tour="execution-queue"
             component={Paper}
             elevation={0}
             sx={{

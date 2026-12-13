@@ -932,6 +932,7 @@ export const DashboardContentAreaSection = ({
                 <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap">
                   <Button
                     aria-describedby={calendarId}
+                    data-tour="dashboard-date-range"
                     onClick={handleCalendarClick}
                     variant="outlined" startIcon={<CalendarTodayOutlinedIcon sx={{ fontSize: 16 }}/>} sx={{
             textTransform: "none",
@@ -1031,6 +1032,7 @@ export const DashboardContentAreaSection = ({
                         <Button
                           type="button"
                           variant="contained"
+                          data-tour="dashboard-add-campaign"
                           disabled={isAllCampaigns ? !canAddCampaign : !canEditCampaign}
                           endIcon={<AddIcon sx={{ fontSize: 16 }} />}
                           onClick={() => {
@@ -1075,6 +1077,7 @@ export const DashboardContentAreaSection = ({
                 <Loading label="Loading dashboard statistics..." />
               ) : (
               <Box
+                data-tour="dashboard-cards"
                 sx={{
                   display: "grid",
                   gridTemplateColumns: {
@@ -1204,7 +1207,7 @@ export const DashboardContentAreaSection = ({
             display: "flex",
             flexDirection: "column",
         }}>
-                <Box sx={chartPanelLayoutSx}>
+                <Box sx={chartPanelLayoutSx} data-tour="dashboard-trend-chart">
                   <Box sx={{ width: "100%" }}>
                     <Typography variant="subtitle2" sx={{ fontWeight: 600, color: "#111827" }}>
                       {selectedCampaignName}
@@ -1370,7 +1373,7 @@ export const DashboardContentAreaSection = ({
         }}>
                       {selectedCardIcon}
                     </Box>
-                    <Typography variant="body1" color="text.primary">
+                    <Typography variant="body1" color="text.primary" data-tour="dashboard-campaign-list">
                       {campaignListTitle}
                     </Typography>
                   </Stack>

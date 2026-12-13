@@ -1,34 +1,27 @@
 ---
 id: compliance
-title: What you must never say
+title: What you must never say or do
 topic: compliance
-roles: [all]
+order: 120
 minutes: 2
 risky: true
 ---
-# What you must never say
-
-Some sentences can mislead a customer or break the law. They are **not allowed** on any call.
+# What you must never say or do
 
 ## Never promise
-
-- "Guaranteed returns" or "fixed returns" – chit dividends change every month.
-- "100% safe", "no risk at all".
-- "You will surely win the auction in month 2" – auctions decide who wins.
-- "Your money doubles" or any return percentage.
-- A number that is not in the approved scheme facts.
+- "Guaranteed returns", "fixed returns", "your money doubles", or any return percentage.
+- "100% safe" or "no risk at all".
+- "You will surely win the auction" or a specific month to get the money.
+- Any figure that is not in the approved facts.
 
 ## Never do
-
-- Never ask for the customer's OTP, card PIN or net-banking password.
-- Never tell the customer to pay cash to your personal account.
-- Never pressure: "offer valid only today" when it is not true.
+- Never ask for an **OTP**, card **PIN**, **CVV** or net-banking **password**.
+- Never ask a customer to pay into a **personal** account.
+- Never pressure with false deadlines ("offer valid only today").
 - Never share another customer's details.
 
 ## Do say
+- "I will confirm that and call you back."
+- "Please visit the branch; they will explain the details and documents."
 
-- "Dividends depend on the auction each month."
-- "The group is registered with the Registrar of Chits."
-- "I will confirm that figure and call you back."
-
-If a customer complains, note it in the comments and inform your supervisor the same day.
+If a customer complains, write it in the comments and tell your supervisor the same day.

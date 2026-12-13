@@ -11,6 +11,7 @@ TMP = Path(tempfile.mkdtemp(prefix="kcpl_api_tests_"))
 os.environ["DATABASE_URL"] = f"sqlite:///{(TMP / 'test.db').as_posix()}"
 os.environ["STORAGE_DIR"] = str(TMP / "storage")
 os.environ["JWT_SECRET"] = "test-only-secret-" + "x" * 64
+os.environ["AI_SERVICE_URL"] = "http://127.0.0.1:9"  # never a running AI service: tests see the offline path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import pytest  # noqa: E402

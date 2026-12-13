@@ -1,0 +1,6 @@
+id: tour-assign-campaign-leads
+title: Pick the leads to assign
+route: /assign-campaign-leads
+steps:
+  - {target: assign-lead-picker, title: "Pick leads", text: "Tick the leads to assign. The first assignment makes them Active."}
+  - {target: assign-leads-continue, title: "Assign", text: "Continue, then Proceed. A lead that belongs to someone else needs a reassignment."}

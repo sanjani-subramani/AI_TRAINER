@@ -448,6 +448,7 @@ export const CallAreaSection = ({
             <Button
               variant="outlined"
               size="small"
+              data-tour="execution-dispose-button"
               onClick={() => setDisposeModalOpen(true)}
               sx={{
                 color: "#222B45",
@@ -472,6 +473,7 @@ export const CallAreaSection = ({
           {/* Right Side: Active Caller Floating Card */}
           <Paper
             elevation={0}
+            data-tour="execution-active-call"
             sx={{
               border: "1px solid #FF4A00",
               borderRadius: "12px",
@@ -548,6 +550,7 @@ export const CallAreaSection = ({
           useFlexGap
         >
           <Typography
+            data-tour="execution-action-areas"
             sx={{
               fontSize: "14px",
               fontWeight: 700,

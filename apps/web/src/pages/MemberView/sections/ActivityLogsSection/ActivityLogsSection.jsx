@@ -302,6 +302,7 @@ export const ActivityLogsSection = ({
               fontWeight: 600,
               color: "#111827",
             }}
+            data-tour="activity-logs"
           >
             Activity Logs
           </Typography>

@@ -1,6 +1,7 @@
 import axios from "axios";
 import { authService } from "../auth/authService";
 import { API_BASE_URL } from "./config";
+import { viewSandbox } from "../trainer/viewSandbox";
 
 export const BACKEND_IAP_SESSION_REQUIRED_EVENT = "backend-iap-session-required";
 
@@ -52,6 +53,12 @@ api.interceptors.request.use(
     }
 
     config.headers["X-Requested-With"] = "XMLHttpRequest";
+
+    // TRAINING CLONE: supervisor viewing a trainee's practice data (read-only).
+    const viewing = viewSandbox.get();
+    if (viewing?.sandbox) {
+      config.headers["X-Training-Sandbox"] = viewing.sandbox;
+    }
 
     // Let the browser set multipart boundary for FormData uploads.
     if (config.data instanceof FormData && config.headers) {

@@ -1,0 +1,11 @@
+id: tour-execution
+title: Working your queue in Execution
+route: /execution
+steps:
+  - {target: execution-campaign-select, title: "Campaign", text: "Pick one campaign or all of them. The queue shows your Active leads."}
+  - {target: execution-queue, title: "Your queue", text: "Click a lead to start a call. In training the call is simulated: nothing is dialled."}
+  - {target: execution-active-call, title: "The call", text: "The customer and the call timer. Click it for the in-call controls and End Call."}
+  - {target: execution-dispose-button, title: "Dispose lead", text: "After every call: Call Outcome, follow-up for call-backs, product interest and remarks."}
+  - {target: execution-action-areas, title: "Action areas", text: "Comments, attachments, and WhatsApp / SMS / Email (simulated: saved to the log, never sent)."}
+  - {target: member-details, title: "Lead details", text: "Contact details, branch, assignee, sub-status, follow-up date and your last remark."}
+  - {target: activity-logs, title: "Activity log", text: "Calls, dispositions, comments, attachments and assignment history, day by day."}

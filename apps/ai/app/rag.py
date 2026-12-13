@@ -95,26 +95,25 @@ def inr(n: int | float) -> str:
     return ",".join(parts + [tail])
 
 
+FACTS_FILE = "facts/approved_facts.json"
+
+
 def _fact_chunks(root: Path) -> list[Chunk]:
-    p = root / "facts" / "schemes.json"
+    """One chunk per approved fact (facts taken from the real CRM code). Scheme codes are never explained."""
+    p = root / FACTS_FILE
     if not p.exists():
         return []
     f = json.loads(p.read_text(encoding="utf-8"))
-    rel = "facts/schemes.json"
     out = []
-    for s in f.get("schemes", []):
-        t = (f"Scheme {s['code']}: chit value ₹{inr(s['chit_value'])}, {s['months']} months, {s['members']} members, "
-             f"monthly installment ₹{inr(s['installment'])}.")
-        out.append(Chunk(rel, f"Approved scheme facts › {s['code']}", "scheme-facts", t, tokenize(t + " " + s["code"])))
-    c = f.get("company", {})
-    t = (f"Foreman's commission is {c.get('foreman_commission_pct')}% of the chit value. GST of {c.get('gst_on_commission_pct')}% "
-         f"is charged on the commission. A bid must be between {c.get('min_bid_pct')}% and {c.get('max_bid_pct')}% of the chit value. "
-         f"{c.get('first_month', '')} {c.get('regulation', '')}")
-    out.append(Chunk(rel, "Approved scheme facts › Company", "scheme-facts", t, tokenize(t)))
-    docs = ", ".join(f.get("documents_for_joining", []))
-    out.append(Chunk(rel, "Approved scheme facts › Documents", "scheme-facts", f"Documents needed to join: {docs}.", tokenize("documents join kyc " + docs)))
-    modes = ", ".join(f.get("payment_modes", []))
-    out.append(Chunk(rel, "Approved scheme facts › Payment modes", "scheme-facts", f"Payment modes accepted: {modes}.", tokenize("payment modes pay " + modes)))
+    for fact in f.get("facts", []):
+        t = fact["text"]
+        out.append(Chunk(FACTS_FILE, f"Approved facts › {fact['id']}", fact.get("topic", "facts"), t, tokenize(t)))
+    sc = f.get("scheme_codes") or {}
+    if sc:
+        t = (f"Scheme codes {', '.join(sc.get('codes', []))}: {sc.get('rule', '')} "
+             f"Their meaning and amounts are not confirmed for training.")
+        out.append(Chunk(FACTS_FILE, "Approved facts › scheme codes", "scheme-codes", t,
+                         tokenize(t + " scheme code product interest worth mean amount")))
     return out
 
 
@@ -138,7 +137,7 @@ class Index:
         return files
 
     def refresh(self) -> None:
-        files = self._files() + [self.root / "facts" / "schemes.json"]
+        files = self._files() + [self.root / FACTS_FILE]
         mt = max((f.stat().st_mtime for f in files if f.exists()), default=0)
         if mt <= self.mtime and self.chunks:
             return
@@ -214,7 +213,13 @@ def _units(text: str) -> list[tuple[str, str]]:
     heading = ""
     lines: list[tuple[int, str]] = []
     for raw in text.splitlines():
-        if not raw.strip() or raw.count("|") >= 2:
+        if not raw.strip():
+            continue
+        if raw.count("|") >= 2:  # a markdown table row becomes one sentence: "cell 1 – cell 2 – ..."
+            cells = [re.sub(r"[*`]", "", c).strip() for c in raw.strip().strip("|").split("|")]
+            if all(re.fullmatch(r":?-+:?", c) for c in cells if c):
+                continue
+            lines.append((0, " – ".join(c for c in cells if c) + "."))
             continue
         bare = raw.strip()
         if raw.lstrip().startswith("#") or (bare.startswith('**"') and bare.endswith('"**')):
@@ -309,7 +314,8 @@ def _numbers_grounded(answer: str, context: str) -> bool:
 
 
 def answer(question: str, language: str = "en", approved: list[str] | None = None) -> dict:
-    allowed = set(approved) if approved else None  # None = all content (draft content is labelled in the UI)
+    # None = all content (only when the caller did not ask for approved-only); an empty list = nothing approved yet
+    allowed = set(approved) if approved is not None else None
     hits = INDEX.search(question, k=4, allowed=allowed, lang=language)
     hits = [h for h in hits if h[0] >= settings.ask_min_score]
     sources = [{"path": c.path, "title": c.title, "topic": c.topic, "score": round(s, 2), "excerpt": c.text[:240]} for s, c in hits]

@@ -483,6 +483,7 @@ export const CampaignLeadsListSection = () => {
                         variant="contained"
                         disableElevation
                         disabled={!canContinue || isAssigning}
+                        data-tour="assign-leads-continue"
                         onClick={handleOpenAssignContinue}
                         sx={{
                           height: FILTER_CONTROL_HEIGHT,
@@ -557,6 +558,7 @@ export const CampaignLeadsListSection = () => {
               <Divider />
 
               <TableContainer
+                data-tour="assign-lead-picker"
                 sx={{
                   width: "100%",
                   overflowX: "auto",

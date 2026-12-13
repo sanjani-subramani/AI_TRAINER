@@ -1,6 +1,7 @@
 // End-to-end flow on the real (copied) CRM screens against the Python clone backend:
 // supervisor logs in -> dashboard -> creates a campaign with a lead file -> assigns the leads round-robin
-// -> trainee1 works the lead in Execution and disposes it -> supervisor moves the leads back to Un-allocated.
+// -> trainee1 starts an AI Trainer task, works a lead in Execution, disposes it and the task check passes
+// -> supervisor moves the leads back to Un-allocated.
 // All data here is generated practice data.
 const { test, expect } = require("@playwright/test");
 
@@ -121,6 +122,15 @@ test("trainee1 works the queue in Execution and disposes a lead as RNR", async (
   await page.getByRole("option", { name: /Diwali Savings Drive/ }).click();
   await expect(page.getByText(/Trainee One's Diwali Savings Drive queue/)).toBeVisible();
 
+  // AI Trainer drawer: start practice task 4 ("Dispose a lead as RNR") before doing the work.
+  await page.getByTestId("trainer-fab").click();
+  const drawer = page.getByTestId("trainer-drawer");
+  const task = drawer.getByTestId("task-rc-04-rnr");
+  await task.getByRole("button", { name: /^(Start|Restart)$/ }).click();
+  await expect(task.getByText("Started")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(drawer).toBeHidden();
+
   const leadButton = page.getByRole("button", { name: /View details for / }).first();
   const leadName = (await leadButton.getAttribute("aria-label")).replace("View details for ", "");
   await leadButton.click();
@@ -146,6 +156,13 @@ test("trainee1 works the queue in Execution and disposes a lead as RNR", async (
   const lead = (await res.json()).data.data.find((l) => l.customerName === leadName);
   expect(lead.substatus).toBe("RNR");
   expect(lead.leadStatus).toBe("ACTIVE"); // status never changes from the dispose dialog
+
+  // Back in the drawer: type the RNR lead's phone number and check the task against the sandbox.
+  await page.getByTestId("trainer-fab").click();
+  await task.getByTestId("task-answer-rc-04-rnr").fill(lead.phoneNumber);
+  await task.getByTestId("task-check-rc-04-rnr").click();
+  await expect(task.getByText("Passed")).toBeVisible();
+  await expect(task.getByText("You typed the phone number of the RNR lead")).toBeVisible();
 });
 
 test("supervisor moves the campaign's active leads back to Un-allocated", async ({ page, request }) => {

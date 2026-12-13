@@ -1,0 +1,9 @@
+id: tour-dashboard
+title: The Dashboard
+route: /dashboard
+steps:
+  - {target: dashboard-cards, title: "Status cards", text: "All, Un-allocated, Active, Converted, Void and Inactive. Click a card to see its campaign list below."}
+  - {target: dashboard-date-range, title: "Date range", text: "Leads are counted by the date they were added to a campaign. This Month till day is the default."}
+  - {target: dashboard-trend-chart, title: "Trend chart", text: "Always 10 points; the last point is the end date. Hourly for one day, daily up to 70 days, then weekly, then monthly."}
+  - {target: dashboard-campaign-list, title: "Campaign list", text: "Each row has an action: Assign for Un-allocated, Move for the other cards."}
+  - {target: dashboard-add-campaign, title: "Add new campaign", text: "Supervisors create campaigns here and can upload a lead file at the same time."}

@@ -1,0 +1,7 @@
+id: tour-campaign-create
+title: Create a campaign and upload leads
+route: /dashboard
+steps:
+  - {target: dashboard-add-campaign, title: "Open the form", text: "Press Add new campaign. (You need the campaign-add permission: Practise as Supervisor.)"}
+  - {target: campaign-name, title: "Campaign name", text: "Required and unique. Category is required too; pick a priority and the date.", optional: true}
+  - {target: campaign-upload-leads, title: "Upload Leads", text: "Choose a csv, xlsx, xls, docx or pdf file with the header Lead Name, Phone Number, Email Address.", optional: true}

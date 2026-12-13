@@ -8,6 +8,7 @@ import { PageLoaderContainer } from "../PageLoader";
 import { usePageLoaderVisible } from "../../../hooks/usePageLoaderVisible";
 import { ROUTES } from "../../../utils/constants";
 import { TrainingModeStrip } from "../../../trainer/TrainingModeStrip";
+import { TrainerDrawer } from "../../../trainer/TrainerDrawer";
 
 export const Layout = ({ children, showTopbar = true, showSidebar = true }) => {
   const location = useLocation();
@@ -58,6 +59,8 @@ export const Layout = ({ children, showTopbar = true, showSidebar = true }) => {
           </Box>
         </Box>
       </Box>
+      {/* TRAINING CLONE: AI Trainer drawer on every page */}
+      <TrainerDrawer />
     </Box>
   );
 };

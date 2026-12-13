@@ -2,24 +2,24 @@
 id: objection-handling
 title: Handling common objections
 topic: objection-handling
-roles: [telecaller, dsr]
+order: 110
 minutes: 2
 ---
 # Handling common objections
 
-Use the **Listen – Acknowledge – Answer – Check** pattern.
+Use **Listen – Acknowledge – Answer – Check**.
 
-**"Is my money safe?"**
-Acknowledge the worry. Explain that every KCPL chit group is registered with the Registrar of Chits before it starts, that records are kept for every member, and that receipts are given for every payment. Offer to share the registration details. Never say "100% guaranteed".
+**"Is my money safe?"** Acknowledge the worry. Explain only what is approved, offer a branch visit, and offer
+to have the branch share the documents. Never say "100% safe" or "guaranteed".
 
-**"The installment is too high."**
-Ask what monthly amount is comfortable. Suggest a smaller scheme (for example 3x30 at ₹10,000 a month instead of 5x25 at ₹20,000). Remind them that dividends reduce the amount actually paid.
+**"The installment is too high."** Ask what monthly amount is comfortable and note it in the remarks. Do not
+quote scheme amounts that are not approved: "I will check the plans that fit this budget and call you back."
 
-**"I had a bad experience with another chit company."**
-Apologise for what happened to them. Don't criticise other companies. Explain how KCPL works and offer a branch visit.
+**"I had a bad experience with another company."** Apologise for what happened. Don't criticise anyone.
+Offer a branch visit.
 
-**"I am busy, call later."**
-Respect it. Ask for an exact day and time, set it as the follow-up date and keep the promise.
+**"I am busy, call later."** Respect it. Ask for an exact day and time, dispose as **Call Back / Follow Up
+Required** with that time, and keep the promise.
 
-**"I'll think about it."**
-Ask what information would help them decide. Offer to send the details on WhatsApp, and agree on a follow-up date.
+**"I'll think about it."** Ask what would help them decide, agree a follow-up date, and dispose the lead
+accordingly.

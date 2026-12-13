@@ -460,6 +460,152 @@ class StoredFile(SandboxMixin, Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
+class LeadImportLog(SandboxMixin, Base):
+    """TRAINING CLONE ONLY: the summary of each lead import, so practice task 1 can check the trainee read it."""
+
+    __tablename__ = "lead_import_log"
+    campaign_id: Mapped[int] = mapped_column(Integer, index=True)
+    file_name: Mapped[str | None] = mapped_column(String(255))
+    total_records: Mapped[int] = mapped_column(Integer, default=0)
+    imported: Mapped[int] = mapped_column(Integer, default=0)
+    duplicates: Mapped[int] = mapped_column(Integer, default=0)
+    skipped: Mapped[int] = mapped_column(Integer, default=0)
+    created_by: Mapped[str] = mapped_column(String(100))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+# --------------------------------------------------------------------------------------
+# AI Trainer tables (global, keyed by the training login user name). A sandbox reset keeps them.
+# --------------------------------------------------------------------------------------
+class TaskAttempt(Base):
+    __tablename__ = "trainer_task_attempt"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_name: Mapped[str] = mapped_column(String(100), index=True)
+    task_id: Mapped[str] = mapped_column(String(80))
+    sandbox_id: Mapped[str] = mapped_column(String(64))
+    status: Mapped[str] = mapped_column(String(20), default="started")  # started | passed | failed
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    checks: Mapped[int] = mapped_column(Integer, default=0)
+    hints_used: Mapped[int] = mapped_column(Integer, default=0)
+    params: Mapped[dict | None] = mapped_column(JSON)  # e.g. the lead picked for a question
+    answer: Mapped[str | None] = mapped_column(Text)
+    feedback: Mapped[list | None] = mapped_column(JSON)
+    __table_args__ = (UniqueConstraint("user_name", "task_id", name="uq_task_attempt"),)
+
+
+class LessonProgress(Base):
+    __tablename__ = "trainer_lesson_progress"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_name: Mapped[str] = mapped_column(String(100), index=True)
+    lesson_id: Mapped[str] = mapped_column(String(80))
+    completed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    __table_args__ = (UniqueConstraint("user_name", "lesson_id", name="uq_lesson_progress"),)
+
+
+class AnswerLog(Base):
+    """One quiz answer with the trainee's Sure / Unsure confidence."""
+
+    __tablename__ = "trainer_answer_log"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_name: Mapped[str] = mapped_column(String(100), index=True)
+    quiz_id: Mapped[str] = mapped_column(String(80))
+    question_id: Mapped[str] = mapped_column(String(80))
+    topic: Mapped[str] = mapped_column(String(80))
+    risky: Mapped[bool] = mapped_column(Boolean, default=False)
+    chosen: Mapped[int | None] = mapped_column(Integer)
+    correct: Mapped[bool] = mapped_column(Boolean)
+    confidence: Mapped[str] = mapped_column(String(10))  # sure | unsure
+    source: Mapped[str] = mapped_column(String(20), default="quiz")  # quiz | retest
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class TeachBack(Base):
+    __tablename__ = "trainer_teachback"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_name: Mapped[str] = mapped_column(String(100), index=True)
+    topic: Mapped[str] = mapped_column(String(80))
+    text: Mapped[str] = mapped_column(Text)
+    score: Mapped[int] = mapped_column(Integer)
+    covered: Mapped[list | None] = mapped_column(JSON)
+    missing: Mapped[list | None] = mapped_column(JSON)
+    wrong: Mapped[list | None] = mapped_column(JSON)
+    engine: Mapped[str] = mapped_column(String(30))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class AskLog(Base):
+    __tablename__ = "trainer_ask_log"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_name: Mapped[str] = mapped_column(String(100), index=True)
+    route: Mapped[str | None] = mapped_column(String(200))
+    question: Mapped[str] = mapped_column(Text)
+    answer: Mapped[str] = mapped_column(Text)
+    sources: Mapped[list | None] = mapped_column(JSON)
+    known: Mapped[bool] = mapped_column(Boolean, default=True)
+    engine: Mapped[str] = mapped_column(String(30))
+    helpful: Mapped[bool | None] = mapped_column(Boolean)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class Signoff(Base):
+    __tablename__ = "trainer_signoff"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    trainee_user_name: Mapped[str] = mapped_column(String(100), index=True)
+    by_user_name: Mapped[str] = mapped_column(String(100))
+    decision: Mapped[str] = mapped_column(String(20))  # approved | needs_work
+    note: Mapped[str | None] = mapped_column(Text)
+    readiness: Mapped[dict | None] = mapped_column(JSON)  # snapshot at sign-off time
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class ContentItem(Base):
+    """Approval state of each content file (lesson, quiz, task file, tour, persona, facts). Only approved
+    content is used by Ask the Trainer, the Compliance Guard and practice calls."""
+
+    __tablename__ = "trainer_content_item"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    path: Mapped[str] = mapped_column(String(300), unique=True)
+    kind: Mapped[str] = mapped_column(String(20))
+    lang: Mapped[str] = mapped_column(String(5))
+    title: Mapped[str] = mapped_column(String(300))
+    status: Mapped[str] = mapped_column(String(20), default="draft")  # draft | approved
+    reviewed_by: Mapped[str | None] = mapped_column(String(100))
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class RoleplaySession(Base):
+    """A practice call with an AI customer (Phase F). Transcript and score stay on this machine."""
+
+    __tablename__ = "trainer_roleplay_session"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_name: Mapped[str] = mapped_column(String(100), index=True)
+    persona_id: Mapped[str] = mapped_column(String(80))
+    language: Mapped[str] = mapped_column(String(5), default="en")
+    campaign_id: Mapped[int | None] = mapped_column(Integer)
+    lead_id: Mapped[int | None] = mapped_column(Integer)
+    call_record_id: Mapped[int | None] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(String(20), default="active")  # active | ended | scored
+    state: Mapped[dict | None] = mapped_column(JSON)
+    transcript: Mapped[list | None] = mapped_column(JSON)
+    disposition: Mapped[dict | None] = mapped_column(JSON)
+    score: Mapped[dict | None] = mapped_column(JSON)
+    total: Mapped[float | None] = mapped_column(Float)
+    reply_ms: Mapped[list | None] = mapped_column(JSON)  # measured reply times of the AI customer
+    voice_consent: Mapped[bool] = mapped_column(Boolean, default=False)
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class TourProgress(Base):
+    __tablename__ = "trainer_tour_progress"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_name: Mapped[str] = mapped_column(String(100), index=True)
+    tour_id: Mapped[str] = mapped_column(String(80))
+    completed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    __table_args__ = (UniqueConstraint("user_name", "tour_id", name="uq_tour_progress"),)
+
+
 SANDBOXED_MODELS = [
     CompanyConfig,
     CompanyBranchConfig,
@@ -478,4 +624,5 @@ SANDBOXED_MODELS = [
     CallRecord,
     LeadActivity,
     StoredFile,
+    LeadImportLog,
 ]

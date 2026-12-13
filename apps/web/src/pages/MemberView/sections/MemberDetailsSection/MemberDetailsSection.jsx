@@ -99,6 +99,7 @@ export const MemberDetailsSection = ({
               fontWeight: 600,
               color: "#111827",
             }}
+            data-tour="member-details"
           >
             Member details
           </Typography>

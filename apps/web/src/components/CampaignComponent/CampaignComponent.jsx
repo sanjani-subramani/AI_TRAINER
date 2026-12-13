@@ -485,6 +485,7 @@ export const CampaignComponent = ({
             <TextField
               fullWidth
               label="Campaign name"
+              inputProps={{ "data-tour": "campaign-name" }}
               placeholder="Text"
               variant="outlined"
               value={form.name}
@@ -595,6 +596,7 @@ export const CampaignComponent = ({
               variant="outlined"
               startIcon={<CloudUploadRoundedIcon color="primary" />}
               sx={uploadButtonStyles}
+              data-tour="campaign-upload-leads"
               onClick={() => leadFileInputRef.current?.click()}
             >
               {leadFile ? leadFile.name : "Upload Leads"}

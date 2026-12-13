@@ -543,6 +543,7 @@ export const EmployeeInformation = () => {
                   <Button
                     variant="contained"
                     disableElevation
+                    data-tour="assign-employees-continue"
                     disabled={!canContinue}
                     sx={{
                       bgcolor: "#FF4A00",
@@ -638,6 +639,7 @@ export const EmployeeInformation = () => {
               </Stack>
               <Divider />
               <TableContainer
+                data-tour="assign-employee-picker"
                 sx={{
                   width: "100%",
                   overflowX: "auto",
