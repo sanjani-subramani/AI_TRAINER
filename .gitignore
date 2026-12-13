@@ -19,3 +19,6 @@ coverage/
 *.db-shm
 *.db-wal
 *.tsbuildinfo
+
+# Real CRM source - read-only reference, never committed
+reference/
