@@ -10,7 +10,7 @@ client = TestClient(app)
 def test_health():
     r = client.get("/health").json()
     assert r["ok"] and r["chunks"] > 20
-    assert len(r["roleplay"]["personas"]) == 5
+    assert len(r["roleplay"]["personas"]) == 8  # 5 CRM customers + 3 practice examples (needs confirmation)
 
 
 @pytest.mark.parametrize("q,expect", [
@@ -184,3 +184,41 @@ def test_ask_matches_plurals_and_error_codes():
 def test_ask_keeps_never_on_forbidden_phrases():
     r = rag.answer("Can I promise guaranteed returns?")
     assert r["answered"] and r["answer"].lower().startswith("never")
+
+
+# ------------------------------------------------------------------ AI Trainer revamp: practice examples
+def test_threats_are_flagged_on_collection_calls():
+    rules = {f["rule"] for f in compliance.check("Pay now or we will take legal action and tell your employer")}
+    assert "threat" in rules
+    assert not compliance.check("I understand. When do you think you can pay? I'll note it down.")
+
+
+@pytest.mark.parametrize("persona,lines", [
+    ("overdue-payment", ["Good morning, this is Asha from Kodachadri Chits. Is this a good time?",
+                         "I'm sorry to hear that, I understand it's difficult. When can you pay?",
+                         "I will confirm with the branch and call you back.", "Shall I call you back on Friday at 11 am?"]),
+    ("complaint-delay", ["Hello, this is Asha from Kodachadri Chits.", "I'm really sorry, I understand. I've noted your complaint.",
+                         "I'll check with the branch manager and call you back.", "I will call you back tomorrow at 11 am."]),
+    ("auction-query", ["Hello, this is Asha calling from Kodachadri Chits.", "I'll confirm the details with the branch and call you back.",
+                       "Nobody can promise who wins, it depends on the auction.", "Please visit the branch on Saturday."]),
+])
+def test_practice_example_scenarios_score_full_with_three_dimensions(persona, lines):
+    r = roleplay.eval_script(persona, "en", lines, {"outcome": "FOLLOW_UP", "followUpInFuture": True, "notes": "ok"})
+    sc = r["score"]
+    assert sc["total"] == 100 and sc["outcome"] == "accepted"
+    assert [d["pct"] for d in sc["dimensions"]] == [100, 100, 100] and sc["sayInstead"] == []
+    assert sc["persona"]["practice_example"] is True
+
+
+def test_weak_call_gets_concrete_say_instead_examples():
+    r = roleplay.eval_script("auction-query", "en", ["hi", "Yes, you will surely win the auction next month"], {})
+    ex = r["score"]["sayInstead"]
+    assert any(x["youSaid"] and "surely win" in x["youSaid"].lower() and "Nobody can promise" in x["tryThis"] for x in ex)
+    assert any(x["criterion"] == "greeting" for x in ex)
+    dims = {d["key"]: d for d in r["score"]["dimensions"]}
+    assert dims["accuracy"]["pct"] < 100 and dims["decision"]["pct"] < 100
+
+
+def test_search_finds_draft_content_without_the_llm():
+    hits = client.post("/search", json={"question": "What is the header row of the lead file?"}).json()["hits"]
+    assert hits and hits[0]["path"].startswith("en/lessons/")

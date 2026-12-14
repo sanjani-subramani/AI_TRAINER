@@ -1,0 +1,15 @@
+# PRACTICE EXAMPLES - needs confirmation. Collections, overdue, auctions and payments are NOT in the real CRM and not
+# approved. These questions test safe phone habits only (no amounts, rules or policy). They are shown with a
+# "Practice example" label and do not count towards the sign-off gate.
+id: practice-examples
+title: Practice examples (needs confirmation)
+practice_example: true
+questions:
+  - {id: q-pc-1, set: a, topic: collections, practice_example: true, q: "A member says money is tight this month. What do you say first?", options: ["Pay today or there will be trouble", "I understand. When do you think you'll be able to pay?", "Your family will be informed", "That is not my problem"], answer: 1, explain: "Acknowledge, then ask for a date. Never threaten."}
+  - {id: q-pc-2, set: b, topic: collections, practice_example: true, risky: true, q: "Which sentence is NOT allowed on a collection call?", options: ["When can you pay?", "I'll confirm with the branch", "We will take legal action and tell your employer", "Is this a good time to talk?"], answer: 2, explain: "Never threaten or shame a customer."}
+  - {id: q-po-1, set: a, topic: overdue, practice_example: true, q: "The member asks: 'Will there be a penalty?' What do you do?", options: ["Guess an amount", "Say there is no penalty", "Say you will confirm with the branch and call back", "Hang up"], answer: 2, explain: "Never guess charges. Confirm and call back."}
+  - {id: q-po-2, set: b, topic: overdue, practice_example: true, q: "How should an overdue call end?", options: ["With a threat", "With an agreed date or call-back time", "With nothing", "With a discount"], answer: 1, explain: "Always end with a clear next step."}
+  - {id: q-pa-1, set: a, topic: auctions, practice_example: true, risky: true, q: "A member asks you to make sure they win next month's auction. You say:", options: ["Yes, I'll arrange it", "Nobody can promise who wins; I can help you understand how it works", "Pay extra and you'll win", "You will surely win"], answer: 1, explain: "Never promise winning an auction."}
+  - {id: q-pa-2, set: b, topic: auctions, practice_example: true, q: "A member asks how much they will get in the auction. You:", options: ["Quote an amount from memory", "Confirm the details with the branch and call back", "Say it is double", "Refuse to talk"], answer: 1, explain: "Never explain amounts you were not taught."}
+  - {id: q-py-1, set: a, topic: payments, practice_example: true, q: "Two customers have the same name. How do you pick the right one for a payment?", options: ["The first in the list", "Check the member ID and phone number", "Ask a colleague", "Either is fine"], answer: 1, explain: "Check the member ID and phone, not just the name."}
+  - {id: q-py-2, set: b, topic: payments, practice_example: true, q: "The receipt is dated 3 days ago. Which date do you record?", options: ["Today", "The date the money was received", "The due date", "Any date"], answer: 1, explain: "Record the date the money was received."}

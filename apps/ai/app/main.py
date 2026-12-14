@@ -49,6 +49,21 @@ def ask(body: AskIn):
     return rag.answer(body.question, body.language, body.approved_paths if body.approved_only else None)
 
 
+class SearchIn(BaseModel):
+    question: str
+    language: str = "en"
+    k: int = 3
+
+
+@app.post("/search")
+def search(body: SearchIn):
+    """Retrieval only (no LLM): which content would answer this question, approved or not. Used to tell a trainee
+    that a lesson on this exists but is still waiting for approval."""
+    hits = rag.INDEX.search(body.question, k=body.k, lang=body.language)
+    return {"hits": [{"path": c.path, "title": c.title, "topic": c.topic, "score": round(s, 2)}
+                     for s, c in hits if s >= settings.ask_min_score]}
+
+
 class TeachBackIn(BaseModel):
     topic: str
     lesson: str

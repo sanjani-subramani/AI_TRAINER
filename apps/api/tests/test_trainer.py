@@ -66,7 +66,7 @@ def test_overview_lists_content_and_practice_roles(client, t3):
     assert ov["trainingRole"] == "trainee" and ov["practiceRole"] == "Telecaller"
     assert ov["practiceRoles"] == ["Telecaller", "Supervisor", "Admin"]
     assert len(ov["lessons"]) >= 13 and ov["lessons"][0]["id"] == "crm-screens"
-    assert {q["id"] for q in ov["quizzes"]} == {"real-crm-foundation"}
+    assert {q["id"] for q in ov["quizzes"]} == {"real-crm-foundation", "practice-examples"}
     assert "practice-leads.csv" in [f["name"] for f in ov["practiceFiles"]]
     assert len(_ok(client.get("/trainer/tasks", headers=t3["h"]))["tasks"]) == 10
     ctx = _ok(client.get("/trainer/context?route=/execution", headers=t3["h"]))

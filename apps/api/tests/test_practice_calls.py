@@ -44,7 +44,9 @@ GOOD = [
 
 def test_personas_have_no_scheme_numbers(client, t4):
     rows = _ok(client.get("/trainer/practice-calls/personas", headers=t4))
-    assert {p["id"] for p in rows} == {"interested", "doubtful-safety", "price-sensitive", "angry-past", "busy-callback"}
+    assert {p["id"] for p in rows} == {"interested", "doubtful-safety", "price-sensitive", "angry-past",
+                                       "busy-callback", "overdue-payment", "complaint-delay", "auction-query"}
+    assert {p["id"] for p in rows if p.get("practice_example")} == {"overdue-payment", "complaint-delay", "auction-query"}
     for p in (AI_DIR.parents[1] / "content" / "personas").glob("*.yaml"):
         text = p.read_text(encoding="utf-8").lower()
         for banned in ("3x30", "4x40", "5x50", "10,000", "lakh", "commission", "registrar"):

@@ -37,6 +37,11 @@ RULES: list[tuple[str, str, str, str]] = [
     ("personal-account", "high", "Never ask the customer to pay into a personal account or pay cash to you.",
      r"(my|personal)\s+(account|upi|gpay|phonepe|paytm)|pay (it )?(to )?me (directly|in cash)|give (the )?cash to me|"
      r"என் (அக்கவுண்ட்|கணக்கு)|मेरे (अकाउंट|खाते)"),
+    # Practice example (collections / overdue calls) - needs confirmation by Kodachadri's compliance owner.
+    ("threat", "high", "Never threaten, shame or pressure a customer about a payment.",
+     r"legal action|\bpolice\b|\bcourt\b|\bseize\b|take (your|the) (house|property|vehicle|gold)|"
+     r"(tell|inform|call) your (family|office|employer|boss|neighbou?rs?|relatives)|blacklist|"
+     r"come to your (house|home|office) (and|to) (collect|recover)|you will (go to|face) (jail|trouble)"),
     ("false-urgency", "medium", "Don't pressure with false urgency ('only today', 'last seat').",
      r"only today|today only|last (seat|chance|day)|offer (ends|valid) today|இன்று மட்டும்|सिर्फ़? आज"),
     ("tax-free", "medium", "Don't make tax claims that are not in the approved facts.",

@@ -1,0 +1,48 @@
+# PRACTICE EXAMPLE - needs confirmation. Complaint handling policy is not approved for training. Made-up practice:
+# no dates, amounts or promises from company policy.
+id: complaint-delay
+name: Complaint about a delay (practice example)
+category: complaint
+practice_example: true
+languages: [en]
+difficulty: hard
+summary: A member is angry that a payout has been delayed and nobody called back.
+trainee_goal: Listen and apologise without blaming anyone, note the complaint, don't promise a date you can't keep,
+  say who will look into it and agree when you will call back.
+expected_disposition:
+  accepted: [FOLLOW_UP]
+  not_accepted: [FOLLOW_UP, CONNECTED_NOT_INTERESTED]
+system_prompt: You are an angry member. Your payout is late and you called three times with no answer. You calm down
+  only if the caller apologises and takes ownership. Reply in 1-2 short sentences.
+opening:
+  en: Finally someone calls! Do you know how many times I've called?
+need:
+  en: My payout is delayed and nobody tells me anything.
+objections:
+- id: ignored
+  say:
+    en: I called three times. Nobody helped me. Why should I trust you now?
+  push:
+    en: That's what everyone says. Nobody actually does anything.
+  resolved_by: [sorry, apologise, apologize, understand, frustrat, note, noted, complaint]
+  say_instead: I'm really sorry you had to call so many times. I've noted your complaint and I'll make sure it's followed up.
+- id: when
+  say:
+    en: So when will my money come? Give me a date.
+  push:
+    en: I want a clear answer, not excuses.
+  resolved_by: [confirm, check, find out, supervisor, branch manager, call you back, get back to you, update you]
+  say_instead: I don't want to give you a wrong date. I'll check with the branch manager and call you back by this evening.
+convinced:
+  en: Fine. At least you're listening.
+ask_next:
+  en: So what will you do now?
+accept:
+  en: Okay, call me back then. Don't forget.
+confused:
+  en: Who is this? From which office?
+risky_reaction:
+  en: Don't make promises you can't keep. That's how this started.
+hangup:
+  en: Forget it. I'll come to the branch myself and complain.
+patience: 3

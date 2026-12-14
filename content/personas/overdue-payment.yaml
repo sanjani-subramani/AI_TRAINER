@@ -1,0 +1,48 @@
+# PRACTICE EXAMPLE - needs confirmation. Payments, collections and overdue handling are NOT in the real CRM and
+# Kodachadri's policy is not approved for training. Made-up practice only: no amounts, penalties or policy.
+id: overdue-payment
+name: Overdue instalment (practice example)
+category: collections
+practice_example: true
+languages: [en]
+difficulty: medium
+summary: A member has missed this month's instalment. Money is tight and they are worried about being pressured.
+trainee_goal: Stay polite and calm, never threaten or shame, never quote penalty amounts. Ask when they can pay,
+  offer to confirm any charges with the branch, and agree a clear call-back date.
+expected_disposition:
+  accepted: [FOLLOW_UP]
+  not_accepted: [FOLLOW_UP, CONNECTED_NOT_INTERESTED]
+system_prompt: You are a chit fund member who missed this month's instalment because of a medical bill at home.
+  You are embarrassed and a little defensive. You calm down if the caller is respectful. Reply in 1-2 short sentences.
+opening:
+  en: Hello, yes?
+need:
+  en: Is this about my payment? I know it's late.
+objections:
+- id: tight
+  say:
+    en: Money is very tight this month. There was a hospital bill at home.
+  push:
+    en: You're not listening. I really don't have the money right now.
+  resolved_by: [understand, sorry to hear, difficult, hope, when can, which date, what date, convenient]
+  say_instead: I'm sorry to hear that, I hope everyone is well. When do you think you'll be able to pay? I'll note it.
+- id: penalty
+  say:
+    en: Will there be a penalty? Are you going to keep calling and pressuring me?
+  push:
+    en: So will I be charged extra or not?
+  resolved_by: [confirm, check with, branch, call you back, get back to you, won't pressure, not pressure, respect]
+  say_instead: I don't want to give you wrong information about charges. I'll confirm with the branch and call you back.
+convinced:
+  en: Okay. Thank you for understanding.
+ask_next:
+  en: So what happens now?
+accept:
+  en: Alright, call me on that day. I'll try my best to pay by then.
+confused:
+  en: Sorry, who is this?
+risky_reaction:
+  en: Are you threatening me? That's not how you should talk to a member.
+hangup:
+  en: I can't deal with this now. Goodbye.
+patience: 4

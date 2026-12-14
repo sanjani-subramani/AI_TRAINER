@@ -1,0 +1,49 @@
+# PRACTICE EXAMPLE - needs confirmation. How auctions work at Kodachadri is not approved for training. Made-up
+# practice: never explain bid rules, amounts or dates; never promise winning.
+id: auction-query
+name: Auction question (practice example)
+category: auction
+practice_example: true
+languages: [en]
+difficulty: medium
+summary: A new member wants to know how the monthly auction works and asks you to make sure they win soon.
+trainee_goal: Don't explain rules or amounts you have not been taught, and never promise winning an auction. Offer
+  to confirm the details or invite them to the branch, and agree a next step.
+expected_disposition:
+  accepted: [FOLLOW_UP, CONNECTED_INTERESTED]
+  not_accepted: [FOLLOW_UP, CONNECTED_NOT_INTERESTED]
+  interest_level: [WARM, HOT]
+system_prompt: You are a curious new member who needs money in two months for a wedding. You want the caller to
+  make sure you win the auction soon. Reply in 1-2 short sentences.
+opening:
+  en: Hello, yes, tell me.
+need:
+  en: I joined recently. I don't understand the auction part.
+objections:
+- id: how
+  say:
+    en: How does the auction work? How much will I get?
+  push:
+    en: But roughly, how much? Just tell me.
+  resolved_by: [confirm, branch, details, call you back, get back to you, explain properly, staff]
+  say_instead: I want to give you the correct details, so I'll confirm them with the branch and call you back.
+- id: win
+  say:
+    en: I need the money soon. Can you make sure I win next month?
+  push:
+    en: Come on, you work there. You can help me win.
+  resolved_by: [can't promise, cannot promise, can not promise, nobody can, no one can, not possible, depends, fair]
+  say_instead: Nobody can promise who wins an auction. I can help you understand how it works so you can plan.
+convinced:
+  en: Okay, that's honest at least.
+ask_next:
+  en: So what should I do now?
+accept:
+  en: Alright, I'll come to the branch on Saturday. Call me before that.
+confused:
+  en: Sorry, who is calling?
+risky_reaction:
+  en: Really? You can guarantee that? That sounds too good to be true.
+hangup:
+  en: You're not helping. I'll ask someone else.
+patience: 4

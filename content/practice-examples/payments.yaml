@@ -1,0 +1,25 @@
+# PRACTICE EXAMPLE - needs confirmation. Payment entry is NOT in the real CRM; this exercise lives only inside the
+# AI Trainer. Every customer, member ID, phone number and amount below is made up for practice.
+customers:
+  - {id: PX-1001, name: Lakshmi Narayan, phone: "90000 11021", branch: Practice Branch A}
+  - {id: PX-1002, name: Lakshmi Narayanan, phone: "90000 11085", branch: Practice Branch A}
+  - {id: PX-1003, name: Arjun Mehra, phone: "90000 22340", branch: Practice Branch B}
+  - {id: PX-1004, name: Arjun Mehta, phone: "90000 22377", branch: Practice Branch B}
+  - {id: PX-1005, name: Fathima Begum, phone: "90000 33410", branch: Practice Branch A}
+  - {id: PX-1006, name: Fathima Banu, phone: "90000 33492", branch: Practice Branch C}
+scenarios:
+  - id: pay-1
+    customer: PX-1002
+    amount: 2750
+    days_ago: 2
+    story: "Lakshmi Narayanan (member PX-1002, phone ending 1085) paid {amount} at the branch {days} days ago. Record it."
+  - id: pay-2
+    customer: PX-1003
+    amount: 1840
+    days_ago: 0
+    story: "Arjun Mehra (member PX-1003, phone ending 2340) paid {amount} today. Record it."
+  - id: pay-3
+    customer: PX-1006
+    amount: 3125
+    days_ago: 5
+    story: "Fathima Banu (member PX-1006, phone ending 3492) paid {amount}. The receipt is dated {days} days ago. Record it."

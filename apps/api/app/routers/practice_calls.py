@@ -50,7 +50,7 @@ def _out(rs: RoleplaySession, reply: str = "", **extra) -> dict:
 
 @router.get("/personas")
 def list_personas(ctx: LoginContext = Depends(require_login)):
-    keys = ("id", "name", "summary", "difficulty", "trainee_goal")
+    keys = ("id", "name", "summary", "difficulty", "trainee_goal", "category", "practice_example", "languages")
     return ok([{k: p.get(k) for k in keys} for p in content.personas()])
 
 
@@ -193,13 +193,33 @@ def _saved_disposition(db: Session, ctx: LoginContext, rs: RoleplaySession) -> d
             "notes": act.text or "", "productInterest": act.product_interest}
 
 
+OUTCOMES = ("CONNECTED_INTERESTED", "CONNECTED_NOT_INTERESTED", "RNR", "FOLLOW_UP", "WRONG_NUMBER", "LINE_BUSY")
+
+
+def _trainer_decision(body: dict | None) -> dict:
+    """Roleplay started from the trainer (no queue lead): the trainee picks the outcome in the trainer instead of
+    the real dispose dialog. Same fields the dispose dialog saves."""
+    d = (body or {}).get("decision") or {}
+    outcome = str(d.get("outcome") or "").upper()
+    if not outcome:
+        return {}
+    if outcome not in OUTCOMES:
+        raise BadRequest("outcome must be one of: " + ", ".join(OUTCOMES))
+    level = str(d.get("interestLevel") or "").upper() or None
+    return {"outcome": outcome, "interestLevel": level if outcome == "CONNECTED_INTERESTED" else None,
+            "followUpInFuture": bool(d.get("followUpInFuture")), "notes": str(d.get("notes") or "")[:1000],
+            "productInterest": None}
+
+
 @router.post("/{session_id}/score")
-def score(session_id: int, ctx: LoginContext = Depends(require_login), db: Session = Depends(get_db)):
+def score(session_id: int, body: dict | None = Body(None), ctx: LoginContext = Depends(require_login),
+          db: Session = Depends(get_db)):
     """Score the call (greeting, correct facts, objections, compliance, next step) and check the saved
-    disposition against what happened. Can be re-run after fixing the disposition."""
+    disposition against what happened. Can be re-run after fixing the disposition. A call started from the trainer
+    (no queue lead) is scored with the decision the trainee picked in the trainer."""
     _writable(ctx)
     rs = _session(db, ctx, session_id)
-    disposition = _saved_disposition(db, ctx, rs)
+    disposition = _saved_disposition(db, ctx, rs) if rs.lead_id else _trainer_decision(body)
     res = ai_client.call("/roleplay/score", {"state": rs.state, "disposition": disposition})
     rs.state = res["state"]
     rs.disposition = disposition

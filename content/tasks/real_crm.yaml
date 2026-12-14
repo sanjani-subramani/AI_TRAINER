@@ -22,6 +22,10 @@ tasks:
       - Press "Upload Leads" and choose the practice file (practice-leads.csv) downloaded from the Trainer drawer.
       - The header of a lead file is "Lead Name, Phone Number, Email Address".
       - After Save, open the campaign's leads list. A phone number that is already in the campaign is a duplicate; a row without a name or with a bad phone or email is skipped.
+    # Mission steps: `detect` names a live check in apps/api/app/services/trainer/watch.py (null = not observable).
+    steps:
+      - {text: 'Create a campaign: name, category, priority and date', detect: campaign_created}
+      - {text: 'Upload the practice lead file', detect: leads_imported}
     check: import_summary
     message: A campaign created during this task with an imported lead file, and the right counts typed in
 
@@ -40,6 +44,8 @@ tasks:
       - Tick 3 employees and press Continue, then Proceed.
       - On the leads page tick exactly 6 leads, then Continue and Proceed.
       - Round-robin goes employee 1, 2, 3, 1, 2, 3, so each employee gets 2 of the 6 leads.
+    steps:
+      - {text: 'Assign 6 un-allocated leads of one campaign to 3 employees', detect: leads_assigned}
     check: round_robin
     params: {leads: 6, employees: 3}
     message: 6 leads assigned in one go to 3 employees, 2 each, all now Active
@@ -58,6 +64,10 @@ tasks:
       - Click a lead in your campaign queue. The call starts (simulated, nothing is dialled).
       - Press "Dispose lead" and choose "Call Back / Follow Up Required".
       - Set "Next Follow-up Date & Time", write a remark, then "Save Only" or "Save & Next Lead".
+    steps:
+      - {text: 'Click one of your leads to start a simulated call', detect: call_started}
+      - {text: 'Dispose it as "Call Back / Follow Up Required"', detect: disposition:FOLLOW_UP}
+      - {text: 'Set a follow-up date and time in the future', detect: follow_up_future}
     check: disposition
     params: {outcome: FOLLOW_UP, substatus: NOT_NOW, needs_follow_up: true}
     message: A follow-up disposition with a future follow-up date; the lead's sub-status is Not now
@@ -75,6 +85,9 @@ tasks:
     hints:
       - In the dispose dialog choose "RNR (Ring No Response)" and save.
       - Open the Active leads list (Dashboard → Active → View all active leads) and filter Sub-Status by RNR.
+    steps:
+      - {text: 'Click one of your leads to start a simulated call', detect: call_started}
+      - {text: 'Dispose it as RNR', detect: disposition:RNR}
     check: disposition
     params: {outcome: RNR, substatus: RNR, answer: phone}
     message: An RNR disposition, the lead shows sub-status RNR, and you typed its phone number
@@ -91,6 +104,8 @@ tasks:
     hints:
       - Click the "Converted" card, then "Move" on a row.
       - Choose "Reassign to Current User" and Continue.
+    steps:
+      - {text: 'Move a Converted lead with "Reassign to Current User"', detect: status_move:CONVERTED:ACTIVE}
     check: status_move
     params: {from: CONVERTED, to: ACTIVE, same_employee: true}
     message: At least one lead moved from Converted to Active, still with the same employee
@@ -106,6 +121,8 @@ tasks:
     hints:
       - Click the "Active" card, then "Move" on a row and choose "Move to Un-allocated".
       - Open the Un-allocated list: the moved leads have no assigned employee and no sub-status.
+    steps:
+      - {text: 'Move an Active lead to Un-allocated', detect: status_move:ACTIVE:UNALLOCATED}
     check: status_move
     params: {from: ACTIVE, to: UNALLOCATED, cleared: true}
     message: At least one lead moved from Active to Un-allocated, with its assignee and sub-status cleared
@@ -123,6 +140,8 @@ tasks:
     hints:
       - Pick the lead in your campaign queue; the Activity Logs card is at the bottom of the page.
       - Assignment entries show who did it, when, and "Assigned to ...".
+    steps:
+      - {text: 'Open the lead named in the mission and read its assignment history', detect: null}
     check: history_answer
     message: The right person and date for the lead's first assignment
 
@@ -136,6 +155,9 @@ tasks:
     hints:
       - Use "Comments" and "Attachment" in Action areas, or "Add comment" / "Add attachment" in Activity Logs.
       - Allowed files are PDF, PNG and JPG up to 10 MB.
+    steps:
+      - {text: 'Add a comment to a lead''s activity log', detect: comment_added}
+      - {text: 'Attach a PDF, PNG or JPG to the same lead', detect: attachment_added}
     check: comment_and_attachment
     message: A comment and an attachment on the same lead
 
@@ -151,6 +173,8 @@ tasks:
     hints:
       - Click the "Void" card, then "Move" on an employee row.
       - Choose "Move to Another User", pick the new employee and confirm.
+    steps:
+      - {text: 'Move one employee''s Void leads to another user', detect: reassigned:VOID}
     check: bulk_void_move
     message: All Void leads of one employee in a campaign now belong to another employee
 
@@ -166,6 +190,8 @@ tasks:
     hints:
       - Open Roles and Permissions from the menu and add a role with a new name.
       - Tick only Operation → Execution → View and Operation → Dashboard → View, then save.
+    steps:
+      - {text: 'Create a new role with only Execution view and Dashboard view', detect: role_created}
     check: new_role
     params: {permissions: [execution-view, dashboard-view]}
     message: A new role whose only permissions are execution-view and dashboard-view

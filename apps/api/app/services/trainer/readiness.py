@@ -29,8 +29,11 @@ def topic_table(rows: list[AnswerLog]) -> list[dict]:
     for a in rows:
         by_topic[a.topic].append(a)
     topics: dict[str, bool] = {}
+    practice: set[str] = set()
     for q in content.all_questions():
         topics[q["topic"]] = topics.get(q["topic"], False) or bool(q.get("risky"))
+        if q.get("practice_example"):
+            practice.add(q["topic"])
     out = []
     for topic, risky in topics.items():
         hist = by_topic.get(topic, [])
@@ -40,7 +43,8 @@ def topic_table(rows: list[AnswerLog]) -> list[dict]:
                               if not a.correct and a.confidence == "sure" and not any(b.correct for b in hist[i + 1:]))
         unsure_right = sum(1 for a in recent if a.correct and a.confidence == "unsure")
         need = RISKY_OK if risky else MASTERY_OK
-        out.append({"topic": topic, "risky": risky, "answered": len(hist), "mastery": round(mastery, 2),
+        out.append({"topic": topic, "risky": risky, "practice": topic in practice, "answered": len(hist),
+                    "mastery": round(mastery, 2),
                     "confidentWrong": confident_wrong, "unsureRight": unsure_right,
                     "ok": bool(recent) and mastery >= need and confident_wrong == 0})
     return out
@@ -65,7 +69,10 @@ def compute(db: Session, login: TrainingLogin) -> dict:
 
     answers = db.scalars(select(AnswerLog).where(AnswerLog.user_name == login.user_name)
                          .order_by(AnswerLog.created_at, AnswerLog.id)).all()
-    topics = topic_table(answers)
+    all_topics = topic_table(answers)
+    # Practice-example topics (collections, auctions, payments...) are shown but never count towards sign-off:
+    # they are made up and not approved (needs confirmation).
+    topics = [t for t in all_topics if not t["practice"]]
     quiz_pct = sum(t["mastery"] for t in topics) / len(topics) if topics else 0.0
     risky_rows = [t for t in topics if t["risky"]]
     risky_pct = sum(t["mastery"] for t in risky_rows) / len(risky_rows) if risky_rows else 1.0
@@ -79,7 +86,10 @@ def compute(db: Session, login: TrainingLogin) -> dict:
                                                         RoleplaySession.status == "scored")).all()
     best: dict[str, float] = {}
     langs = set()
+    practice_personas = {p["id"] for p in content.personas() if p.get("practice_example")}
     for s in sessions:
+        if s.persona_id in practice_personas:
+            continue  # practice-example customers (overdue, complaint, auction) are not part of sign-off
         best[s.persona_id] = max(best.get(s.persona_id, 0), s.total or 0)
         langs.add(s.language)
     rp_avg = sum(best.values()) / len(best) if best else 0.0
@@ -104,10 +114,10 @@ def compute(db: Session, login: TrainingLogin) -> dict:
         "userName": login.user_name, "name": login.display_name, "trainingRole": login.training_role,
         "lessons": {"total": lessons_total, "done": lessons_done},
         "tasks": {"total": len(tasks), "passed": passed, "pct": round(tasks_pct * 100), "items": task_rows},
-        "quiz": {"pct": round(quiz_pct * 100), "topics": topics, "answers": len(answers)},
+        "quiz": {"pct": round(quiz_pct * 100), "topics": all_topics, "answers": len(answers)},
         "risky": {"pct": round(risky_pct * 100), "confidentWrong": risky_cw},
         "roleplay": {"avg": round(rp_avg), "personas": len(best), "languages": sorted(langs), "sessions": len(sessions)},
-        "weakTopics": weak_topics(topics),
+        "weakTopics": weak_topics(all_topics),
         "overall": overall, "riskAdjusted": risk_adjusted,
         "gate": gate, "readyForSignoff": ready_for_signoff, "ready": all(g["ok"] for g in gate),
         "signoff": {"decision": signoff.decision, "note": signoff.note, "by": signoff.by_user_name,

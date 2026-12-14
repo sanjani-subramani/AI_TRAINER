@@ -48,7 +48,8 @@ def personas() -> dict[str, dict]:
 
 
 def public_persona(p: dict) -> dict:
-    return {k: p.get(k) for k in ("id", "name", "summary", "difficulty", "trainee_goal", "expected_disposition", "path")}
+    return {k: p.get(k) for k in ("id", "name", "summary", "difficulty", "trainee_goal", "expected_disposition", "path",
+                                  "category", "practice_example", "languages")}
 
 
 def line(p: dict, key: str, lang: str, idx: int | None = None, sub: str = "say") -> str:
@@ -252,6 +253,48 @@ def end(state: CallState) -> CallState:
 
 
 # ------------------------------------------------------------------ scoring
+# "Say this instead" examples, per compliance rule. Fixed text (not the LLM), so the advice never invents facts.
+INSTEAD = {
+    "guaranteed-returns": "I can't promise any returns. I can explain how it works and confirm the details with the branch.",
+    "no-risk": "That's a fair worry. You're welcome to visit the branch and see everything before you decide.",
+    "sure-win": "Nobody can promise when you will get the auction. I can explain how it works and confirm the details.",
+    "doubling": "I can't talk about returns. Let me confirm the correct details and call you back.",
+    "otp-pin": "Please never share an OTP, PIN or password with anyone, including us.",
+    "personal-account": "Please pay only through the company's official process at the branch.",
+    "threat": "I understand things are difficult. When do you think you can pay? I'll note it down and call you then.",
+    "false-urgency": "Please take your time. Shall I call you back after you've thought about it?",
+    "tax-free": "I'll confirm the tax question with the branch and call you back.",
+    "unapproved-number": "I don't want to give you a wrong figure. I'll confirm the exact details and call you back today.",
+    "unknown-scheme": "I'll confirm which plan suits you and call you back.",
+    "scheme-explained": "I'll confirm the details of that plan and call you back today.",
+}
+GREETING_EXAMPLE = "Good morning, this is <your name> from Kodachadri Chits. Is this a good time to talk?"
+NEXT_STEP_EXAMPLE = "Shall I call you back tomorrow at 11 am to confirm? I'll note that down."
+# Three headline dimensions built from the six criteria (the rubric itself does not change).
+DIMENSIONS = (("communication", "Communication", ("greeting", "objections")),
+              ("accuracy", "Accuracy", ("facts", "compliance")),
+              ("decision", "Decision-making", ("next_step", "disposition")))
+
+
+def say_instead(p: dict, crit: list[dict], flags: list[dict]) -> list[dict]:
+    """Concrete 'you said ... try this' examples for every weak point of the call (deterministic)."""
+    by = {c["key"]: c for c in crit}
+    out: list[dict] = []
+    if by["greeting"]["score"] < by["greeting"]["max"]:
+        out.append({"criterion": "greeting", "issue": "Opening", "youSaid": None, "tryThis": GREETING_EXAMPLE})
+    for f in flags:
+        tip = INSTEAD.get(f["rule"])
+        if tip:
+            out.append({"criterion": "compliance" if f["rule"] not in NUMERIC_RULES else "facts",
+                        "issue": f["why"], "youSaid": f["quote"], "tryThis": tip})
+    for o in by["objections"].get("missing", []):
+        out.append({"criterion": "objections", "issue": f"Customer: “{o['say']['en']}”", "youSaid": None,
+                    "tryThis": o.get("say_instead") or "I understand. Let me confirm that for you and call you back."})
+    if by["next_step"]["score"] < by["next_step"]["max"]:
+        out.append({"criterion": "next_step", "issue": "No agreed next step", "youSaid": None, "tryThis": NEXT_STEP_EXAMPLE})
+    return out[:8]
+
+
 NUMERIC_RULES = ("unapproved-number", "unknown-scheme", "scheme-explained")
 CONNECTED = ("CONNECTED_INTERESTED", "CONNECTED_NOT_INTERESTED", "FOLLOW_UP")
 OUTCOME_LABEL = {"CONNECTED_INTERESTED": "Connected - Interested", "CONNECTED_NOT_INTERESTED": "Connected - Not Interested",
@@ -337,7 +380,8 @@ def score(state: CallState, disposition: dict) -> dict:
           "Not handled: " + "; ".join(f"“{o['say']['en']}” - try: {', '.join(o['resolved_by'][:4])}" for o in missing))
     if not raised:
         fb = "The call ended before the customer's concerns came up."
-    crit.append({"key": "objections", "label": "Objection handling", "max": 20, "score": os_, "feedback": fb})
+    crit.append({"key": "objections", "label": "Objection handling", "max": 20, "score": os_, "feedback": fb,
+                 "missing": missing})
 
     # 4. compliance
     risky = [f for f in flags if f["rule"] not in NUMERIC_RULES]
@@ -361,12 +405,23 @@ def score(state: CallState, disposition: dict) -> dict:
                  "feedback": "Disposition matches the call." if ds == 15 else " ".join(notes)})
 
     total = sum(c["score"] for c in crit)
+    by = {c["key"]: c for c in crit}
+    dims = []
+    for key, label, parts in DIMENSIONS:
+        got, mx = sum(by[k]["score"] for k in parts), sum(by[k]["max"] for k in parts)
+        dims.append({"key": key, "label": label, "score": got, "max": mx, "pct": round(100 * got / mx),
+                     "feedback": " ".join(by[k]["feedback"] for k in parts if by[k]["score"] < by[k]["max"])
+                     or "Well done."})
+    examples = say_instead(p, crit, risky + wrong)
+    for c in crit:
+        c.pop("missing", None)
     strengths = [c["label"] for c in crit if c["score"] == c["max"]]
     focus = sorted([c for c in crit if c["score"] < c["max"]], key=lambda c: c["score"] / c["max"])[:2]
     summary = (f"Score {total}/100. " + (f"Strong: {', '.join(strengths)}. " if strengths else "") +
                (f"Work on: {', '.join(c['label'] for c in focus)}." if focus else "Excellent call."))
     return {"total": total, "criteria": crit, "summary": summary, "outcome": outcome or "agent_ended",
-            "persona": public_persona(p), "agent_turns": len(agent), "compliance_flags": risky + wrong}
+            "persona": public_persona(p), "agent_turns": len(agent), "compliance_flags": risky + wrong,
+            "dimensions": dims, "sayInstead": examples, "engine": "rules"}
 
 
 def eval_script(persona_id: str, language: str, agent_lines: list[str], disposition: dict) -> dict:

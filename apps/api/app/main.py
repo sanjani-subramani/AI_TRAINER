@@ -26,6 +26,7 @@ from .routers import (
     auth,
     call_to_lesson,
     campaigns,
+    coach,
     company,
     employees,
     execution,
@@ -155,5 +156,6 @@ app.include_router(execution.router)
 app.include_router(execution.webhook_router)
 app.include_router(trainer_dev.router)
 app.include_router(trainer.router)
+app.include_router(coach.router)
 app.include_router(practice_calls.router)
 app.include_router(call_to_lesson.router)
