@@ -38,6 +38,15 @@ powershell -ExecutionPolicy Bypass -File scripts\start-all.ps1
 Three PowerShell windows open (API, AI service, web) and the browser opens **http://localhost:5173**.
 Close those windows to stop.
 
+### On a Mac
+
+```bash
+bash scripts/start-mac.sh
+```
+
+On macOS 13, Ollama's GPU mode crashes, so use a CPU-only model: `ollama create kcpl-qwen-cpu -f scripts/Modelfile.mac`,
+then set `LLM_MODEL=kcpl-qwen-cpu` in `.env`. On an 8 GB Mac this uses `qwen2.5:1.5b-instruct` instead of `qwen3:8b`.
+
 ## 3. Training logins
 
 | Username | Role in the trainer | Can do |

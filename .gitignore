@@ -37,3 +37,4 @@ apps/api/storage-e2e/
 content/drafts/
 content/en/uploads/c2l-*
 content/personas/c2l-*
+library-read-*/

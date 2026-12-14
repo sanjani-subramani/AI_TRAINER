@@ -1,0 +1,3 @@
+# CPU-only copy of the small local model: Ollama's Metal (GPU) backend aborts at load on macOS 13.
+FROM qwen2.5:1.5b-instruct
+PARAMETER num_gpu 0

@@ -2,7 +2,9 @@
 # English + mixed speech-to-text (MIT)
 faster-whisper==1.2.1
 # PyAV 17+ removed an argument faster-whisper 1.2.1 uses; 16.1.0 verified on Windows / Python 3.12
-av==16.1.0
+av==16.1.0; sys_platform != "darwin"
+# macOS 13 has no 16.x build; 15.1.0 verified on macOS 13 / Python 3.13
+av==15.1.0; sys_platform == "darwin"
 # Turn detection (MIT)
 silero-vad==5.1.2
 # BGE-M3 embeddings for RAG (MIT) - otherwise BM25 keyword search is used

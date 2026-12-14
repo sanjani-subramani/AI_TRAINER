@@ -90,6 +90,17 @@ were also checked by hand.
 - The speech-to-text figure comes from 5 computer-generated English clips. Real voices, accents, phone-line audio and
   Tamil/Hindi will be worse.
 
+## 2b. Second laptop: MacBook Air M2, 8 GB, macOS 13 (14-12-2026)
+
+Python 3.13, Node 22, model `qwen2.5:1.5b-instruct` on CPU (`kcpl-qwen-cpu`), faster-whisper "small".
+
+- API pytest 89 passed, AI pytest 30 passed, ruff clean, Jest 388 passed, Playwright 3/3 (Edge).
+- Compliance Guard 13/13 caught, 0/10 false flags. Ask the Trainer 39/40 (98 %), 0 invented numbers.
+- English AI customer reply: median 2.0 s, max 3.1 s. Tamil/Hindi use scripted lines.
+- Speech-to-text: one computer-generated English clip only ("Kodachadri" was misheard); 25 s first time, 6 s after.
+- Practice call through the API: AI replies, risky line flagged, scored. Microphone use in a real browser not tried.
+- The smaller model's customer replies are weaker and can drift from the persona.
+
 ## 3. Not measured / not done
 
 | Item | Why | What is needed |
