@@ -10,7 +10,7 @@ needs_confirmation: true
 # Scheme codes in the dispose dialog
 
 The real dispose dialog lists **Product / Scheme Interest** options: **3x30**, **4x40**, **5x50** and **General**.
-**3x30, 4x40 and 5x50 are chit fund schemes** (confirmed by sir).
+**3x30, 4x40 and 5x50 are chit fund schemes** (confirmed by the company).
 
 Their **amounts and durations are not confirmed** for training yet. So:
 - Pick the option the customer showed interest in, exactly as it appears in the dialog.

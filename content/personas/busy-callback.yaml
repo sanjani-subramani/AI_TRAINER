@@ -25,6 +25,7 @@ need:
   hi: बाद में कॉल कर सकते हैं? अभी बात नहीं कर सकता।
 objections:
 - id: time
+  say_instead: "No problem, I'll keep it short. When is a convenient time to call you back, maybe this evening or tomorrow?"
   say:
     en: Please, I don't have time for details now.
     ta: தயவுசெய்து, இப்போ விவரம் கேட்க நேரமில்ல.

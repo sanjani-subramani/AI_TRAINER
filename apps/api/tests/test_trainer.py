@@ -123,11 +123,15 @@ def test_all_ten_tasks_pass_when_done_on_the_crm(client, t3):
     queue = _ok(client.get("/trainer/crm/queue", headers=t3["h"]))["leads"]
     first, second = queue[0], queue[1]
     start(client, t3, "rc-03-follow-up")
+    _ok(client.post("/trainer/crm/calls/start", headers=t3["h"],  # clicking the lead starts a simulated call
+                    json={"campaignId": first["campaignId"], "leadId": first["leadId"]}), 201)
     _ok(client.post("/trainer/crm/dispositions", headers=t3["h"], json={
         "campaignId": first["campaignId"], "leadId": first["leadId"], "outcome": "FOLLOW_UP",
         "followUpDate": "2030-01-10T11:00", "notes": "Asked to call next week"}), 201)
     assert check(client, t3, "rc-03-follow-up")["passed"] is True
     start(client, t3, "rc-04-rnr")
+    _ok(client.post("/trainer/crm/calls/start", headers=t3["h"],  # clicking the lead starts a simulated call
+                    json={"campaignId": second["campaignId"], "leadId": second["leadId"]}), 201)
     _ok(client.post("/trainer/crm/dispositions", headers=t3["h"], json={
         "campaignId": second["campaignId"], "leadId": second["leadId"], "outcome": "RNR", "notes": "No answer"}), 201)
     assert check(client, t3, "rc-04-rnr", "9999999999")["passed"] is False
@@ -196,6 +200,13 @@ def test_all_ten_tasks_pass_when_done_on_the_crm(client, t3):
     practise_as(client, t3, "Telecaller")
     data = _ok(client.get("/trainer/readiness", headers=t3["h"]))
     assert data["tasks"]["passed"] == 10 and data["gate"][0]["ok"] is True
+
+    # The docked coach saw every step of every mission in the practice data (steps it cannot see stay "None").
+    for task_id in ("rc-01-import", "rc-02-round-robin", "rc-03-follow-up", "rc-04-rnr", "rc-05-reassign-current",
+                    "rc-06-unallocate", "rc-07-history", "rc-08-comment-attachment", "rc-09-bulk-void", "rc-10-role"):
+        m = _ok(client.get(f"/trainer/missions/{task_id}", headers=t3["h"]))
+        missed = [s["text"] for s in m["steps"] if s["done"] is False]
+        assert m["progress"] == 100 and not missed, (task_id, missed)
 
 
 def test_practice_role_is_own_sandbox_only(client, t3, supervisor):

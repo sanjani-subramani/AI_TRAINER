@@ -81,7 +81,7 @@ Only attributes and one mount point were added to the real screens; behaviour is
 | File | Purpose |
 |---|---|
 | `src/trainer/TrainingModeStrip/*` | The "TRAINING MODE — practice data, not the real CRM" strip and its test |
-| `src/trainer/TrainerDrawer/*` | AI Trainer drawer: This page (tasks, tours, Practise as), Learn (lessons, quiz with Sure/Unsure, Remedial Tutor, teach-back), Ask, Progress (readiness, practice files, reset), and for staff Trainees (sign-off, view sandbox) and Content (draft / approved). Tests for the drawer, the quiz and the task card |
+| `src/trainer/TrainerDrawer/*`, `src/trainer/Workspace/*` | AI Trainer (new files only, no copied CRM file changed): side-tab launcher, resizable workspace (Home, Voice Tutor, Customer Roleplay, missions with a docked coach, payment exercise, training plan with lessons / teach-back / report, staff reports, content, Call-to-Lesson). Jest tests for the workspace and the drawer |
 | `src/trainer/TourOverlay/*` | Highlights the `data-tour` elements step by step |
 | `src/trainer/Markdown/*` | Small Markdown renderer for lessons (no raw HTML) and its test |
 | `src/services/trainer/trainerService.js` (+ test) | Calls the clone backend's `/trainer/*` endpoints through the real `apiClient` |

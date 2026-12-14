@@ -28,6 +28,7 @@ need:
   hi: चिट फंड? हम्म। सुना है कई चिट कंपनियाँ लोगों का पैसा लेकर भाग जाती हैं।
 objections:
 - id: safety
+  say_instead: "That's a fair question and I understand your concern. You're welcome to visit our branch, and I'll confirm any details you want to check."
   say:
     en: How do I know my money is safe with you?
     ta: உங்ககிட்ட என் பணம் பாதுகாப்பா இருக்கும்னு எப்படி தெரியும்?
@@ -51,6 +52,7 @@ objections:
   - चिंता
   - ब्रांच
 - id: proof
+  say_instead: "Yes, of course. You can visit our branch office. Shall I note a day that's convenient for you?"
   say:
     en: Can I visit your office and see?
     ta: நான் உங்க அலுவலகத்துக்கு வந்து பார்க்கலாமா?

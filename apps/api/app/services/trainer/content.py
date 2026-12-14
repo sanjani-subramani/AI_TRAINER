@@ -216,3 +216,20 @@ def publish_draft(db: Session, draft_path: str, approve: bool, reviewer: str, wh
 
 def approved_paths(db: Session) -> set[str]:
     return {c.path for c in db.scalars(select(ContentItem).where(ContentItem.status == "approved"))}
+
+def is_practice_example(path: str) -> bool:
+    """Made-up practice content (collections, overdue, auctions, payments) is marked `practice_example: true`."""
+    f = root() / path
+    return f.exists() and re.search(r"^\s*-?\s*practice_example:\s*true", _read(f), re.M) is not None
+
+
+def approve_all(db: Session, reviewer: str, when) -> list[str]:
+    """Approve every real-CRM content file still in draft. Practice examples stay draft (they keep their
+    "needs confirmation" label and already work without approval); Call-to-Lesson drafts still need a person."""
+    done = []
+    for path, item in sorted(sync_registry(db).items()):
+        if item.status == "approved" or path.startswith(C2L_DRAFTS) or is_practice_example(path):
+            continue
+        item.status, item.reviewed_by, item.reviewed_at = "approved", reviewer, when
+        done.append(path)
+    return done

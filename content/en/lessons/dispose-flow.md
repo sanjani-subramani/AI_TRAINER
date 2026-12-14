@@ -19,7 +19,7 @@ source: real CRM frontend (Execution, CallAreaSection); sub-status mapping is AS
 4. **Save Only** keeps you on the lead; **Save & Next Lead** opens the next lead in the queue.
 
 ## What the outcome does to the sub-status
-*Needs confirmation by sir (ASSUMPTION A-100).* In the training app:
+*Needs confirmation by the company (ASSUMPTION A-100).* In the training app:
 
 | Call outcome | Sub-status |
 | --- | --- |

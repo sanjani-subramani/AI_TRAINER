@@ -16,7 +16,7 @@ describe("trainerService", () => {
   it("submits quiz answers with the confidence", async () => {
     await trainerService.submitQuiz("real-crm-foundation", { a: { choice: 1, confidence: "sure" } });
     expect(apiClient).toHaveBeenCalledWith("/trainer/quizzes/real-crm-foundation/submit", {
-      method: "POST", body: JSON.stringify({ answers: { a: { choice: 1, confidence: "sure" } }, mode: "quiz" }),
+      showLoader: false, method: "POST", body: JSON.stringify({ answers: { a: { choice: 1, confidence: "sure" } }, mode: "quiz" }),
     });
   });
 

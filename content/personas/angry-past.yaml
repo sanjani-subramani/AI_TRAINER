@@ -25,6 +25,7 @@ need:
   hi: कोडाचाद्री? पिछले महीने दस दिन तक मेरी रसीद नहीं भेजी! किसी ने फ़ोन नहीं उठाया!
 objections:
 - id: apology
+  say_instead: "I'm really sorry about what happened before, and I understand why you're upset. Can you tell me what went wrong?"
   say:
     en: And now you're calling to sell me more? Seriously?
     ta: இப்போ இன்னும் விக்கக் கூப்பிடுறீங்களா? நிஜமாவா?
@@ -46,6 +47,7 @@ objections:
   - क्षमा
   - समझ
 - id: fix
+  say_instead: "I'll note this as a complaint and escalate it to my supervisor today, then call you back with an update."
   say:
     en: So what are you going to do about it?
     ta: அதுக்கு நீங்க என்ன செய்யப் போறீங்க?

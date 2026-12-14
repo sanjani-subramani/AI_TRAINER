@@ -178,3 +178,18 @@ def test_tutor_microphone_needs_consent(client, t5):
     files = {"audio": ("clip.webm", b"1234", "audio/webm")}
     res = client.post("/trainer/tutor/transcribe", headers=t5, files=files, data={"consent": "false"})
     assert res.status_code == 400 and "consent" in res.json()["message"].lower()
+
+
+def test_approve_content_approves_real_crm_files_and_keeps_practice_examples_draft(client):
+    from app.core.serialize import now_utc
+    from app.db import SessionLocal
+    from app.services.trainer import content
+
+    with SessionLocal() as db:
+        done = content.approve_all(db, "admin", now_utc())
+        items = content.sync_registry(db)
+        assert "en/lessons/lead-lifecycle.md" in done and "facts/approved_facts.json" in done
+        practice = [p for p in items if content.is_practice_example(p)]
+        assert len(practice) == 8 and all(items[p].status == "draft" for p in practice)
+        assert all(i.status == "approved" for p, i in items.items() if p not in practice and not p.startswith("drafts/"))
+        db.rollback()  # leave the shared test database as it was

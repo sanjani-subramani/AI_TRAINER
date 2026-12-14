@@ -28,6 +28,7 @@ need:
   hi: बचत करना चाहता हूँ, पर पैसे की थोड़ी तंगी है।
 objections:
 - id: too-high
+  say_instead: "I understand. What monthly amount would be comfortable for your budget? I'll note it and confirm the options for you."
   say:
     en: That monthly amount is too much for me.
     ta: அந்த மாதத் தொகை எனக்கு ரொம்ப அதிகம்.
@@ -49,6 +50,7 @@ objections:
   - कितना दे सकते
   - आराम से
 - id: charges
+  say_instead: "I don't want to guess about charges. I'll confirm the exact details with the branch and call you back."
   say:
     en: And what does the company cut from this? Any hidden charges?
     ta: இதுல கம்பெனி எவ்வளவு எடுக்கும்? மறைமுகக் கட்டணம் ஏதாவது?

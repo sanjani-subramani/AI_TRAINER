@@ -121,7 +121,7 @@ Tick each line when the result matches. Before you start, set a password for `ad
 - [ ] Log out, then type a wrong password once. An error appears and you stay on the login page.
 
 ### B. Supervisor: campaign and import
-- [ ] Sign in as `supervisor`. Open **AI Trainer → Progress** and download `practice-leads.csv`.
+- [ ] Sign in as `supervisor`. Open **AI Trainer → Do it while I watch** and download `practice-leads.csv`.
 - [ ] Close the trainer. On the Dashboard press **Add new campaign**, fill name, category and date, choose the file
       under **Upload Leads**, and save.
 - [ ] The first import reads **imported 5, duplicates 1, skipped 3**.
@@ -161,7 +161,7 @@ Tick each line when the result matches. Before you start, set a password for `ad
 - [ ] As `admin`, open **Roles & Permission** from the top menu. As `trainee1`, that entry is not shown.
 
 ### Start again
-**AI Trainer → Progress → Reset my practice data** restores your own copy.
+**AI Trainer → Do it while I watch → Reset** restores your own practice copy.
 
 ## 9. Automated tests
 

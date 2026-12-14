@@ -21,7 +21,7 @@ translation: machine-assisted draft, to be reviewed by a native speaker
 4. **Save Only** அதே lead-இல் இருக்கும்; **Save & Next Lead** queue-இல் அடுத்த lead-ஐத் திறக்கும்.
 
 ## Outcome எந்த sub-status-ஐ அமைக்கும்
-*Sir உறுதி செய்ய வேண்டும் (ASSUMPTION A-100).* பயிற்சி app-இல்:
+*நிறுவனம் உறுதி செய்ய வேண்டும் (ASSUMPTION A-100).* பயிற்சி app-இல்:
 
 | Call outcome | Sub-status |
 | --- | --- |

@@ -21,7 +21,7 @@ translation: machine-assisted draft, to be reviewed by a native speaker
 4. **Save Only** उसी lead पर रखता है; **Save & Next Lead** queue की अगली lead खोलता है।
 
 ## Outcome से sub-status क्या बनता है
-*Sir से पुष्टि बाकी है (ASSUMPTION A-100)।* ट्रेनिंग app में:
+*कंपनी से पुष्टि बाकी है (ASSUMPTION A-100)।* ट्रेनिंग app में:
 
 | Call outcome | Sub-status |
 | --- | --- |

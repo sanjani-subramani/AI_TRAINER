@@ -29,6 +29,7 @@ export const trainerService = {
   },
   async submitQuiz(id, answers, mode = "quiz") {
     return data(await apiClient(`/trainer/quizzes/${encodeURIComponent(id)}/submit`, {
+      ...quiet,
       method: "POST",
       body: json({ answers, mode }),
     }));
@@ -37,7 +38,7 @@ export const trainerService = {
     return data(await apiClient("/trainer/remedial", quiet));
   },
   async teachBack(topic, text, language = "en") {
-    return data(await apiClient("/trainer/teachback", { method: "POST", body: json({ topic, text, language }) }));
+    return data(await apiClient("/trainer/teachback", { ...quiet, method: "POST", body: json({ topic, text, language }) }));
   },
   async tasks() {
     return data(await apiClient("/trainer/tasks", quiet));

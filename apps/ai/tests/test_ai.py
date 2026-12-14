@@ -222,3 +222,12 @@ def test_weak_call_gets_concrete_say_instead_examples():
 def test_search_finds_draft_content_without_the_llm():
     hits = client.post("/search", json={"question": "What is the header row of the lead file?"}).json()["hits"]
     assert hits and hits[0]["path"].startswith("en/lessons/")
+
+
+def test_every_customer_objection_has_a_safe_say_instead_tip_that_resolves_it():
+    for pid, p in roleplay.personas().items():
+        for o in p.get("objections", []):
+            tip = o.get("say_instead", "")
+            assert tip, f"{pid}/{o['id']} has no say_instead tip"
+            assert any(k.lower() in tip.lower() for k in o["resolved_by"]), f"{pid}/{o['id']} tip does not resolve it"
+            assert compliance.check(tip) == [], f"{pid}/{o['id']} tip is flagged: {compliance.check(tip)}"

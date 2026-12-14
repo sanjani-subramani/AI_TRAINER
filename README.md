@@ -12,7 +12,7 @@ practise here first, then move to the real CRM.
 | Web app | `apps/web` | A copy of the **real CRM frontend** (React 18, Vite, MUI 5), plus the AI Trainer in `src/trainer/` | 5173 |
 | Clone backend | `apps/api` | Python FastAPI with the **same API as the real Java backend**, fake data, one sandbox per trainee | 8000 |
 | AI service | `apps/ai` | Ask the Trainer, AI customers for practice calls, scoring, Compliance Guard, Call-to-Lesson | 8100 |
-| Training content | `content/` | Lessons (en, some ta/hi drafts), quiz, 10 practice tasks, tours, 5 customer types, approved facts | – |
+| Training content | `content/` | Lessons (en, some ta/hi drafts), quiz, 10 practice missions, tours, 8 customer types (3 made-up practice), approved facts | – |
 
 Everything runs on one Windows laptop with **free tools only**. No Docker, no GPU, no paid API, no Google Cloud.
 
@@ -82,15 +82,20 @@ passwords (as in the real CRM). `reset <user>` resets that login's practice data
 - **The clone backend** answers the same `/api/v1/...` paths, bodies, error codes and messages as the Java backend
   (contract tests). Calls are **simulated**: nothing is dialled. WhatsApp, SMS and Email are **simulated**: saved to the
   activity log, never sent.
-- **AI Trainer** ("AI Trainer" button, bottom right of every page): guided tours on the real screens, 10 practice tasks
-  **checked against your practice data**, lessons, quiz with Sure/Unsure, Remedial Tutor, teach-back, retest,
-  Ask the Trainer (answers only from approved content, with sources), readiness and supervisor sign-off.
+- **AI Trainer** (blue tab on the side of every page, or Alt+T): a large workspace with **Home** (one next step,
+  progress, mastery), **Voice Tutor** (answers only from approved content, with sources; Compliance Guard wording
+  check), **Customer Roleplay** (AI customers, score for communication / accuracy / decisions with "what to say
+  instead"), **Do it while I watch** (10 missions on the real screens with a docked coach that reads your practice
+  data, plus a payment-entry exercise) and **My training plan** (check-up quiz, weak areas with lesson and retest, all
+  lessons, teach-back, progress report). Supervisors and admins also get reports (print, CSV, sign-off), content
+  approval and Call-to-Lesson. Scores and checks are fixed rules; the small AI model only words replies.
+  Collections, overdue payments, auctions and payments are labelled **made-up practice examples**.
 - **Voice practice calls inside Execution:** "Start practice call" → pick one of 5 AI customers and English, Tamil or
   Hindi → talk (hold to talk) or type → then use the real Dispose dialog → score out of 100, which also checks that
   your disposition matches the call.
 - **Compliance Guard:** flags risky promises (guaranteed returns, "100% safe", asking for an OTP, …), any amount that
   is not approved, and any explanation of scheme codes, in practice calls and in what you write on the Execution page.
-- **Call-to-Lesson** (supervisor/admin, AI Trainer → "Call → Lesson"): a call transcript or recording plus its call
+- **Call-to-Lesson** (supervisor/admin, AI Trainer → Trainees & content → "Call → Lesson"): a call transcript or recording plus its call
   record → masked **draft** lesson and **draft** practice customer. Trainees see them only after an admin approves them.
 
 `docs/USER_GUIDE.md` has the click-by-click guide for trainees, supervisors and admins.
@@ -126,9 +131,11 @@ See `apps/ai/README.md`.
 
 ## 7. Reset and data
 
-- **Reset my practice data:** AI Trainer → Progress → *Reset my practice data*. Only your own copy is reset.
+- **Reset my practice data:** AI Trainer → Do it while I watch → *Reset*. Only your own copy is reset.
 - **Start completely fresh:** stop the app, delete `apps\api\kcpl_training.db`, then run
   `..\..\.venv\Scripts\python -m app.manage init` from `apps\api` (new passwords are printed once).
+- **Approve all real-CRM training content at once:** from `apps/api` run `python -m app.manage approve-content`
+  (practice examples stay labelled as practice; Call-to-Lesson drafts still need an admin).
 - Call-to-Lesson drafts are in `content/drafts/` (git-ignored). Test recordings go in `tests/recordings/` (git-ignored,
   never uploaded).
 

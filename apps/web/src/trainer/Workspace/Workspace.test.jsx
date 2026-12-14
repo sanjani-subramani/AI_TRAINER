@@ -4,6 +4,7 @@ import { CoachDock } from "./CoachDock";
 import { MissionCard } from "./MissionCard";
 import { TrainerLauncher } from "./TrainerLauncher";
 import { MasteryBars, ScoreBreakdown } from "./ui";
+import { AssessmentView } from "./views/AssessmentView";
 import { HomeView } from "./views/HomeView";
 import { PaymentExercise } from "./views/PaymentExercise";
 import { QuestionRunner } from "./views/QuestionRunner";
@@ -14,7 +15,8 @@ jest.mock("../../services/trainer/trainerService", () => ({
   trainerService: {
     home: jest.fn(), mission: jest.fn(), watch: jest.fn(), tutorAsk: jest.fn(), tutorTranscribe: jest.fn(),
     checkTask: jest.fn(), hint: jest.fn(), submitQuiz: jest.fn(), paymentExercise: jest.fn(), checkPayment: jest.fn(),
-    checkWording: jest.fn(),
+    checkWording: jest.fn(), assessment: jest.fn(), overview: jest.fn(), lesson: jest.fn(), teachBack: jest.fn(),
+    completeLesson: jest.fn(), diagnostic: jest.fn(), retest: jest.fn(),
   },
 }));
 
@@ -211,5 +213,31 @@ describe("TrainerLauncher", () => {
     const style = window.getComputedStyle(screen.getByTestId("trainer-fab"));
     expect(style.left).toBe("0px");
     expect(style.top).toBe("30%");
+  });
+});
+
+describe("Training plan lessons", () => {
+  it("lists every lesson, switches language and checks a teach-back", async () => {
+    trainerService.assessment.mockResolvedValue({ answered: 3, weak: [], topics: [] });
+    trainerService.overview.mockResolvedValue({ lessons: [
+      { id: "dispose-flow", title: "Calling and disposing a lead", minutes: 4, done: true },
+      { id: "status-moves", title: "Moving leads", minutes: 3, done: false }] });
+    trainerService.lesson.mockImplementation(async (id, lang) => ({
+      id, topic: "dispose-flow", title: "x", lang, body: lang === "ta" ? "தமிழ் பாடம்" : "English lesson", status: "approved" }));
+    trainerService.teachBack.mockResolvedValue({ score: 70, passed: true, feedback: "Good.", covered: ["Dispose lead"],
+      missing: ["Save Only"], engine: "rules" });
+    render(<AssessmentView onError={jest.fn()} />);
+    expect(await screen.findByTestId("all-lessons")).toHaveTextContent("(1/2 read)");
+    fireEvent.click(screen.getByTestId("lesson-dispose-flow"));
+    expect(await screen.findByText("English lesson")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "தமிழ்" }));
+    expect(await screen.findByText("தமிழ் பாடம்")).toBeInTheDocument();
+    expect(screen.getByText(/Draft translation/)).toBeInTheDocument();
+    expect(trainerService.lesson).toHaveBeenLastCalledWith("dispose-flow", "ta");
+    fireEvent.change(screen.getByTestId("teachback-input"), { target: { value: "Click a lead then press Dispose lead and save" } });
+    await act(async () => { fireEvent.click(screen.getByTestId("teachback-check")); });
+    expect(trainerService.teachBack).toHaveBeenCalledWith("dispose-flow", "Click a lead then press Dispose lead and save", "ta");
+    expect(screen.getByTestId("teachback-result")).toHaveTextContent("70/100");
+    expect(screen.getByTestId("teachback-result")).toHaveTextContent("Also mention: Save Only");
   });
 });

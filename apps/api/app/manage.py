@@ -10,6 +10,8 @@
     ..\\..\\.venv\\Scripts\\python -m app.manage reset-progress <user>   clear that login's AI Trainer progress
                                                          (tasks, lessons, quiz answers, practice calls, flags, sign-off)
     ..\\..\\.venv\\Scripts\\python -m app.manage add-trainee <user> "<Display name>"
+    ..\\..\\.venv\\Scripts\\python -m app.manage approve-content   approve every real-CRM lesson, quiz, tour,
+                                                         task, customer and the facts (practice examples stay draft)
 
 Passwords are never stored in files or docs; only their hashes are in the database.
 """
@@ -92,6 +94,13 @@ def main(argv: list[str]) -> int:
             for lg in db.scalars(select(TrainingLogin).order_by(TrainingLogin.id)):
                 state = "locked" if (lg.failed_attempts or 0) >= 5 else ("active" if lg.active else "disabled")
                 print(f"{lg.user_name:12} {lg.training_role:10} {lg.employee_id or '-':10} {state:8} {lg.display_name}")
+            return 0
+        if cmd == "approve-content":
+            from .services.trainer import content
+
+            done = content.approve_all(db, "admin", now_utc())
+            db.commit()
+            print(f"Approved {len(done)} content file(s)" + "".join(f"\n  {p}" for p in done))
             return 0
         if cmd == "add-trainee":
             if not args:

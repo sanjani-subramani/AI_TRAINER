@@ -30,6 +30,7 @@ need:
   hi: हाँ, मैंने वो फॉर्म भरा था। बेटी की पढ़ाई के लिए हर महीने बचत करना चाहता हूँ। कौन सा प्लान ठीक रहेगा?
 objections:
 - id: exact-amount
+  say_instead: "Good question. I don't want to give you a wrong figure, so I'll confirm the exact details with the branch and call you back. What time suits you?"
   say:
     en: Can you tell me the exact monthly amount and how I get the money?
     ta: மாதத் தவணை எவ்வளவு, பணம் எப்படி கிடைக்கும்னு சரியா சொல்ல முடியுமா?
@@ -53,6 +54,7 @@ objections:
   - वापस कॉल
   - ब्रांच
 - id: documents
+  say_instead: "You'll need an ID proof such as Aadhaar, PAN, passport or driving licence. I'll confirm the full list when I call you back."
   say:
     en: And what documents would I need?
     ta: என்ன ஆவணங்கள் வேண்டும்?
