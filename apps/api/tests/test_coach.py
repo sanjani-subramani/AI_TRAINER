@@ -119,6 +119,7 @@ def test_payment_exercise_checks_customer_amount_and_date(client, t5):
     good = _ok(client.post("/trainer/payment-exercise/check", headers=t5, json={
         "scenarioId": ex["id"], "customerId": right, "amount": ex["amountText"], "date": ex["receiptDate"]}))
     assert good["passed"] is True and all(c["ok"] for c in good["checks"])
+    assert good["totals"] == {"attempts": 2, "passed": 1}
     nxt = _ok(client.get("/trainer/payment-exercise", headers=t5))
     assert nxt["id"] != ex["id"] and nxt["attempts"] == 2 and nxt["passed"] == 1
     assert client.post("/trainer/payment-exercise/check", headers=t5, json={"scenarioId": "nope"}).status_code == 404
@@ -171,3 +172,9 @@ def test_progress_report_for_supervisor_with_csv_export(client, t5, supervisor):
     assert "Topic mastery" in body and "Practice call (practice example)" in body
     assert client.get("/trainer/trainees/trainee1/report.csv", headers=t5).status_code == 403
     assert _ok(client.get("/trainer/report", headers=t5))["userName"] == USER
+
+
+def test_tutor_microphone_needs_consent(client, t5):
+    files = {"audio": ("clip.webm", b"1234", "audio/webm")}
+    res = client.post("/trainer/tutor/transcribe", headers=t5, files=files, data={"consent": "false"})
+    assert res.status_code == 400 and "consent" in res.json()["message"].lower()

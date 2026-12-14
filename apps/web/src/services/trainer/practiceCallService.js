@@ -29,8 +29,12 @@ export const practiceCallService = {
   async end(sessionId) {
     return data(await apiClient(`${BASE}/${sessionId}/end`, { ...quiet, method: "POST" }));
   },
-  async score(sessionId) {
-    return data(await apiClient(`${BASE}/${sessionId}/score`, { method: "POST" }));
+  async score(sessionId, decision) {
+    // decision: only for calls started from the trainer (no queue lead); Execution calls use the saved disposition.
+    return data(await apiClient(`${BASE}/${sessionId}/score`, {
+      method: "POST",
+      ...(decision ? { body: json({ decision }) } : {}),
+    }));
   },
   async speech() {
     return data(await apiClient(`${BASE}/speech`, quiet));

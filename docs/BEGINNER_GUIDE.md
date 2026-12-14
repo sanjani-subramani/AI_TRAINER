@@ -90,23 +90,27 @@ appear for trainee1.
 
 ## 7. The AI Trainer
 
-The **AI Trainer** button is at the bottom right of every page.
+Press the **AI Trainer** button (bottom right). A large workspace opens; drag its bottom-right corner to resize it,
+or use the full-screen button. The button hides while the trainer is open, so it never covers anything.
 
-| Tab | What it is for |
+| Area | What it is for |
 | --- | --- |
-| This page | Guided tours and practice tasks for the screen you are on |
-| Learn | Short lessons, a quiz (answer *Sure* or *Unsure*), extra teaching on weak topics |
-| Ask | Questions answered only from approved lessons. Otherwise it says it doesn't know |
-| Progress | Your readiness score, the practice lead file, reset your practice data |
-| Trainees | Supervisor and admin: each trainee's results and sign-off |
-| Content | Supervisor and admin tab for training material. Only an admin approves it |
-| Call → Lesson | Supervisor and admin: turn a call into a draft lesson |
+| Home | Your greeting, **one recommended next step**, progress and mastery by topic |
+| Voice Tutor | Chat with the tutor by typing or with the mic. Short answers with sources; "I don't know" if not covered. **Check my wording** runs the Compliance Guard on a sentence |
+| Customer Roleplay | Practise with an AI customer (overdue payment, complaint, auction query, plus the 5 CRM customers). Score for communication, accuracy and decisions, with "what to say instead" |
+| Do it while I watch | Missions on the real CRM screens, plus a payment-entry exercise inside the trainer |
+| My training plan | A check-up quiz, mastery per topic, weak areas with a lesson and a retest, your progress report |
+| Trainees & content | Supervisor and admin: reports (print, export CSV, sign-off), content approval, Call → Lesson |
 
-**Practice calls:** in Execution, pick a lead and press **Start practice call**. Choose a customer type, type or hold
-to talk, then dispose the lead as on a real call and press **See my score** (out of 100).
+**Coach mode:** when you start a mission the workspace shrinks to a small coach docked at the side. It reads your
+practice data (not the screen) every few seconds and says what it saw: right, wrong, or "check this". Steps tick off
+as you go. If a mission needs another role, **Start as …** switches role in one click.
 
-**Compliance Guard:** warns you if you promise guaranteed returns, say "100% safe", ask for an OTP, or quote an
-amount that is not approved. Never explain scheme codes or amounts.
+**Labels:** "AI-worded" means the local model phrased the reply; "Scripted" means fixed text. Scores, checks and
+mastery are always fixed rules, never the model. Collections, overdue, auctions and payments are **made-up practice**
+and carry the label *Practice example - needs confirmation*; they are not in the real CRM.
+
+**Practice calls in Execution** still work as before: pick a lead, press **Start practice call**.
 
 ## 8. Test it yourself
 
@@ -140,14 +144,20 @@ Tick each line when the result matches. Before you start, set a password for `ad
 - [ ] End the call, dispose the lead, press **See my score**. A score out of 100 appears.
 
 ### F. Trainee: learning
-- [ ] **AI Trainer → Learn:** read a lesson, then take the quiz.
-- [ ] **AI Trainer → This page:** press **Start** on a task, do it, then **Check my work**. It passes only if the
-      data really changed.
-- [ ] **AI Trainer → Ask:** ask about something unrelated (the weather). It says it doesn't know.
+- [ ] **AI Trainer → Home** shows one next step. **My training plan → Start check-up**: one question at a time,
+      instant right/wrong.
+- [ ] **Do it while I watch → mission 4 → Start mission.** The coach docks. Dispose a lead as RNR: the coach says
+      what you did. Type the phone number, **Check my work** → *Mission complete!*
+- [ ] **Do it while I watch → Record a payment:** pick the wrong look-alike customer once; it explains why.
+- [ ] **Voice Tutor:** ask about the weather. It says it doesn't know.
+- [ ] **Customer Roleplay → Overdue payment:** say "we will take legal action". It is flagged; the score lists what
+      to say instead.
 
 ### G. Supervisor and admin
-- [ ] As `supervisor`, **AI Trainer → Trainees** shows trainee1's tasks, call score and flags. Try **Sign off**.
-- [ ] As `admin`, **AI Trainer → Content**: approve a lesson, then ask about it in **Ask**. It answers with a source.
+- [ ] As `supervisor`, **Trainees & content → Trainees → Report** shows trainee1's missions, mastery, calls and
+      Compliance Guard flags. Try **Export CSV** and **Sign off**.
+- [ ] As `admin`, **Trainees & content → Content**: approve a lesson, then ask about it in **Voice Tutor**. It
+      answers with a source.
 - [ ] As `admin`, open **Roles & Permission** from the top menu. As `trainee1`, that entry is not shown.
 
 ### Start again

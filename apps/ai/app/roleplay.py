@@ -276,7 +276,7 @@ DIMENSIONS = (("communication", "Communication", ("greeting", "objections")),
               ("decision", "Decision-making", ("next_step", "disposition")))
 
 
-def say_instead(p: dict, crit: list[dict], flags: list[dict]) -> list[dict]:
+def say_instead(p: dict, crit: list[dict], flags: list[dict], agent: list[str] | None = None) -> list[dict]:
     """Concrete 'you said ... try this' examples for every weak point of the call (deterministic)."""
     by = {c["key"]: c for c in crit}
     out: list[dict] = []
@@ -285,8 +285,9 @@ def say_instead(p: dict, crit: list[dict], flags: list[dict]) -> list[dict]:
     for f in flags:
         tip = INSTEAD.get(f["rule"])
         if tip:
+            said = next((t for t in agent or [] if f["quote"].lower() in t.lower()), f["quote"])
             out.append({"criterion": "compliance" if f["rule"] not in NUMERIC_RULES else "facts",
-                        "issue": f["why"], "youSaid": f["quote"], "tryThis": tip})
+                        "issue": f["why"], "youSaid": said[:160], "tryThis": tip})
     for o in by["objections"].get("missing", []):
         out.append({"criterion": "objections", "issue": f"Customer: “{o['say']['en']}”", "youSaid": None,
                     "tryThis": o.get("say_instead") or "I understand. Let me confirm that for you and call you back."})
@@ -412,7 +413,7 @@ def score(state: CallState, disposition: dict) -> dict:
         dims.append({"key": key, "label": label, "score": got, "max": mx, "pct": round(100 * got / mx),
                      "feedback": " ".join(by[k]["feedback"] for k in parts if by[k]["score"] < by[k]["max"])
                      or "Well done."})
-    examples = say_instead(p, crit, risky + wrong)
+    examples = say_instead(p, crit, risky + wrong, agent)
     for c in crit:
         c.pop("missing", None)
     strengths = [c["label"] for c in crit if c["score"] == c["max"]]

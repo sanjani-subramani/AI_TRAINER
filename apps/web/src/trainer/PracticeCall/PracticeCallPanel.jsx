@@ -25,6 +25,7 @@ import {
 import PropTypes from "prop-types";
 import { useEffect, useRef, useState } from "react";
 import { practiceCallService } from "../../services/trainer/practiceCallService";
+import { ScoreBreakdown } from "../Workspace/ui";
 
 // TRAINING CLONE ONLY: voice practice call with an AI customer, shown inside the real Execution page.
 // The call is simulated (nothing is dialled). After the call the trainee uses the real Dispose dialog; the score then
@@ -85,6 +86,8 @@ export const ScoreCard = ({ result, onAgain }) => (
       )}
     </Stack>
     <Typography variant="body2">{result.score?.summary}</Typography>
+    <ScoreBreakdown score={result.score} />
+    <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>Detailed rubric</Typography>
     {(result.score?.criteria || []).map((c) => (
       <Box key={c.key}>
         <Stack direction="row" justifyContent="space-between">

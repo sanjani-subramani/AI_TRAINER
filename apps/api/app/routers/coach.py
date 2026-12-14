@@ -13,7 +13,7 @@ import re
 from datetime import date, datetime, timedelta
 
 import yaml
-from fastapi import APIRouter, Body, Depends, Query
+from fastapi import APIRouter, Body, Depends, File, Form, Query, UploadFile
 from fastapi.responses import Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -54,17 +54,21 @@ def _writable(ctx: LoginContext) -> None:
 
 
 # ------------------------------------------------------------------ home
+def _lesson_for(topic: str) -> str | None:
+    return next((x["id"] for x in content.lessons() if x.get("topic") == topic), None)
+
+
 def _recommend(r: dict, tasks: list[dict], practice_role: str) -> dict:
     """One clear next step, in a fixed order: diagnostic first, then risky mistakes, then missions, then calls."""
     if r["quiz"]["answers"] == 0:
         return {"kind": "assessment", "title": "Take the 5-minute check-up",
                 "why": "It finds what you already know, so your training skips the easy parts.", "action": "diagnostic"}
-    risky = [t for t in r["weakTopics"] if t["risky"] and t["confidentWrong"]]
+    risky = [t for t in r["weakTopics"] if t["risky"] and t["confidentWrong"] and not t.get("practice")]
     if risky:
         t = risky[0]
         return {"kind": "lesson", "title": f"Fix a risky mistake: {_label(t['topic'])}",
                 "why": "You answered a compliance question confidently but wrongly. Let's fix that first.",
-                "topic": t["topic"]}
+                "topic": t["topic"], "lessonId": _lesson_for(t["topic"])}
     started = [t for t in tasks if t["status"] in ("started", "failed")]
     todo = started or [t for t in tasks if t["status"] != "passed"]
     if todo:
@@ -78,7 +82,8 @@ def _recommend(r: dict, tasks: list[dict], practice_role: str) -> dict:
     weak = [t for t in r["weakTopics"] if not t.get("practice")]
     if weak:
         return {"kind": "lesson", "title": f"Strengthen {_label(weak[0]['topic'])}",
-                "why": "A short lesson, then a 2-question retest.", "topic": weak[0]["topic"]}
+                "why": "A short lesson, then a 2-question retest.", "topic": weak[0]["topic"],
+                "lessonId": _lesson_for(weak[0]["topic"])}
     return {"kind": "done", "title": "You're ready for sign-off",
             "why": "Ask your supervisor to review your progress report."}
 
@@ -219,6 +224,28 @@ def tutor_ask(body: dict = Body(...), ctx: LoginContext = Depends(require_login)
                "suggestions": _suggestions(res.get("topic") or "", bool(res.get("answered")))})
 
 
+@router.post("/tutor/transcribe")
+def tutor_transcribe(audio: UploadFile = File(...), consent: bool = Form(False),
+                     ctx: LoginContext = Depends(require_login)):
+    """Push-to-talk for the Tutor: the clip is turned into text by the local speech model (apps/ai) on this
+    machine. The clip is kept in memory only and is never stored or sent online."""
+    if not consent:
+        raise BadRequest("Voice consent is needed before using the microphone")
+    data = audio.file.read()
+    if not data:
+        raise BadRequest("The recording is empty")
+    if len(data) > 10 * 1024 * 1024:
+        raise BadRequest("The recording is too long (10 MB max)")
+    import time
+
+    start = time.perf_counter()
+    heard = ai_client.post_file("/stt", {"language": "en"}, data, audio.filename or "clip.webm")
+    text = (heard.get("text") or "").strip()
+    if not text:
+        raise BadRequest("Nothing was heard. Press the microphone, speak, then press it again, or type instead.")
+    return ok({"text": text, "engine": heard.get("engine"), "ms": int((time.perf_counter() - start) * 1000)})
+
+
 SUGGEST = {
     "dispose-flow": ["What does RNR mean?", "When do I use Call Back / Follow Up?"],
     "assignment": ["What is round-robin?", "What happens if a lead is already assigned?"],
@@ -303,7 +330,10 @@ def payment_check(body: dict = Body(...), ctx: LoginContext = Depends(require_lo
                      risky=False, chosen=None, correct=passed, confidence="sure", source="exercise",
                      created_at=now_utc()))
     db.commit()
-    return ok({"passed": passed, "checks": checks, "label": PRACTICE_LABEL, "engine": "rules"})
+    done = db.scalars(select(AnswerLog).where(AnswerLog.user_name == ctx.user_name,
+                                              AnswerLog.quiz_id == "payment-exercise")).all()
+    return ok({"passed": passed, "checks": checks, "label": PRACTICE_LABEL, "engine": "rules",
+               "totals": {"attempts": len(done), "passed": sum(1 for a in done if a.correct)}})
 
 
 # ------------------------------------------------------------------ assessment
@@ -342,6 +372,7 @@ def assessment(ctx: LoginContext = Depends(require_login), db: Session = Depends
                      "You guessed right but were unsure" if t["unsureRight"] and t["ok"] else "Not mastered yet",
                      "lessonId": lsn["id"] if lsn else None, "lessonTitle": lsn["title"] if lsn else None,
                      "retest": [_public_q(q) for q in _retest_questions(db, login.user_name, [t["topic"]])]})
+    weak.sort(key=lambda w: w["practice"])  # real CRM topics first; made-up practice examples after (stable sort)
     return ok({"answered": r["quiz"]["answers"], "topics": topics, "weak": weak[:6],
                "untested": [_label(t["topic"]) for t in r["quiz"]["topics"] if not t["answered"]]})
 

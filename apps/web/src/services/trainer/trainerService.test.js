@@ -26,4 +26,26 @@ describe("trainerService", () => {
       method: "POST", body: JSON.stringify({ question: "What is RNR?", route: "/execution", language: "en" }),
     });
   });
+
+  it("polls the coach watch with since and mission", async () => {
+    await trainerService.watch({ since: "2026-12-14T10:00:00", missionId: "rc-04-rnr" });
+    expect(apiClient.mock.calls[0][0]).toBe("/trainer/watch?since=2026-12-14T10%3A00%3A00&missionId=rc-04-rnr");
+  });
+
+  it("asks the tutor with history and route", async () => {
+    await trainerService.tutorAsk("And then?", [{ q: "What is RNR?" }], "/execution");
+    const [path, opts] = apiClient.mock.calls[0];
+    expect(path).toBe("/trainer/tutor/ask");
+    expect(JSON.parse(opts.body)).toEqual({ question: "And then?", history: [{ q: "What is RNR?" }], route: "/execution" });
+  });
+
+  it("sends voice with consent and reads a trainee report", async () => {
+    await trainerService.tutorTranscribe(new Blob(["x"]));
+    const form = apiClient.mock.calls[0][1].body;
+    expect(form.get("consent")).toBe("true");
+    await trainerService.report("trainee1");
+    expect(apiClient.mock.calls[1][0]).toBe("/trainer/trainees/trainee1/report");
+    await trainerService.report();
+    expect(apiClient.mock.calls[2][0]).toBe("/trainer/report");
+  });
 });

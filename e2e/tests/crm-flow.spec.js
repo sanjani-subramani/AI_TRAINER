@@ -122,19 +122,22 @@ test("trainee1 works the queue in Execution and disposes a lead as RNR", async (
   await page.getByRole("option", { name: /Diwali Savings Drive/ }).click();
   await expect(page.getByText(/Trainee One's Diwali Savings Drive queue/)).toBeVisible();
 
-  // AI Trainer drawer: start practice task 4 ("Dispose a lead as RNR") before doing the work.
+  // AI Trainer: open mission 4 ("Dispose a lead as RNR") and start it. The workspace turns into the small
+  // docked coach that watches the practice data while the trainee works on the real screen.
   await page.getByTestId("trainer-fab").click();
   const drawer = page.getByTestId("trainer-drawer");
-  const task = drawer.getByTestId("task-rc-04-rnr");
-  await task.getByRole("button", { name: /^(Start|Restart)$/ }).click();
-  await expect(task.getByText("Started")).toBeVisible();
-  await page.keyboard.press("Escape");
+  await drawer.getByTestId("nav-missions").click();
+  await drawer.getByTestId("mission-rc-04-rnr").click();
+  await drawer.getByTestId("task-start-rc-04-rnr").click();
   await expect(drawer).toBeHidden();
+  const dock = page.getByTestId("coach-dock");
+  const task = dock.getByTestId("task-rc-04-rnr");
+  await expect(task.getByText("Started")).toBeVisible();
 
   const leadButton = page.getByRole("button", { name: /View details for / }).first();
   const leadName = (await leadButton.getAttribute("aria-label")).replace("View details for ", "");
   await leadButton.click();
-  await expect(page.getByText("Simulated call", { exact: false }).first()).toBeHidden(); // nothing logged until the call ends
+  await expect(page.getByText(/Simulated call - /).first()).toBeHidden(); // nothing logged until the call ends
 
   await page.getByRole("button", { name: "Dispose lead" }).click();
   const dispose = page.getByRole("dialog");
@@ -157,11 +160,13 @@ test("trainee1 works the queue in Execution and disposes a lead as RNR", async (
   expect(lead.substatus).toBe("RNR");
   expect(lead.leadStatus).toBe("ACTIVE"); // status never changes from the dispose dialog
 
-  // Back in the drawer: type the RNR lead's phone number and check the task against the sandbox.
-  await page.getByTestId("trainer-fab").click();
+  // The coach saw the disposition (it reads the practice data, not the screen) and ticked the step.
+  await expect(dock.getByText(/You disposed .* as “RNR”/)).toBeVisible({ timeout: 20_000 });
+
+  // In the coach: type the RNR lead's phone number and check the mission against the sandbox.
   await task.getByTestId("task-answer-rc-04-rnr").fill(lead.phoneNumber);
   await task.getByTestId("task-check-rc-04-rnr").click();
-  await expect(task.getByText("Passed")).toBeVisible();
+  await expect(task.getByText("Mission complete!")).toBeVisible();
   await expect(task.getByText("You typed the phone number of the RNR lead")).toBeVisible();
 });
 

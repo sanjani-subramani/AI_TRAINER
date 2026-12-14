@@ -9,11 +9,11 @@ Re-run everything with `powershell -ExecutionPolicy Bypass -File scripts\test-al
 
 | Suite | Command | Result |
 | --- | --- | --- |
-| Clone backend (pytest: unit, contract and rule tests) | `cd apps\api; ..\..\.venv\Scripts\python -m pytest tests -q` | **89 passed** |
-| AI service (pytest) | `cd apps\ai; ..\..\.venv\Scripts\python -m pytest tests -q` | **30 passed** |
-| Web app (the real frontend's own Jest tests + the trainer's) | `cd apps\web; npx jest` | **125 suites, 388 tests passed** |
+| Clone backend (pytest: unit, contract and rule tests) | `cd apps\api; ..\..\.venv\Scripts\python -m pytest tests -q` | **99 passed** (14-12-2026, Mac) |
+| AI service (pytest) | `cd apps\ai; ..\..\.venv\Scripts\python -m pytest tests -q` | **36 passed** (14-12-2026, Mac) |
+| Web app (the real frontend's own Jest tests + the trainer's) | `cd apps\web; npx jest` | **124 suites, 400 tests passed** (14-12-2026, Mac) |
 | Production build of the web app | `cd apps\web; npx vite build` | builds (one warning: a large JS chunk, same as the real app) |
-| End-to-end (Playwright, Microsoft Edge) | `cd e2e; npx playwright test -c playwright.config.js` | **3 passed**, three runs in a row |
+| End-to-end (Playwright, Microsoft Edge) | `cd e2e; npx playwright test -c playwright.config.js` | **3 passed**, three runs in a row; 3 passed again after the trainer revamp (14-12-2026, Mac, Edge) |
 | Python lint (ruff) | `.\.venv\Scripts\python -m ruff check apps\api apps\ai` | clean |
 
 ### What the tests cover
@@ -105,6 +105,7 @@ Python 3.13, Node 22, model `qwen2.5:1.5b-instruct` on CPU (`kcpl-qwen-cpu`), fa
 
 | Item | Why | What is needed |
 | --- | --- | --- |
+| Trainer revamp: real microphone in Voice Tutor and Roleplay | The browser test pane has no microphone; text input and the server STT endpoint were tested, recording was not | Try the mic on the Mac in Chrome or Edge |
 | Word error rate on **real** voices (en, ta, hi) | No recordings yet | Record the 105 scripts from `python -m eval.make_scripts` into `tests/recordings/` (stays on this machine), then `python -m eval.wer` |
 | **IndicConformer** (Tamil/Hindi speech-to-text) and **Indic Parler-TTS** | Not installed: large models, need a GPU for usable speed | A GPU machine; until then the browser does Tamil/Hindi speech (Chrome/Edge may send audio to the browser maker's online service: only with consent, and never real recordings) |
 | Scoring agreement with sir | Sir has not ranked the 10 transcripts | Sir ranks them; `python -m eval.roleplay_eval --supervisor ranking.csv` (target ≥ 80 %) |
