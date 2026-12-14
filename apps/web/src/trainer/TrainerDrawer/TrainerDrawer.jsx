@@ -10,7 +10,7 @@ import RecordVoiceOverRoundedIcon from "@mui/icons-material/RecordVoiceOverRound
 import SchoolRoundedIcon from "@mui/icons-material/SchoolRounded";
 import VisibilityRoundedIcon from "@mui/icons-material/VisibilityRounded";
 import {
-  Alert, Box, Button, Chip, Dialog, Fab, IconButton, List, ListItemButton, ListItemIcon, ListItemText, Menu, MenuItem,
+  Alert, Box, Button, Chip, Dialog, IconButton, List, ListItemButton, ListItemIcon, ListItemText, Menu, MenuItem,
   Snackbar, Stack, Tab, Tabs, Tooltip, Typography, useMediaQuery,
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
@@ -22,6 +22,7 @@ import { viewSandbox } from "../../services/trainer/viewSandbox";
 import { userStore } from "../../stores/userStore";
 import { TourOverlay } from "../TourOverlay";
 import { CoachDock } from "../Workspace/CoachDock";
+import { TrainerLauncher } from "../Workspace/TrainerLauncher";
 import { coachState } from "../Workspace/missionState";
 import { AssessmentView } from "../Workspace/views/AssessmentView";
 import { HomeView } from "../Workspace/views/HomeView";
@@ -206,6 +207,8 @@ export const TrainerDrawer = () => {
   const isStaff = ["supervisor", "admin"].includes(overview?.trainingRole);
   const nav = isStaff ? [...NAV, { view: "staff", label: "Trainees & content", icon: GroupsRoundedIcon }] : NAV;
 
+  const openWorkspace = useCallback(() => { setRefreshKey((k) => k + 1); setMode("workspace"); }, []);
+
   if (hidden) return null;
 
   const body = () => {
@@ -236,12 +239,7 @@ export const TrainerDrawer = () => {
   return (
     <>
       {mode === "closed" ? (
-        <Fab variant="extended" color="primary" aria-label="Open the AI Trainer" data-testid="trainer-fab"
-          onClick={() => { setRefreshKey((k) => k + 1); setMode("workspace"); }}
-          sx={{ position: "fixed", right: 20, bottom: 20, zIndex: 1250, textTransform: "none", fontWeight: 700 }}>
-          <SchoolRoundedIcon sx={{ mr: 1 }} />
-          AI Trainer
-        </Fab>
+        <TrainerLauncher onOpen={openWorkspace} />
       ) : null}
 
       {mode === "coach" ? (

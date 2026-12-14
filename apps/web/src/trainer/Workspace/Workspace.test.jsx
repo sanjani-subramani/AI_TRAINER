@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { trainerService } from "../../services/trainer/trainerService";
 import { CoachDock } from "./CoachDock";
 import { MissionCard } from "./MissionCard";
+import { TrainerLauncher } from "./TrainerLauncher";
 import { MasteryBars, ScoreBreakdown } from "./ui";
 import { HomeView } from "./views/HomeView";
 import { PaymentExercise } from "./views/PaymentExercise";
@@ -190,5 +191,25 @@ describe("CoachDock", () => {
     expect(screen.getByTestId("coach-dock")).toBeInTheDocument();
     expect(await screen.findByText(/You disposed Bakhshi Singhal/)).toBeInTheDocument();
     await waitFor(() => expect(screen.getAllByTitle("Done").length).toBeGreaterThanOrEqual(2));
+  });
+});
+
+describe("TrainerLauncher", () => {
+  afterEach(() => localStorage.removeItem("trainer.launcher"));
+
+  it("opens on click and with Alt+T", () => {
+    const onOpen = jest.fn();
+    render(<TrainerLauncher onOpen={onOpen} />);
+    fireEvent.click(screen.getByTestId("trainer-fab"));
+    fireEvent.keyDown(window, { altKey: true, code: "KeyT", key: "t" });
+    expect(onOpen).toHaveBeenCalledTimes(2);
+  });
+
+  it("sits where it was last dragged to, against the side edge", () => {
+    localStorage.setItem("trainer.launcher", JSON.stringify({ side: "left", top: 30 }));
+    render(<TrainerLauncher onOpen={jest.fn()} />);
+    const style = window.getComputedStyle(screen.getByTestId("trainer-fab"));
+    expect(style.left).toBe("0px");
+    expect(style.top).toBe("30%");
   });
 });

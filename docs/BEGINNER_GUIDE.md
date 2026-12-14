@@ -90,8 +90,8 @@ appear for trainee1.
 
 ## 7. The AI Trainer
 
-Press the **AI Trainer** button (bottom right). A large workspace opens; drag its bottom-right corner to resize it,
-or use the full-screen button. The button hides while the trainer is open, so it never covers anything.
+Press the blue **AI Trainer** tab on the side of the screen, or Alt+T. Drag the tab up, down or to the other side if it is in the way; it remembers where you put it. A large workspace opens; drag its bottom-right corner to resize it,
+or use the full-screen button. The tab hides while the trainer is open.
 
 | Area | What it is for |
 | --- | --- |
